@@ -1,23 +1,23 @@
 import { Button } from "@/components/skyt";
 import { site } from "@/content/site";
+import { homePath, ui, type Locale } from "@/content/ui";
 
-export const metadata = { title: "404: Nie znaleziono" };
-
-export default function NotFound() {
+export function NotFound({ locale }: { locale: Locale }) {
+  const t = ui[locale].notFound;
   return (
     <main className="nf">
       <div className="nf__top">
         <span>{site.name}</span>
-        <span>Błąd 404</span>
+        <span>{t.code}</span>
       </div>
       <div>
         <h1 className="nf__num">
           4<span>0</span>4
         </h1>
         <div className="nf__row">
-          <p className="body-l">Ta strona nie istnieje albo została przeniesiona.</p>
-          <Button href="/" variant="ghost">
-            Wróć na stronę główną
+          <p className="body-l">{t.text}</p>
+          <Button href={homePath(locale)} variant="ghost">
+            {t.back}
           </Button>
         </div>
       </div>

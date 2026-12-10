@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "@/lib/cx";
+import { useUi } from "@/lib/locale";
 import { copyText, scrollToId, toast, toggleTheme, useIsMac } from "@/lib/ui";
 
 const OPEN_EVENT = "skyt:palette";
@@ -16,7 +17,14 @@ export type PaletteConfig = {
   sections: readonly { id: string; label: string }[];
   email: string;
   links: { label: string; href: string }[];
+  /** Pages of this site: projects and the other language. */
+  pages?: { label: string; href: string; hint?: string }[];
+  langHref?: string;
+  /** Where the sections live when this page does not have them. */
+  base?: string;
 };
+
+const NO_PAGES: NonNullable<PaletteConfig["pages"]> = [];
 
 /** Lower-case, no Polish diacritics, so "umiejetnosci" finds "Umiejętności". */
 const fold = (s: string) =>
@@ -26,31 +34,42 @@ const fold = (s: string) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/ł/g, "l");
 
-function useCommands({ sections, email, links }: PaletteConfig): Command[] {
+function useCommands({ sections, email, links, pages = NO_PAGES, langHref, base = "" }: PaletteConfig): Command[] {
+  const t = useUi();
   return useMemo(
     () => [
-      { id: "top", group: "Sekcje", label: "Na górę", hint: "00", run: () => scrollToId("top") },
+      { id: "top", group: t.palette.sections, label: t.palette.top, hint: "00", run: () => scrollToId("top") },
       ...sections.map((s, i) => ({
         id: `s-${s.id}`,
-        group: "Sekcje",
+        group: t.palette.sections,
         label: s.label,
         hint: String(i + 1).padStart(2, "0"),
-        run: () => scrollToId(s.id),
+        run: () => (document.getElementById(s.id) ? scrollToId(s.id) : void (window.location.href = `${base}#${s.id}`)),
+      })),
+      ...pages.map((p) => ({
+        id: `p-${p.href}`,
+        group: t.palette.projects,
+        label: p.label,
+        hint: p.hint,
+        run: () => void (window.location.href = p.href),
       })),
       {
         id: "copy-email",
-        group: "Akcje",
-        label: "Kopiuj adres e-mail",
+        group: t.palette.actions,
+        label: t.palette.copyEmail,
         hint: email,
         keywords: "mail kontakt",
         run: () => void copyText(email),
       },
-      { id: "write", group: "Akcje", label: "Napisz maila", hint: "mailto", keywords: "kontakt email", run: () => (window.location.href = `mailto:${email}`) },
-      { id: "theme", group: "Akcje", label: "Przełącz motyw", hint: "Noc / Dzień", keywords: "ciemny jasny dark light", run: () => toast(toggleTheme() === "light" ? "Motyw: Dzień" : "Motyw: Noc") },
+      { id: "write", group: t.palette.actions, label: t.palette.writeEmail, hint: "mailto", keywords: "kontakt email", run: () => (window.location.href = `mailto:${email}`) },
+      { id: "theme", group: t.palette.actions, label: t.palette.theme, hint: t.palette.themeHint, keywords: "ciemny jasny dark light", run: () => toast(toggleTheme() === "light" ? t.theme.isLight : t.theme.isDark) },
+      ...(langHref
+        ? [{ id: "lang", group: t.palette.actions, label: t.otherLang.command, hint: t.otherLang.short, keywords: "jezyk language english polski", run: () => void (window.location.href = langHref) }]
+        : []),
       {
         id: "intro",
-        group: "Akcje",
-        label: "Odtwórz intro",
+        group: t.palette.actions,
+        label: t.palette.intro,
         keywords: "animacja preloader",
         run: () => {
           try {
@@ -64,13 +83,13 @@ function useCommands({ sections, email, links }: PaletteConfig): Command[] {
       },
       ...links.map((l) => ({
         id: `l-${l.label}`,
-        group: "Linki",
+        group: t.palette.links,
         label: l.label,
         hint: l.href.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0],
         run: () => window.open(l.href, "_blank", "noopener,noreferrer"),
       })),
     ],
-    [sections, email, links],
+    [sections, email, links, pages, langHref, base, t],
   );
 }
 
@@ -104,6 +123,7 @@ export function CommandPalette(config: PaletteConfig) {
 }
 
 function Dialog({ commands, onClose }: { commands: Command[]; onClose: () => void }) {
+  const t = useUi();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -196,7 +216,7 @@ function Dialog({ commands, onClose }: { commands: Command[]; onClose: () => voi
 
   return (
     <div className="cmd-backdrop" data-lenis-prevent onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={dialogRef} className="cmd" role="dialog" aria-modal="true" aria-label="Paleta komend" tabIndex={-1} onKeyDown={onKeyDown}>
+      <div ref={dialogRef} className="cmd" role="dialog" aria-modal="true" aria-label={t.palette.title} tabIndex={-1} onKeyDown={onKeyDown}>
         <div className="cmd__field">
           <svg viewBox="0 0 20 20" width={16} height={16} aria-hidden="true" focusable="false">
             <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth={1.6} />
@@ -209,7 +229,7 @@ function Dialog({ commands, onClose }: { commands: Command[]; onClose: () => voi
               setQuery(e.target.value);
               setActive(0);
             }}
-            placeholder="Szukaj: sekcja, akcja, link…"
+            placeholder={t.palette.search}
             role="combobox"
             aria-expanded="true"
             aria-controls={listId}
@@ -220,17 +240,17 @@ function Dialog({ commands, onClose }: { commands: Command[]; onClose: () => voi
           />
           <kbd>Esc</kbd>
         </div>
-        <ul ref={listRef} id={listId} className="cmd__list" role="listbox" aria-label="Wyniki">
+        <ul ref={listRef} id={listId} className="cmd__list" role="listbox" aria-label={t.palette.results}>
           {rows}
         </ul>
-        {results.length === 0 && <p className="cmd__empty">Nic nie pasuje do „{query}”.</p>}
+        {results.length === 0 && <p className="cmd__empty">{t.palette.empty} „{query}”.</p>}
         <div className="cmd__foot" aria-hidden="true">
           <span>
             <kbd>↑</kbd>
-            <kbd>↓</kbd> wybierz
+            <kbd>↓</kbd> {t.palette.choose}
           </span>
           <span>
-            <kbd>Enter</kbd> uruchom
+            <kbd>Enter</kbd> {t.palette.run}
           </span>
         </div>
       </div>
@@ -241,8 +261,9 @@ function Dialog({ commands, onClose }: { commands: Command[]; onClose: () => voi
 /** Nav trigger: "⌘K" / "Ctrl K" on desktop, "Menu" on small screens. */
 export function PaletteButton() {
   const mac = useIsMac();
+  const t = useUi();
   return (
-    <button type="button" className="cmd-trigger" onClick={openPalette} aria-label="Otwórz paletę komend" aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}>
+    <button type="button" className="cmd-trigger" onClick={openPalette} aria-label={t.palette.openLabel} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}>
       <span className="cmd-trigger__menu">Menu</span>
       <kbd className="cmd-trigger__kbd">{mac ? "⌘K" : "Ctrl K"}</kbd>
     </button>

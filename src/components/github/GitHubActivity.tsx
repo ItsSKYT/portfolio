@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { cx, vars } from "@/lib/cx";
+import type { Locale } from "@/content/ui";
+import { useLocale, useUi } from "@/lib/locale";
 import { Reveal } from "../skyt/Motion";
 
 type Repo = {
@@ -27,10 +29,10 @@ type Data = {
 const CACHE_KEY = "skyt-github";
 const CACHE_MS = 10 * 60 * 1000;
 
-const rtf = new Intl.RelativeTimeFormat("pl", { numeric: "auto" });
-function ago(iso: string) {
+function ago(iso: string, locale: Locale, today: string) {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const days = Math.round((new Date(iso).getTime() - Date.now()) / 86_400_000);
-  if (Math.abs(days) < 1) return "dziś";
+  if (Math.abs(days) < 1) return today;
   if (Math.abs(days) < 30) return rtf.format(days, "day");
   if (Math.abs(days) < 365) return rtf.format(Math.round(days / 30), "month");
   return rtf.format(Math.round(days / 365), "year");
@@ -70,6 +72,8 @@ async function load(user: string): Promise<Data> {
 
 /** Live public GitHub: totals, language split and the most recently pushed own repos. */
 export function GitHubActivity({ user }: { user: string }) {
+  const locale = useLocale();
+  const t = useUi().github;
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -89,7 +93,7 @@ export function GitHubActivity({ user }: { user: string }) {
     <div className={cx("gh", !data && !failed && "is-loading")} aria-busy={!data && !failed}>
       <div className="gh__head">
         <div>
-          <p className="gh__eyebrow">GitHub / na żywo</p>
+          <p className="gh__eyebrow">{t.live}</p>
           <a className="gh__user sk-link" href={profileUrl} target="_blank" rel="noopener noreferrer">
             @{user}
           </a>
@@ -97,19 +101,19 @@ export function GitHubActivity({ user }: { user: string }) {
         {data && (
           <dl className="gh__stats">
             <div>
-              <dt>Repozytoria</dt>
+              <dt>{t.repos}</dt>
               <dd>{data.repos}</dd>
             </div>
             <div>
-              <dt>Gwiazdki</dt>
+              <dt>{t.stars}</dt>
               <dd>{data.stars}</dd>
             </div>
             <div>
-              <dt>Obserwujący</dt>
+              <dt>{t.followers}</dt>
               <dd>{data.followers}</dd>
             </div>
             <div>
-              <dt>Od</dt>
+              <dt>{t.since}</dt>
               <dd>{data.since}</dd>
             </div>
           </dl>
@@ -149,7 +153,7 @@ export function GitHubActivity({ user }: { user: string }) {
                 <span className="gh__repo-meta">
                   {r.language && <span>{r.language}</span>}
                   <span>★ {r.stargazers_count}</span>
-                  <span>{ago(r.pushed_at)}</span>
+                  <span>{ago(r.pushed_at, locale, t.today)}</span>
                 </span>
               </a>
             </Reveal>
@@ -157,9 +161,9 @@ export function GitHubActivity({ user }: { user: string }) {
         </ul>
       ) : failed ? (
         <p className="gh__fail">
-          GitHub chwilowo nie odpowiada.{" "}
+          {t.down}{" "}
           <a className="sk-link sk-link--sky" href={profileUrl} target="_blank" rel="noopener noreferrer">
-            Zobacz profil
+            {t.profile}
           </a>
           .
         </p>

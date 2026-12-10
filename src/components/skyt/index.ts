@@ -13,3 +13,4 @@ export { Hero, ServiceList } from "./Sections";
 export { Counter, Intro, SmoothScroll, ScrollProgress, CopyEmail, LocalTime } from "./Effects";
 export { CommandPalette, PaletteButton, Toaster } from "./CommandPalette";
 export { EasterEgg } from "./EasterEgg";
+export { LangLink } from "./LangLink";

@@ -1,5 +1,6 @@
 "use client";
 
+import { uiNow, type Ui } from "@/content/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /* ---------- Toasts: fire-and-forget messages shown by <Toaster /> ---------- */
@@ -30,7 +31,8 @@ export async function copyText(text: string, label = text): Promise<boolean> {
     }
     area.remove();
   }
-  toast(ok ? `Skopiowano ${label}` : `Nie udało się skopiować: ${label}`);
+  const t = uiNow().copy;
+  toast(`${ok ? t.ok : t.fail} ${label}`);
   return ok;
 }
 
@@ -123,12 +125,12 @@ export function useWarsawTime() {
 }
 
 /** A short, honest note about what the hour means. */
-export function dayNote(hour: number) {
-  if (hour < 6) return "pewnie śpię";
-  if (hour < 10) return "rano, kawa";
-  if (hour < 18) return "w ciągu dnia";
-  if (hour < 23) return "wieczór";
-  return "późno, ale jeszcze siedzę";
+export function dayNote(hour: number, t: Ui["day"]) {
+  if (hour < 6) return t.night;
+  if (hour < 10) return t.morning;
+  if (hour < 18) return t.day;
+  if (hour < 23) return t.evening;
+  return t.late;
 }
 
 /* ---------- Platform ---------- */

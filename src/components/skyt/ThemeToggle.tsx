@@ -2,11 +2,13 @@
 
 import type { MouseEvent } from "react";
 import { cx } from "@/lib/cx";
+import { useUi } from "@/lib/locale";
 import { toggleTheme, useTheme } from "@/lib/ui";
 
 /** Night/Day switch. The new theme grows as a circle from the button where View Transitions exist. */
 export function ThemeToggle() {
   const theme = useTheme();
+  const t = useUi();
   const next = theme === "dark" ? "light" : "dark";
 
   function onClick(e: MouseEvent<HTMLButtonElement>) {
@@ -19,8 +21,8 @@ export function ThemeToggle() {
       type="button"
       className={cx("sk-theme", theme === "light" && "is-light")}
       onClick={onClick}
-      aria-label={next === "light" ? "Włącz jasny motyw" : "Włącz ciemny motyw"}
-      title={next === "light" ? "Jasny motyw" : "Ciemny motyw"}
+      aria-label={next === "light" ? t.theme.toLight : t.theme.toDark}
+      title={next === "light" ? t.theme.light : t.theme.dark}
     >
       <svg className="sk-theme__moon" viewBox="0 0 20 20" width={18} height={18} aria-hidden="true" focusable="false">
         <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" />

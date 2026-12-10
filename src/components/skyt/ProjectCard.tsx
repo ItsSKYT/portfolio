@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { cx, vars } from "@/lib/cx";
+import { useUi } from "@/lib/locale";
 import { createFollower, useReducedMotion } from "@/lib/motion";
 import { Arrow } from "./Arrow";
 import { StatusBadge, Tag, type Status } from "./Primitives";
@@ -15,6 +16,7 @@ export function ProjectCard({
   year,
   role,
   description,
+  meta,
   stack = [],
   facts = [],
   status,
@@ -24,6 +26,8 @@ export function ProjectCard({
 }: {
   /** Short label/value pairs shown as a definition list (role, start date…). */
   facts?: { label: string; value: string }[];
+  /** Live line under the description, e.g. version and downloads. */
+  meta?: string;
   title: string;
   href?: string;
   external?: boolean;
@@ -37,6 +41,7 @@ export function ProjectCard({
   tilt?: boolean;
   className?: string;
 }) {
+  const t = useUi();
   const ref = useRef<HTMLElement>(null);
   const tiltFollower = useRef<ReturnType<typeof createFollower> | null>(null);
   const spot = useRef({ x: 50, y: 50, raf: 0 });
@@ -104,7 +109,7 @@ export function ProjectCard({
             href={href}
             target={external ? "_blank" : undefined}
             rel={external ? "noopener noreferrer" : undefined}
-            data-cursor="Otwórz"
+            data-cursor={t.open}
           >
             {title}
             <Arrow className="sk-card__arrow" />
@@ -115,6 +120,7 @@ export function ProjectCard({
       </h3>
       {role && <p className="sk-card__role">{role}</p>}
       {description && <p className="sk-card__desc">{description}</p>}
+      {meta && <p className="sk-card__meta">{meta}</p>}
       {facts.length > 0 && (
         <dl className="sk-card__facts">
           {facts.map((f) => (

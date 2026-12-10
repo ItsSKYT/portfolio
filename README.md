@@ -90,7 +90,9 @@ npm run dev
 
 | Chcesz zmienić | Plik |
 |---|---|
-| Teksty, linki, projekty | [`src/content/site.ts`](src/content/site.ts) |
+| Teksty po polsku i linki | [`src/content/site.ts`](src/content/site.ts) |
+| Teksty po angielsku | [`src/content/en.ts`](src/content/en.ts) |
+| Podstrony projektów | [`src/content/projects.ts`](src/content/projects.ts) |
 | Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `npm run tokens` |
 | Wygląd komponentów | [`src/styles`](src/styles) |
 | Sekcje strony i animacje | [`src/components/skyt`](src/components/skyt) |

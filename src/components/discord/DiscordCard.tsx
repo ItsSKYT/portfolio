@@ -3,9 +3,9 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx, vars } from "@/lib/cx";
+import { useUi } from "@/lib/locale";
 import { useReducedMotion } from "@/lib/motion";
 import {
-  STATUS_LABELS,
   activityImageUrl,
   activityLabel,
   avatarUrl,
@@ -105,21 +105,23 @@ function SpotifyGlyph() {
 }
 
 function TopBar({ status, note }: { status: DiscordStatus | null; note?: string }) {
+  const t = useUi();
   return (
     <div className="dc-top">
-      <span>Discord / na żywo</span>
+      <span>{t.discord.live}</span>
       <span className="dc-top__status">
         <StatusMark status={status} size={8} />
-        {note ?? (status ? STATUS_LABELS[status] : "")}
+        {note ?? (status ? t.discord.status[status] : "")}
       </span>
     </div>
   );
 }
 
 function Skeleton() {
+  const t = useUi();
   return (
-    <div aria-busy="true" aria-label="Ładowanie statusu Discord">
-      <TopBar status={null} note="Łączenie" />
+    <div aria-busy="true" aria-label={t.discord.loading}>
+      <TopBar status={null} note={t.connecting} />
       <div className="dc-banner dc-shimmer" />
       <div className="dc-body">
         <div className="dc-avatar dc-shimmer" />
@@ -133,26 +135,28 @@ function Skeleton() {
 }
 
 function Fallback({ name }: { name: string }) {
+  const t = useUi();
   return (
     <div>
-      <TopBar status={null} note="Status niedostępny" />
+      <TopBar status={null} note={t.discord.statusDown} />
       <div className="dc-banner dc-banner--dots" />
       <div className="dc-body">
         <div className="dc-avatar dc-avatar--letter">{name.slice(0, 1)}</div>
         <p className="dc-name">{name}</p>
-        <p className="dc-muted">Nie udało się teraz pobrać statusu. Profil na Discordzie działa normalnie.</p>
+        <p className="dc-muted">{t.discord.down}</p>
       </div>
     </div>
   );
 }
 
 function Activity({ activity }: { activity: LanyardActivity }) {
+  const t = useUi();
   const img = activityImageUrl(activity);
   return (
     <div className="dc-item">
       <div className="dc-art">{img ? <img src={img} alt="" loading="lazy" /> : <Icon name="game" size={20} />}</div>
       <div className="dc-item__text">
-        <p className="dc-label">{activityLabel(activity.type)}</p>
+        <p className="dc-label">{activityLabel(activity.type, t.discord.activity)}</p>
         <p className="dc-item__title">{noLongDash(activity.name)}</p>
         {activity.details && <p className="dc-muted dc-trunc">{noLongDash(activity.details)}</p>}
         {activity.state && <p className="dc-faint dc-trunc">{noLongDash(activity.state)}</p>}
@@ -167,6 +171,7 @@ function Row({ children }: { children: ReactNode }) {
 
 /** Live Discord card: presence, profile, custom status, devices, Spotify with progress, games. */
 export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string; profileUrl: string }) {
+  const t = useUi();
   const { presence, profile, loading, refetch } = useDiscord();
   const spotify = presence?.listening_to_spotify ? presence.spotify : null;
   const now = useNow(Boolean(spotify));
@@ -193,9 +198,9 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
     const activities = visibleActivities(presence.activities, presence.listening_to_spotify);
     const nameplate = profile?.nameplate?.asset ?? user.collectibles?.nameplate?.asset;
     const devices = [
-      presence.active_on_discord_desktop && { icon: "desktop" as const, label: "Komputer" },
-      presence.active_on_discord_mobile && { icon: "mobile" as const, label: "Telefon" },
-      presence.active_on_discord_web && { icon: "web" as const, label: "Przeglądarka" },
+      presence.active_on_discord_desktop && { icon: "desktop" as const, label: t.discord.desktop },
+      presence.active_on_discord_mobile && { icon: "mobile" as const, label: t.discord.mobile },
+      presence.active_on_discord_web && { icon: "web" as const, label: t.discord.web },
     ].filter((d): d is { icon: "desktop" | "mobile" | "web"; label: string } => Boolean(d));
     const total = spotify ? spotify.timestamps.end - spotify.timestamps.start : 0;
     const elapsed = spotify && now ? Math.min(total, Math.max(0, now - spotify.timestamps.start)) : 0;
@@ -216,7 +221,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
             {user.avatar_decoration_data && (
               <img className="dc-decoration" src={decorationUrl(user.avatar_decoration_data.asset)} alt="" aria-hidden="true" />
             )}
-            <span className="dc-avatar__status" title={STATUS_LABELS[presence.discord_status]}>
+            <span className="dc-avatar__status" title={t.discord.status[presence.discord_status]}>
               <StatusMark status={presence.discord_status} size={16} ring />
             </span>
           </div>
@@ -230,7 +235,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
               </p>
             </div>
             {profile && profile.badges.length > 0 && (
-              <ul className="dc-badges" aria-label="Odznaki Discord">
+              <ul className="dc-badges" aria-label={t.discord.badges}>
                 {profile.badges.map((b) => (
                   <li key={b.id} title={b.description}>
                     <img src={badgeIconUrl(b.icon)} alt={b.description} width={18} height={18} />
@@ -245,7 +250,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
 
         <Row>
           <div className="dc-now">
-            <p className="dc-label">Teraz</p>
+            <p className="dc-label">{t.now}</p>
             {devices.length > 0 ? (
               <ul className="dc-devices">
                 {devices.map((d) => (
@@ -256,7 +261,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
                 ))}
               </ul>
             ) : (
-              <p className="dc-label dc-faint">{STATUS_LABELS[presence.discord_status]}</p>
+              <p className="dc-label dc-faint">{t.discord.status[presence.discord_status]}</p>
             )}
           </div>
 
@@ -274,13 +279,13 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
               href={`https://open.spotify.com/track/${spotify.track_id}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Słucha na Spotify: ${spotify.song}, ${spotify.artist}`}
+              aria-label={`${t.listeningSpotify}: ${spotify.song}, ${spotify.artist}`}
             >
               <div className="dc-art dc-art--lg">{spotify.album_art_url && <img src={spotify.album_art_url} alt="" />}</div>
               <div className="dc-item__text">
                 <p className="dc-label dc-spotify__label">
                   <SpotifyGlyph />
-                  Słucha na Spotify
+                  {t.listeningSpotify}
                 </p>
                 <p className="dc-item__title dc-spotify__song">{noLongDash(spotify.song)}</p>
                 <p className="dc-muted dc-trunc">{noLongDash(spotify.artist)}</p>
@@ -299,7 +304,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
             <Activity key={a.id} activity={a} />
           ))}
 
-          {!spotify && activities.length === 0 && !custom?.state && <p className="dc-label dc-faint dc-empty">Brak aktywności w tej chwili</p>}
+          {!spotify && activities.length === 0 && !custom?.state && <p className="dc-label dc-faint dc-empty">{t.discord.none}</p>}
         </Row>
       </div>
     );
@@ -311,7 +316,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
         {body}
       </div>
       <a className="dc-profile" href={profileUrl} target="_blank" rel="noopener noreferrer" data-cursor="Discord">
-        <span>Otwórz profil na Discordzie</span>
+        <span>{t.discord.openProfile}</span>
         <Arrow />
       </a>
     </div>
@@ -320,6 +325,7 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
 
 /** Compact live status for the hero: status word, and the song when Spotify is playing. */
 export function PresencePill({ href }: { href: string }) {
+  const t = useUi();
   const { presence } = useDiscord();
   if (!presence) return null;
   const spotify = presence.listening_to_spotify ? presence.spotify : null;
@@ -327,14 +333,14 @@ export function PresencePill({ href }: { href: string }) {
   return (
     <a className="dc-pill dc-enter" href={href}>
       <StatusMark status={presence.discord_status} size={8} />
-      <span className="dc-pill__status">{STATUS_LABELS[presence.discord_status]} na Discordzie</span>
+      <span className="dc-pill__status">{t.discord.status[presence.discord_status]} {t.discord.onDiscord}</span>
       {spotify ? (
         <span className="dc-pill__extra">
           <SpotifyGlyph />
           {noLongDash(spotify.song)} · {noLongDash(spotify.artist)}
         </span>
       ) : game ? (
-        <span className="dc-pill__extra">Gra w {noLongDash(game.name)}</span>
+        <span className="dc-pill__extra">{t.playing} {noLongDash(game.name)}</span>
       ) : null}
     </a>
   );

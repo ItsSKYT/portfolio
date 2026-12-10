@@ -1,5 +1,7 @@
 // Discord presence (Lanyard) and public profile (dcdn.dstn.to): types and URL helpers.
 
+import type { Ui } from "@/content/ui";
+
 export type DiscordStatus = "online" | "idle" | "dnd" | "offline";
 
 export type LanyardActivity = {
@@ -51,28 +53,21 @@ export type DiscordProfile = {
   nameplate: { asset: string; palette: string } | null;
 };
 
-export const STATUS_LABELS: Record<DiscordStatus, string> = {
-  online: "Online",
-  idle: "Zaraz wracam",
-  dnd: "Nie przeszkadzać",
-  offline: "Offline",
-};
-
 /** Label for a Discord activity type. */
-export function activityLabel(type: number) {
+export function activityLabel(type: number, t: Ui["discord"]["activity"]) {
   switch (type) {
     case 0:
-      return "Gra w";
+      return t.playing;
     case 1:
-      return "Streamuje";
+      return t.streaming;
     case 2:
-      return "Słucha";
+      return t.listening;
     case 3:
-      return "Ogląda";
+      return t.watching;
     case 5:
-      return "Rywalizuje w";
+      return t.competing;
     default:
-      return "Aktywność";
+      return t.other;
   }
 }
 

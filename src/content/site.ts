@@ -1,4 +1,6 @@
-// Cała treść strony w jednym miejscu. Edytuj tekst i linki tylko tutaj.
+// Cała polska treść strony. Angielska jest w en.ts (ten sam układ), podstrony projektów w projects.ts.
+
+import type { Status } from "@/components/skyt/Primitives";
 
 export const site = {
   /** Publiczny adres (meta/OG). Nadpisz zmienną SITE_URL przy buildzie. */
@@ -25,25 +27,34 @@ export const site = {
   },
 };
 
+export type SectionKey = "about" | "services" | "projects" | "skills" | "experience" | "now" | "personal" | "contact";
+export type Section = { key: SectionKey; id: string; label: string };
+
+export type ProjectItem = {
+  index: string;
+  year: string;
+  title: string;
+  /** Podstrona projektu (slug z projects.ts). */
+  slug?: string;
+  status: Status;
+  statusLabel: string;
+  role: string;
+  description: string;
+  facts?: { label: string; value: string }[];
+  stack: string[];
+};
+
 /** Numerowane sekcje w kolejności wyświetlania: numery w nagłówkach i nawigacji liczą się stąd. */
 export const sections = [
-  { id: "o-mnie", label: "O mnie" },
-  { id: "co-robie", label: "Co robię" },
-  { id: "projekty", label: "Projekty" },
-  { id: "umiejetnosci", label: "Umiejętności" },
-  { id: "doswiadczenie", label: "Doświadczenie" },
-  { id: "obecnie", label: "Obecnie" },
-  { id: "poza-kodem", label: "Poza kodem" },
-  { id: "kontakt", label: "Kontakt" },
-] as const;
-
-export type SectionId = (typeof sections)[number]["id"];
-
-export function sectionNumber(id: SectionId) {
-  return String(sections.findIndex((s) => s.id === id) + 1).padStart(2, "0");
-}
-
-export const nav = sections.filter((s) => s.id !== "obecnie");
+  { key: "about", id: "o-mnie", label: "O mnie" },
+  { key: "services", id: "co-robie", label: "Co robię" },
+  { key: "projects", id: "projekty", label: "Projekty" },
+  { key: "skills", id: "umiejetnosci", label: "Umiejętności" },
+  { key: "experience", id: "doswiadczenie", label: "Doświadczenie" },
+  { key: "now", id: "obecnie", label: "Obecnie" },
+  { key: "personal", id: "poza-kodem", label: "Poza kodem" },
+  { key: "contact", id: "kontakt", label: "Kontakt" },
+] satisfies Section[];
 
 export const hero = {
   lead: "Tworzę",
@@ -53,7 +64,7 @@ export const hero = {
 };
 
 export const marquee = [
-  "React", "Next.js", "TypeScript", "Node.js", "Express", "Prisma",
+  "React", "Next.js", "TypeScript", "Rust", "Node.js", "Express", "Prisma",
   "PostgreSQL", "MariaDB", "Tailwind CSS", "Framer Motion", "Caddy", "Cloudflare",
 ];
 
@@ -61,10 +72,10 @@ export const about = {
   title: "Od interfejsu po produkcję.",
   paragraphs: [
     "Cześć! Jestem SKYT, a tak naprawdę Sebastian. Jestem jeszcze juniorem, czyli ciągle się uczę, ale lubię robić rzeczy: od interfejsu, przez API i bazę, aż po trzymanie tego na produkcji.",
-    "Najczęściej siedzę w React / Next.js i Node.js, ale to nie jedyne, co potrafię. Bazy danych, proxy, serwer, wdrożenie na serwer. Wszystko, czego potrzebujesz do działania aplikacji.",
+    "Najczęściej siedzę w React / Next.js i Node.js, a aplikacje na komputer piszę w Rust. Do tego bazy danych, proxy, serwer, wdrożenie. Wszystko, czego potrzebujesz do działania aplikacji.",
   ],
   stats: [
-    { value: "1", label: "działający własny projekt" },
+    { value: "3", label: "działające własne projekty" },
     { value: "10+", label: "zrealizowanych projektów" },
     { value: "500+", label: "godzin nauki" },
     { value: "1000+", label: "godzin kodowania" },
@@ -77,19 +88,20 @@ export const services = {
   items: [
     { title: "Strony internetowe", text: "Od interfejsu po gotowy, działający serwis. Najczęściej w React i Next.js.", tags: ["Next.js", "React", "Tailwind CSS"] },
     { title: "Aplikacje webowe", text: "Interaktywne aplikacje, w których front i backend grają razem.", tags: ["TypeScript", "Redux", "Framer Motion"] },
+    { title: "Aplikacje na komputer", text: "Lekkie, natywne programy na Windows, macOS i Linuksa. Bez przeglądarki w środku.", tags: ["Rust", "GPUI", "Tokio"] },
     { title: "API i backend", text: "Serwer i API, które spinają aplikację z danymi.", tags: ["Node.js", "Express", "GraphQL", "tRPC"] },
     { title: "Bazy danych i wdrożenie", text: "Bazy danych, proxy, serwer i wdrożenie. Też to, co dzieje się po premierze.", tags: ["PostgreSQL", "Prisma", "Caddy", "Cloudflare"] },
   ],
 };
 
-export const projects = {
+export const projects: { title: string; lead: ProjectItem; others: ProjectItem[] } = {
   title: "Rzeczy, które działają.",
   lead: {
     index: "01",
     year: "od 03.2025",
     title: "anime.surf",
-    href: "https://anime.surf",
-    status: "building" as const,
+    slug: "anime-surf",
+    status: "building",
     statusLabel: "Wciąż rozwijany",
     role: "Platforma z anime",
     description:
@@ -105,9 +117,31 @@ export const projects = {
   others: [
     {
       index: "02",
+      year: "od 08.2026",
+      title: "xDrives",
+      slug: "xdrives",
+      status: "building",
+      statusLabel: "Wciąż rozwijany",
+      role: "Zdalne dyski jak lokalne",
+      description: "Serwery i chmura jako zwykłe dyski w systemie. Otwarty kod, bez reklam i bez śledzenia.",
+      stack: ["Rust", "GPUI", "SMB", "FUSE"],
+    },
+    {
+      index: "03",
+      year: "od 12.2026",
+      title: "Rustify",
+      slug: "rustify",
+      status: "building",
+      statusLabel: "Wciąż rozwijany",
+      role: "Lekki klient Spotify",
+      description: "Ta sama muzyka, ułamek pamięci. Działa na Windows, Linuksie i macOS, otwarty kod.",
+      stack: ["Rust", "GPUI", "Tokio"],
+    },
+    {
+      index: "04",
       year: "2024",
       title: "MoreRP",
-      status: "archived" as const,
+      status: "archived",
       statusLabel: "Zakończony",
       role: "Serwer RolePlay FiveM",
       description: "Serwer z whitelistą postawiony od zera: konfiguracja, skrypty, gracze, rozwój.",
@@ -121,6 +155,7 @@ export const skills = {
   groups: [
     { name: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Redux", "Shadcn/UI"] },
     { name: "Backend", items: ["Node.js", "Express", "Axios", "GraphQL", "tRPC", "Python", "C++"] },
+    { name: "Aplikacje na komputer", items: ["Rust", "GPUI", "Tokio"] },
     { name: "Bazy danych", items: ["PostgreSQL", "MariaDB", "MongoDB", "Redis", "Prisma"] },
     { name: "DevOps i chmura", items: ["Caddy", "Cloudflare", "Windows Server", "Linux"] },
   ],
@@ -183,3 +218,13 @@ export const easterEgg = {
   note: "Dla Gabi",
   close: "Zamknij",
 };
+
+/** Stałe napisy strony głównej. */
+export const home = {
+  seeProjects: "Zobacz projekty",
+  writeToMe: "Napisz do mnie",
+  write: "Napisz",
+};
+
+export const pl = { site, sections: sections as Section[], hero, marquee, about, services, projects, skills, experience, now, personal, contact, home, easterEgg };
+export type Content = typeof pl;

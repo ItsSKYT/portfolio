@@ -11,6 +11,7 @@ import {
   CursorFollower,
   EasterEgg,
   Hero,
+  LangLink,
   LocalTime,
   Marquee,
   NavBar,
@@ -25,47 +26,59 @@ import {
   Timeline,
   Toaster,
 } from "@/components/skyt";
-import {
-  about,
-  contact,
-  easterEgg,
-  experience,
-  hero,
-  marquee,
-  nav,
-  now,
-  personal,
-  projects,
-  sectionNumber,
-  sections,
-  services,
-  site,
-  skills,
-} from "@/content/site";
+import { content } from "@/content";
+import type { ProjectItem, SectionKey } from "@/content/site";
+import { getProject, projectPages } from "@/content/projects";
+import { changelogPath, downloadsText, homePath, projectPath, ui, type Locale } from "@/content/ui";
+import { getRelease } from "@/lib/releases";
 
-const socialLinks = [
-  { label: "GitHub", href: site.links.github },
-  { label: "Discord", href: site.links.discord },
-  { label: "Spotify", href: site.links.spotify },
-  { label: "anime.surf", href: projects.lead.href },
-];
+/** Version and download count of every project with public releases, keyed by slug. */
+async function releaseLines(locale: Locale) {
+  const entries = await Promise.all(
+    projectPages.map(async (p) => {
+      const r = p.repo ? await getRelease(p.repo) : null;
+      return [p.slug, r ? `v${r.version} · ${downloadsText(locale, r.downloads)}` : undefined] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
+}
 
-export default function Home() {
+export async function Home({ locale }: { locale: Locale }) {
+  const t = ui[locale];
+  const other: Locale = locale === "pl" ? "en" : "pl";
+  const { site, sections, hero, marquee, about, services, projects, skills, experience, now, personal, contact, home, easterEgg } = content[locale];
+  const section = (key: SectionKey) => {
+    const i = sections.findIndex((s) => s.key === key);
+    return { id: sections[i].id, h: `h-${sections[i].id}`, label: sections[i].label, n: String(i + 1).padStart(2, "0") };
+  };
+  const nav = sections.filter((s) => s.key !== "now");
+  const animeSurf = getProject("anime-surf")?.visit ?? site.url;
+  const socialLinks = [
+    { label: "GitHub", href: site.links.github },
+    { label: "Discord", href: site.links.discord },
+    { label: "Spotify", href: site.links.spotify },
+    { label: "anime.surf", href: animeSurf },
+  ];
+  const pages = [...projectPages.map((p) => ({ label: p.title, href: projectPath(locale, p.slug) })), { label: t.changelog.title, href: changelogPath(locale) }];
+  const lines = await releaseLines(locale);
+  const card = ({ slug, ...p }: ProjectItem) => <ProjectCard {...p} href={slug && projectPath(locale, slug)} meta={slug && lines[slug]} />;
+
   return (
     <DiscordProvider userId={site.discordId}>
       <a className="skip-link" href="#main">
-        Przejdź do treści
+        {t.skip}
       </a>
       <CursorFollower />
-      <CommandPalette sections={sections} email={site.email} links={socialLinks} />
+      <CommandPalette sections={sections} email={site.email} links={socialLinks} pages={pages} langHref={homePath(other)} />
       <Toaster />
 
       <header className="site-nav">
-        <NavBar items={nav} brand={site.name} spy>
+        <NavBar items={nav} brand={site.name} label={t.navLabel} spy>
+          <LangLink locale={locale} href={homePath(other)} />
           <ThemeToggle />
           <PaletteButton />
-          <Button size="sm" href="#kontakt">
-            Napisz
+          <Button size="sm" href={`#${section("contact").id}`}>
+            {home.write}
           </Button>
         </NavBar>
       </header>
@@ -79,12 +92,12 @@ export default function Home() {
           srLead={hero.srLead}
           tagline={hero.tagline}
           actions={[
-            { label: "Zobacz projekty", href: "#projekty" },
-            { label: "Napisz do mnie", href: "#kontakt" },
+            { label: home.seeProjects, href: `#${section("projects").id}` },
+            { label: home.writeToMe, href: `#${section("contact").id}` },
           ]}
           aside={
             <HeroPanel
-              project={{ name: projects.lead.title, href: projects.lead.href }}
+              project={{ name: projects.lead.title, href: animeSurf }}
               availability={site.availability}
               discordHref={site.links.discord}
             />
@@ -92,13 +105,13 @@ export default function Home() {
         />
 
         <div className="marquee-band">
-          <Marquee label="Technologie" items={marquee} />
+          <Marquee label={t.tech} items={marquee} />
         </div>
 
-        <section className="section" id="o-mnie" aria-labelledby="h-o-mnie">
+        <section className="section" id={section("about").id} aria-labelledby={section("about").h}>
           <div className="wrap">
             <div className="about">
-              <SectionHeader index={sectionNumber("o-mnie")} eyebrow="O mnie" title={about.title} id="h-o-mnie" />
+              <SectionHeader index={section("about").n} eyebrow={section("about").label} title={about.title} id={section("about").h} />
               <Reveal className="about__text body-l" delay={200}>
                 {about.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
@@ -118,29 +131,29 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="co-robie" aria-labelledby="h-co-robie">
+        <section className="section" id={section("services").id} aria-labelledby={section("services").h}>
           <div className="wrap">
             <SectionHeader
-              index={sectionNumber("co-robie")}
-              eyebrow="Co robię"
+              index={section("services").n}
+              eyebrow={section("services").label}
               title={services.title}
               kicker={services.kicker}
-              id="h-co-robie"
+              id={section("services").h}
             />
-            <ServiceList items={services.items} />
+            <ServiceList items={services.items} tagsLabel={t.tools} />
           </div>
         </section>
 
-        <section className="section" id="projekty" aria-labelledby="h-projekty">
+        <section className="section" id={section("projects").id} aria-labelledby={section("projects").h}>
           <div className="wrap">
-            <SectionHeader index={sectionNumber("projekty")} eyebrow="Projekty" title={projects.title} id="h-projekty" />
+            <SectionHeader index={section("projects").n} eyebrow={section("projects").label} title={projects.title} id={section("projects").h} />
             <div className="projects">
               <Reveal className="projects__lead">
-                <ProjectCard {...projects.lead} external />
+                {card(projects.lead)}
               </Reveal>
               {projects.others.map((p, i) => (
                 <Reveal key={p.title} delay={120 * (i + 1)}>
-                  <ProjectCard {...p} />
+                  {card(p)}
                 </Reveal>
               ))}
             </div>
@@ -148,9 +161,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="umiejetnosci" aria-labelledby="h-umiejetnosci">
+        <section className="section" id={section("skills").id} aria-labelledby={section("skills").h}>
           <div className="wrap">
-            <SectionHeader index={sectionNumber("umiejetnosci")} eyebrow="Umiejętności" title={skills.title} id="h-umiejetnosci" />
+            <SectionHeader index={section("skills").n} eyebrow={section("skills").label} title={skills.title} id={section("skills").h} />
             <div className="skills">
               {skills.groups.map((group, i) => (
                 <Reveal key={group.name} delay={i * 100} className="skills__group">
@@ -168,16 +181,16 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="doswiadczenie" aria-labelledby="h-doswiadczenie">
+        <section className="section" id={section("experience").id} aria-labelledby={section("experience").h}>
           <div className="wrap">
-            <SectionHeader index={sectionNumber("doswiadczenie")} eyebrow="Doświadczenie" title={experience.title} id="h-doswiadczenie" />
+            <SectionHeader index={section("experience").n} eyebrow={section("experience").label} title={experience.title} id={section("experience").h} />
             <Timeline items={experience.items} />
           </div>
         </section>
 
-        <section className="section" id="obecnie" aria-labelledby="h-obecnie">
+        <section className="section" id={section("now").id} aria-labelledby={section("now").h}>
           <div className="wrap">
-            <SectionHeader index={sectionNumber("obecnie")} eyebrow="Obecnie" title={now.title} kicker={now.kicker} id="h-obecnie" />
+            <SectionHeader index={section("now").n} eyebrow={section("now").label} title={now.title} kicker={now.kicker} id={section("now").h} />
             <ul className="now-list">
               {now.items.map((item, i) => (
                 <Reveal as="li" key={item.label} delay={i * 110}>
@@ -199,9 +212,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="poza-kodem" aria-labelledby="h-poza-kodem">
+        <section className="section" id={section("personal").id} aria-labelledby={section("personal").h}>
           <div className="wrap">
-            <SectionHeader index={sectionNumber("poza-kodem")} eyebrow="Poza kodem" title={personal.title} id="h-poza-kodem" />
+            <SectionHeader index={section("personal").n} eyebrow={section("personal").label} title={personal.title} id={section("personal").h} />
             <div className="personal">
               <div>
                 <Reveal as="p" className="personal__lead body-l">
@@ -234,10 +247,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section" id="kontakt" aria-label="Kontakt">
+        <section className="section" id={section("contact").id} aria-label={section("contact").label}>
           <div className="wrap contact">
             <ContactCTA
-              lead={`${sectionNumber("kontakt")} / Kontakt · ${contact.lead}`}
+              lead={`${section("contact").n} / ${section("contact").label} · ${contact.lead}`}
               title={contact.title}
               href={`mailto:${site.email}`}
               links={[
@@ -259,8 +272,9 @@ export default function Home() {
           <EasterEgg copy={easterEgg} />
         </span>
         <span>{site.footer.note}</span>
+        <TextLink href={changelogPath(locale)}>{t.changelog.title}</TextLink>
         <LocalTime />
-        <TextLink href="#top">Do góry ↑</TextLink>
+        <TextLink href="#top">{t.toTop}</TextLink>
       </footer>
     </DiscordProvider>
   );

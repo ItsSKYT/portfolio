@@ -80,7 +80,7 @@ export function Hero({
 export type Service = { title: string; text?: string; tags: string[] };
 
 /** Numbered rows of what you do; a raised surface rises behind the hovered row. */
-export function ServiceList({ items }: { items: Service[] }) {
+export function ServiceList({ items, tagsLabel }: { items: Service[]; tagsLabel: string }) {
   return (
     <ol className="sk-services">
       {items.map((s, i) => (
@@ -90,7 +90,7 @@ export function ServiceList({ items }: { items: Service[] }) {
             <h3 className="sk-service__title heading">{s.title}</h3>
             {s.text && <p className="sk-service__text">{s.text}</p>}
           </div>
-          <ul className="sk-service__tags" aria-label="Narzędzia">
+          <ul className="sk-service__tags" aria-label={tagsLabel}>
             {s.tags.map((t, ti) => (
               <li key={t} style={vars({ "--i": ti })}>
                 <Tag>{t}</Tag>

@@ -11,6 +11,7 @@ export function NavBar({
   items,
   brand,
   brandHref = "#top",
+  base = "",
   label = "Główna",
   spy = false,
   children,
@@ -18,6 +19,8 @@ export function NavBar({
   items: NavItem[];
   brand?: string;
   brandHref?: string;
+  /** Page the section anchors live on, e.g. "/" on a subpage. */
+  base?: string;
   label?: string;
   spy?: boolean;
   children?: ReactNode;
@@ -91,7 +94,7 @@ export function NavBar({
             return (
               <li key={it.id}>
                 <a
-                  href={`#${it.id}`}
+                  href={`${base}#${it.id}`}
                   data-id={it.id}
                   className={cx("sk-nav__link", on && "is-active")}
                   aria-current={on ? "true" : undefined}

@@ -2,13 +2,15 @@
 
 import Lenis from "lenis";
 import { useEffect, useRef, useState } from "react";
+import { useUi } from "@/lib/locale";
 import { useInView, useReducedMotion } from "@/lib/motion";
 import { copyText, setSmoothScroller, useWarsawTime } from "@/lib/ui";
 
 /** "Polska 14:32" for the footer; blank until mounted so the server HTML never shows a wrong time. */
 export function LocalTime() {
   const time = useWarsawTime();
-  return <span className="foot-time">Polska {time?.text ?? "--:--"}</span>;
+  const t = useUi();
+  return <span className="foot-time">{t.country} {time?.text ?? "--:--"}</span>;
 }
 
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
@@ -167,6 +169,7 @@ export function ScrollProgress() {
 
 /** Shows the address with a copy button; "Skopiowano" confirms for two seconds. */
 export function CopyEmail({ email }: { email: string }) {
+  const t = useUi();
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -184,11 +187,11 @@ export function CopyEmail({ email }: { email: string }) {
         {email}
       </a>
       <button type="button" className={`sk-copy__btn${copied ? " is-copied" : ""}`} onClick={copy}>
-        <span className="sk-copy__label">Kopiuj</span>
-        <span className="sk-copy__done">Skopiowano</span>
+        <span className="sk-copy__label">{t.copy.button}</span>
+        <span className="sk-copy__done">{t.copy.done}</span>
       </button>
       <span className="sk-sr" aria-live="polite">
-        {copied ? "Adres skopiowany" : ""}
+        {copied ? t.copy.live : ""}
       </span>
     </div>
   );
