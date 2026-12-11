@@ -18,7 +18,7 @@ export function siteMetadata(locale: Locale): Metadata {
   const { site } = content[locale];
   const title = `${site.name} | ${site.role}`;
   // Set by hand: opengraph-image.tsx sits above both root layouts, so Next does not attach it.
-  const images = [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }];
+  const images = [{ url: "/opengraph-image?v=2", width: 1200, height: 630, alt: title }];
   return {
     metadataBase: new URL(site.url),
     title: { default: title, template: `%s | ${site.name}` },

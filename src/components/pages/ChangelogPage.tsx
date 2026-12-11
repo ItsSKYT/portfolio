@@ -9,7 +9,7 @@ import { getReleases } from "@/lib/releases";
 export function changelogMetadata(locale: Locale): Metadata {
   const { title, lead } = ui[locale].changelog;
   const path = changelogPath(locale);
-  const images = [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }];
+  const images = [{ url: "/opengraph-image?v=2", width: 1200, height: 630, alt: title }];
   return {
     title,
     description: lead,

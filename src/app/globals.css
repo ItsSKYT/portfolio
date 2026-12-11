@@ -57,7 +57,7 @@ body::after {
 
 .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
 .projects > .sk-reveal { display: flex; }
-.projects .sk-card { flex: 1; }
+.projects .sk-card { flex: 1; min-width: 0; }
 .projects__lead, .projects > :nth-child(4):last-child { grid-column: span 2; }
 
 .skills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); }
@@ -81,7 +81,7 @@ body::after {
 }
 
 @media (max-width: 960px) {
-  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projects, .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about, .split { grid-template-columns: 1fr; gap: var(--space-12); }
 }
 

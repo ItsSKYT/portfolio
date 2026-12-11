@@ -12,6 +12,12 @@ export const dynamic = "force-static";
 // Colours are the Night theme tokens from design/tokens.json.
 const C = { bg: "#07080c", ink: "#eef0f6", muted: "#9aa2b8", line: "#232838", signal: "#4f39f6" };
 
+// The logo (see LogoMark.tsx), as an image because the renderer draws SVG best that way.
+const lid = "M98 14C78 0 53 -3 33 6C13 15 3 35 8 55C11 66 18 73 28 76C22 66 21 54 27 43C37 25 66 12 98 14Z";
+const eye = `data:image/svg+xml;base64,${Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 100 100"><g fill="${C.ink}"><path d="${lid}"/><path d="${lid}" transform="rotate(180 50 50)"/></g><circle cx="50" cy="50" r="20.5" fill="${C.signal}"/><circle cx="43.4" cy="42.6" r="6" fill="#fff"/></svg>`,
+).toString("base64")}`;
+
 export default async function Image() {
   const [display, mono] = await Promise.all([
     readFile(join(process.cwd(), "assets/fonts/BricolageGrotesque-Bold.ttf")),
@@ -33,9 +39,10 @@ export default async function Image() {
           <span>{site.footer.year}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", alignItems: "flex-end", fontFamily: "Bricolage Grotesque", fontSize: 260, lineHeight: 0.8, letterSpacing: -14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 44, fontFamily: "Bricolage Grotesque", fontSize: 260, lineHeight: 0.8, letterSpacing: -14 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={eye} width={216} height={216} alt="" />
             {site.name}
-            <div style={{ width: 44, height: 44, marginLeft: 18, marginBottom: 14, borderRadius: 44, background: C.signal }} />
           </div>
           <div style={{ height: 2, background: C.line, marginTop: 48 }} />
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 24, fontFamily: "Geist Mono", fontSize: 28, color: C.muted }}>
