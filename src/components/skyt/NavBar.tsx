@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
+import { LogoMark } from "./LogoMark";
 import { RollText } from "./RollText";
 
 export type NavItem = { id: string; label: string };
@@ -82,6 +83,7 @@ export function NavBar({
     <nav ref={navRef} className="sk-nav" aria-label={label}>
       {brand && (
         <a className="sk-nav__brand sk-roll-host" href={brandHref}>
+          <LogoMark />
           <RollText>{brand}</RollText>
         </a>
       )}

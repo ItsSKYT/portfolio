@@ -133,6 +133,9 @@
   font: 600 14px/1 var(--font-mono); letter-spacing: 0.04em;
 }
 .sk-nav__brand::after { content: ""; width: 7px; height: 7px; margin-left: var(--space-2); border-radius: 50%; background: var(--signal); }
+.sk-logo { display: block; flex: none; width: 30px; height: 30px; margin-right: var(--space-2); overflow: visible; fill: currentColor; }
+.sk-logo__iris { fill: var(--signal); }
+.sk-logo__shine { fill: #fff; }
 .sk-nav__track { position: relative; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: var(--radius-pill); }
 .sk-nav__track::-webkit-scrollbar { display: none; }
 .sk-nav__list { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
@@ -439,7 +442,7 @@
   .sk-service { grid-template-columns: 40px minmax(0, 1fr); padding: var(--space-6) var(--space-2); }
   .sk-service__tags { grid-column: 2; justify-content: flex-start; }
   .sk-service__title { font-size: 28px; }
-  .sk-hero { min-height: 560px; padding: var(--space-16) var(--space-4) var(--space-12); }
+  .sk-hero { min-height: 560px; padding: calc(var(--space-24) + var(--space-4)) var(--space-4) var(--space-12); }
   .sk-hero__name { font-size: 22vw; }
   .sk-hero__scroll { display: none; }
   .sk-section-head__title { font-size: 48px; }
@@ -454,6 +457,12 @@
     -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
     mask-image: linear-gradient(90deg, #000 80%, transparent);
   }
+}
+
+/* The narrowest phones: the eye stands alone, so the menu fits. */
+@media (max-width: 359px) {
+  .sk-nav__brand .sk-roll__chars, .sk-nav__brand::after { display: none; }
+  .sk-nav__brand .sk-logo { margin-right: 0; }
 }
 
 /* ---------- Reduced motion: everything lands, nothing travels ---------- */
