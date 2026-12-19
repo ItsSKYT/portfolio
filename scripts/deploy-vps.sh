@@ -6,6 +6,7 @@
 #   bash scripts/deploy-vps.sh            deploy origin/main
 #   bash scripts/deploy-vps.sh rollback   swap back to the previous version
 set -euo pipefail
+export PATH="/root/.bun/bin:$PATH"  # Bun zamiast npm/Node od 19.12.2026
 
 APP=/root/portfolio
 NEW=$APP-new
@@ -27,11 +28,11 @@ rm -rf "$NEW"
 git clone --quiet --branch main "$REPO" "$NEW"
 cd "$NEW"
 echo "building $(git log --oneline -1)"
-npm ci --no-audit --no-fund
-SITE_URL=https://skyt.dev npm run build
+bun install --frozen-lockfile
+SITE_URL=https://skyt.dev bun --bun run build
 
 # Smoke test on a spare port before touching the live site.
-PORT=$SMOKE_PORT node node_modules/next/dist/bin/next start --hostname 127.0.0.1 > /tmp/skyt-smoke.log 2>&1 &
+PORT=$SMOKE_PORT bun --bun node_modules/next/dist/bin/next start --hostname 127.0.0.1 > /tmp/skyt-smoke.log 2>&1 &
 SMOKE=$!
 trap 'kill $SMOKE 2>/dev/null || true' EXIT
 for _ in $(seq 1 40); do curl -sf -o /dev/null "http://127.0.0.1:$SMOKE_PORT/" && break; sleep 0.5; done

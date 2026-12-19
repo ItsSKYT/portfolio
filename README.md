@@ -72,15 +72,15 @@ Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa 
 ```bash
 git clone https://github.com/ItsSKYT/portfolio.git
 cd portfolio
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 | Polecenie | Co robi |
 |---|---|
-| `npm run dev` | Podgląd w trakcie pracy |
-| `npm run build` i `npm start` | Wersja produkcyjna |
-| `npm run build:static` | Statyczna strona do `out/`, np. na Cloudflare Pages |
+| `bun run dev` | Podgląd w trakcie pracy |
+| `bun run build` i `bun run start` | Wersja produkcyjna |
+| `bun run build:static` | Statyczna strona do `out/`, np. na Cloudflare Pages |
 | `npm run tokens` | Odświeża style po zmianie tokenów |
 | `npm run lint` | Sprawdza kod |
 
