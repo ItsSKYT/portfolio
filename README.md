@@ -81,7 +81,7 @@ bun run dev
 | `bun run dev` | Podgląd w trakcie pracy |
 | `bun run build` i `bun run start` | Wersja produkcyjna |
 | `bun run build:static` | Statyczna strona do `out/`, np. na Cloudflare Pages |
-| `npm run tokens` | Odświeża style po zmianie tokenów |
+| `bun run tokens` | Odświeża style po zmianie tokenów |
 | `npm run lint` | Sprawdza kod |
 
 `SITE_URL` ustawia adres w podglądach linków (domyślnie `https://skyt.dev`).
