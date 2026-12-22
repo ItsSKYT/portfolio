@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://skyt.dev"><img src=".github/readme/baner.webp" alt="SKYT: portfolio" width="100%"></a>
+  <a href="https://skyt.dev"><img src=".github/readme/baner.webp" alt="Napis SKYT za kroplą szkła i ciekłego chromu" width="100%"></a>
 </p>
 
 <p align="center">
@@ -20,6 +20,8 @@
 ---
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
+
+W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Każdy projekt ma swoją: anime.surf kryształy, xDrives wieżę z płyt, Rustify pierścienie, a zamknięte MoreRP rozsypaną kostkę.
 
 <table>
 <tr>
@@ -47,16 +49,18 @@ Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa 
 
 - Dwa motywy: Noc i Dzień
 - Paleta poleceń pod `Ctrl` + `K`
-- Działa też bez JavaScriptu
+- Bez JavaScriptu albo WebGL zamiast sceny są zdjęcia form
 
 </td>
 <td width="50%" valign="top">
 
 ### Ruch
 
-- Płynne przewijanie i animacje wejścia
-- Intro raz na sesję
-- Wszystko wyłącza się przy `prefers-reduced-motion`
+- Scena w [Three.js](https://threejs.org), wszystko liczą shadery, bez modeli i tekstur do pobrania
+- Ogromne litery za szkłem, które wygina je i rozszczepia na tęczę
+- Bryły uciekają przed myszą, a kliknięcie puszcza przez nie falę
+- Na telefonach mniej kawałków, a przy spadku płynności niższa rozdzielczość
+- Przy `prefers-reduced-motion` formy stoją i tylko się przenikają
 
 ### System projektowy
 
@@ -93,9 +97,15 @@ bun run dev
 | Teksty po polsku i linki | [`src/content/site.ts`](src/content/site.ts) |
 | Teksty po angielsku | [`src/content/en.ts`](src/content/en.ts) |
 | Podstrony projektów | [`src/content/projects.ts`](src/content/projects.ts) |
-| Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `npm run tokens` |
+| Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `bun run tokens` |
 | Wygląd komponentów | [`src/styles`](src/styles) |
-| Sekcje strony i animacje | [`src/components/skyt`](src/components/skyt) |
+| Układ stron | [`src/components/pages`](src/components/pages) |
+| Kształty i ruch form | [`src/scene/forms.ts`](src/scene/forms.ts) |
+| Kolory form | [`src/scene/stops.ts`](src/scene/stops.ts) |
+| Szkło, chrom i światło | [`src/scene/shaders.ts`](src/scene/shaders.ts) |
+| Silnik sceny | [`src/scene/GlassScene.ts`](src/scene/GlassScene.ts) |
+| Ogromne napisy (font [Geologica](https://fonts.google.com/specimen/Geologica)) | [`src/scene/words.ts`](src/scene/words.ts) |
+| Przyciski, etykiety, paletę poleceń | [`src/components/skyt`](src/components/skyt) |
 | Kartę Discorda | [`src/components/discord`](src/components/discord) |
 | Aktywność z GitHuba | [`src/components/github`](src/components/github) |
 | Stronę, błąd 404, obrazek podglądu | [`src/app`](src/app) |

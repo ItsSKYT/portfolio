@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const t = JSON.parse(readFileSync(new URL("../design/tokens.json", import.meta.url), "utf8"));
 
 // next/font exposes each family as a hashed name through these variables (see src/app/fonts.ts).
-const FONT_VARS = { display: "--nf-display", body: "--nf-body", mono: "--nf-mono" };
+const FONT_VARS = { display: "--nf-face", body: "--nf-face" };
 
 const themes = t.color.themes.map((th) => th.id);
 const valueFor = (tok, theme, i) => (typeof tok.value === "string" ? (i === 0 ? tok.value : null) : tok.value[theme]);

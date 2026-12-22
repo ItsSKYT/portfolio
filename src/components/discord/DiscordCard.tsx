@@ -315,33 +315,10 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
       <div key={state} className="dc-enter">
         {body}
       </div>
-      <a className="dc-profile" href={profileUrl} target="_blank" rel="noopener noreferrer" data-cursor="Discord">
+      <a className="dc-profile" href={profileUrl} target="_blank" rel="noopener noreferrer">
         <span>{t.discord.openProfile}</span>
         <Arrow />
       </a>
     </div>
-  );
-}
-
-/** Compact live status for the hero: status word, and the song when Spotify is playing. */
-export function PresencePill({ href }: { href: string }) {
-  const t = useUi();
-  const { presence } = useDiscord();
-  if (!presence) return null;
-  const spotify = presence.listening_to_spotify ? presence.spotify : null;
-  const game = visibleActivities(presence.activities, presence.listening_to_spotify).find((a) => a.type === 0);
-  return (
-    <a className="dc-pill dc-enter" href={href}>
-      <StatusMark status={presence.discord_status} size={8} />
-      <span className="dc-pill__status">{t.discord.status[presence.discord_status]} {t.discord.onDiscord}</span>
-      {spotify ? (
-        <span className="dc-pill__extra">
-          <SpotifyGlyph />
-          {noLongDash(spotify.song)} · {noLongDash(spotify.artist)}
-        </span>
-      ) : game ? (
-        <span className="dc-pill__extra">{t.playing} {noLongDash(game.name)}</span>
-      ) : null}
-    </a>
   );
 }

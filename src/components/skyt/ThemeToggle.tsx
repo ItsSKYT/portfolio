@@ -1,26 +1,20 @@
 "use client";
 
-import type { MouseEvent } from "react";
 import { cx } from "@/lib/cx";
 import { useUi } from "@/lib/locale";
 import { toggleTheme, useTheme } from "@/lib/ui";
 
-/** Night/Day switch. The new theme grows as a circle from the button where View Transitions exist. */
+/** Day/Night switch: the sky changes and the lights in the block come on. */
 export function ThemeToggle() {
   const theme = useTheme();
   const t = useUi();
   const next = theme === "dark" ? "light" : "dark";
 
-  function onClick(e: MouseEvent<HTMLButtonElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-  }
-
   return (
     <button
       type="button"
       className={cx("sk-theme", theme === "light" && "is-light")}
-      onClick={onClick}
+      onClick={() => toggleTheme()}
       aria-label={next === "light" ? t.theme.toLight : t.theme.toDark}
       title={next === "light" ? t.theme.light : t.theme.dark}
     >

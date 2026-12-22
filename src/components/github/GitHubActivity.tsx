@@ -142,7 +142,7 @@ export function GitHubActivity({ user }: { user: string }) {
         <ul className="gh__repos">
           {data.recent.map((r, i) => (
             <Reveal as="li" key={r.name} delay={i * 90}>
-              <a className="gh__repo" href={r.html_url} target="_blank" rel="noopener noreferrer" data-cursor="Repo">
+              <a className="gh__repo" href={r.html_url} target="_blank" rel="noopener noreferrer">
                 <span className="gh__repo-top">
                   <span className="gh__repo-name">{r.name}</span>
                   <span className="gh__repo-arrow" aria-hidden="true">

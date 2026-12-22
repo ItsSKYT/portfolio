@@ -2,11 +2,24 @@
 import type { Metadata } from "next";
 import { DownloadButton } from "@/components/project/DownloadButton";
 import { CopyCommand } from "@/components/project/CopyCommand";
-import { Button, CommandPalette, CursorFollower, LangLink, LocalTime, NavBar, PaletteButton, Reveal, SectionHeader, SplitText, Tag, TextLink, ThemeToggle, Toaster } from "@/components/skyt";
+import { Stage } from "@/components/glass/Stage";
+import { Still } from "@/components/glass/Still";
+import { Word } from "@/components/glass/Word";
+import { Button, Reveal, SplitText, Tag, TextLink } from "@/components/skyt";
+import { Footer } from "@/components/pages/Footer";
+import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
 import { projectPages, type Project } from "@/content/projects";
 import { changelogPath, homePath, projectPath, ui, type Locale } from "@/content/ui";
 import { getRelease } from "@/lib/releases";
+import type { FormKey } from "@/scene/forms";
+import type { WordKey } from "@/scene/words";
+
+const LOOK: Record<string, { form: FormKey; word: WordKey }> = {
+  "anime-surf": { form: "crystal", word: "anime" },
+  xdrives: { form: "tower", word: "drives" },
+  rustify: { form: "rings", word: "music" },
+};
 
 export function projectMetadata(locale: Locale, project: Project): Metadata {
   const copy = project.copy[locale];
@@ -27,7 +40,8 @@ const megabytes = (locale: Locale, bytes: number) => `${(bytes / 1_048_576).toLo
 export async function ProjectPage({ locale, project }: { locale: Locale; project: Project }) {
   const t = ui[locale];
   const p = t.project;
-  const { site, sections, projects, home } = content[locale];
+  const { sections, projects } = content[locale];
+  const { form, word } = LOOK[project.slug];
   const other: Locale = locale === "pl" ? "en" : "pl";
   const base = homePath(locale);
   const id = (key: string) => sections.find((s) => s.key === key)?.id ?? "";
@@ -56,73 +70,52 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
     ...(project.license ? [{ label: p.license, value: project.license }] : []),
   ];
 
-  let n = 0;
-  const index = () => String(++n).padStart(2, "0");
-
   return (
     <>
-      <a className="skip-link" href="#main">
-        {t.skip}
-      </a>
-      <CursorFollower />
-      <CommandPalette
-        sections={sections}
-        base={base}
-        email={site.email}
-        links={[
-          { label: "GitHub", href: site.links.github },
-          { label: "Discord", href: site.links.discord },
-        ]}
-        pages={projectPages.map((x) => ({ label: x.title, href: projectPath(locale, x.slug) }))}
-        langHref={projectPath(other, project.slug)}
-      />
-      <Toaster />
+      <Header locale={locale} otherHref={projectPath(other, project.slug)} />
 
-      <header className="site-nav">
-        <NavBar items={sections.filter((s) => s.key !== "now")} brand={site.name} brandHref={base} base={base} label={t.navLabel}>
-          <LangLink locale={locale} href={projectPath(other, project.slug)} />
-          <ThemeToggle />
-          <PaletteButton />
-          <Button size="sm" href={`${base}#${id("contact")}`}>
-            {home.write}
-          </Button>
-        </NavBar>
-      </header>
-
-      <main id="main">
-        <section className="wrap pj-hero" aria-labelledby="pj-title">
-          <TextLink className="pj-back" href={`${base}#${id("projects")}`}>
-            ← {p.back}
-          </TextLink>
-          <p className="pj-role">{copy.role}</p>
-          <h1 id="pj-title" className="pj-title">
-            <SplitText text={project.title} stagger={40} delay={80} />
-          </h1>
-          <Reveal as="p" className="pj-lead body-l" delay={200}>
-            {copy.lead}
-          </Reveal>
-          <Reveal className="pj-actions" delay={300}>
-            {project.downloads && (
-              <DownloadButton
-                fallbackHref={files.length ? `#${id("projects")}-files` : `${repoUrl}/releases/latest`}
-                label={p.download}
-                labelFor={p.downloadFor}
-                files={files.filter((f) => f.main).map(({ os, url }) => ({ os, url }))}
-              />
-            )}
-            {project.visit && (
-              <Button size="lg" href={project.visit} target="_blank" rel="noopener noreferrer">
-                {`${p.visit} ${project.title}`}
-              </Button>
-            )}
-            {repoUrl && (
-              <Button size="lg" variant="ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">
-                {p.code}
-              </Button>
-            )}
-          </Reveal>
+      <main id="main" className="page pj">
+        <section className="pj__hero" aria-labelledby="pj-title">
+          <div className="pj__scene">
+            <Stage form={form} />
+            <h1 id="pj-title">
+              <Word word={word} />
+            </h1>
+            <Still form={form} />
+          </div>
+          <div className="wrap pj__intro">
+            <div>
+              <TextLink className="pj__back" href={`${base}#${id("projects")}`}>
+                ← {p.back}
+              </TextLink>
+              <p className="pj__role">{copy.role}</p>
+            </div>
+            <div>
+              <p className="lead">{copy.lead}</p>
+              <div className="pj__go">
+                {project.downloads && (
+                  <DownloadButton
+                    fallbackHref={files.length ? `#${id("projects")}-files` : `${repoUrl}/releases/latest`}
+                    label={p.download}
+                    labelFor={p.downloadFor}
+                    files={files.filter((f) => f.main).map(({ os, url }) => ({ os, url }))}
+                  />
+                )}
+                {project.visit && (
+                  <Button size="lg" href={project.visit} target="_blank" rel="noopener noreferrer">
+                    {`${p.visit} ${project.title}`}
+                  </Button>
+                )}
+                {repoUrl && (
+                  <Button size="lg" variant="ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">
+                    {p.code}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
           {facts.length > 0 && (
-            <dl className="pj-facts">
+            <dl className="wrap facts facts--row">
               {facts.map((f) => (
                 <div key={f.label}>
                   <dt>{f.label}</dt>
@@ -135,15 +128,17 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
 
         {image && (
           <div className="wrap">
-            <Reveal className="pj-shot" variant="blur">
+            <Reveal className="pj__shot">
               <img src={image.src} width={image.width} height={image.height} alt={copy.imageAlt ?? p.shot} />
             </Reveal>
           </div>
         )}
 
-        <section className="section wrap" aria-labelledby="pj-features">
-          <SectionHeader index={index()} eyebrow={project.title} title={p.features} id="pj-features" />
-          <ul className="pj-features">
+        <section className="wrap pj__part" aria-labelledby="pj-features">
+          <h2 id="pj-features" className="display-l">
+            <SplitText text={p.features} by="word" />
+          </h2>
+          <ul className="pj__features">
             {copy.features.map((f, i) => (
               <Reveal as="li" key={f.title} delay={(i % 3) * 90}>
                 <h3 className="title">{f.title}</h3>
@@ -154,30 +149,32 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
         </section>
 
         {files.length > 0 && release && (
-          <section className="section wrap" id={`${id("projects")}-files`} aria-labelledby="pj-install">
-            <SectionHeader index={index()} eyebrow={`${project.title} ${release.version}`} title={p.install} id="pj-install" />
-            <ul className="pj-files">
+          <section className="wrap pj__part" id={`${id("projects")}-files`} aria-labelledby="pj-install">
+            <h2 id="pj-install" className="display-l">
+            <SplitText text={p.install} by="word" />
+          </h2>
+            <ul className="pj__files">
               {files.map((f) => (
                 <li key={f.name}>
-                  <a href={f.url} className="pj-file">
-                    <span className="pj-file__os">{f.label}</span>
-                    <span className="pj-file__name">{f.name}</span>
-                    <span className="pj-file__size">{megabytes(locale, f.size)}</span>
-                    <span className="pj-file__get">{p.download} ↓</span>
+                  <a href={f.url} className="pj__file">
+                    <span className="pj__file-os">{f.label}</span>
+                    <span className="pj__file-name">{f.name}</span>
+                    <span className="pj__file-size">{megabytes(locale, f.size)}</span>
+                    <span className="pj__file-get">{p.download} ↓</span>
                   </a>
                 </li>
               ))}
             </ul>
             {project.brew && (
-              <div className="pj-brew">
+              <div className="pj__brew">
                 <span>macOS, {p.homebrew}</span>
                 <CopyCommand command={`brew install --cask itsskyt/tap/${project.brew}`} />
               </div>
             )}
             {copy.firstRun && (
               <>
-                <h3 className="title pj-sub">{p.firstRun}</h3>
-                <ul className="pj-first">
+                <h3 className="title pj__sub">{p.firstRun}</h3>
+                <ul className="pj__first">
                   {copy.firstRun.map((x) => (
                     <li key={x.os}>
                       <b>{x.os}</b>
@@ -187,7 +184,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
                 </ul>
               </>
             )}
-            <p className="pj-all">
+            <p className="pj__all">
               <TextLink tone="signal" href={changelogPath(locale)}>
                 {t.changelog.title}
               </TextLink>
@@ -198,11 +195,11 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
           </section>
         )}
 
-        <section className="section wrap pj-end" aria-label={p.notes}>
+        <section className="wrap pj__part pj__end" aria-label={p.notes}>
           {copy.notes && (
             <div>
               <h2 className="title">{p.notes}</h2>
-              <ul className="pj-notes">
+              <ul className="pj__notes">
                 {copy.notes.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
@@ -211,32 +208,26 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
           )}
           <div>
             <h2 className="title">{p.stack}</h2>
-            <ul className="skills__tags pj-stack">
+            <ul className="tags">
               {project.stack.map((x) => (
                 <li key={x}>
                   <Tag>{x}</Tag>
                 </li>
               ))}
             </ul>
-            {item && <p className="pj-status">{`${p.status}: ${item.statusLabel.toLowerCase()}, ${item.year}`}</p>}
+            {item && <p className="pj__status">{`${p.status}: ${item.statusLabel.toLowerCase()}, ${item.year}`}</p>}
           </div>
         </section>
 
-        <div className="section wrap">
-          <a className="pj-next" href={projectPath(locale, next.slug)}>
+        <div className="wrap pj__part">
+          <a className="pj__next" href={projectPath(locale, next.slug)}>
             <span>{p.next}</span>
             <b>{next.title} →</b>
           </a>
         </div>
       </main>
 
-      <footer className="site-foot">
-        <span>
-          © {site.footer.year} {site.name}
-        </span>
-        <LocalTime />
-        <TextLink href="#top">{t.toTop}</TextLink>
-      </footer>
+      <Footer locale={locale} />
     </>
   );
 }

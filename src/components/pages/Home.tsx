@@ -1,36 +1,31 @@
+import { FocusList } from "@/components/glass/FocusList";
+import { Rail, type RailItem } from "@/components/glass/Rail";
+import { Stage } from "@/components/glass/Stage";
+import { Still } from "@/components/glass/Still";
+import { Word } from "@/components/glass/Word";
 import { DiscordCard } from "@/components/discord/DiscordCard";
 import { DiscordProvider } from "@/components/discord/DiscordProvider";
 import { HeroPanel } from "@/components/discord/HeroPanel";
 import { GitHubActivity } from "@/components/github/GitHubActivity";
-import {
-  Button,
-  CommandPalette,
-  ContactCTA,
-  CopyEmail,
-  Counter,
-  CursorFollower,
-  EasterEgg,
-  Hero,
-  LangLink,
-  LocalTime,
-  Marquee,
-  NavBar,
-  PaletteButton,
-  ProjectCard,
-  Reveal,
-  SectionHeader,
-  ServiceList,
-  Tag,
-  TextLink,
-  ThemeToggle,
-  Timeline,
-  Toaster,
-} from "@/components/skyt";
+import { Button, CopyEmail, Counter, Reveal, SplitText, StatusBadge, Tag, WordCycle } from "@/components/skyt";
+import { Footer } from "@/components/pages/Footer";
+import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
-import type { ProjectItem, SectionKey } from "@/content/site";
 import { getProject, projectPages } from "@/content/projects";
-import { changelogPath, downloadsText, homePath, projectPath, ui, type Locale } from "@/content/ui";
+import type { ProjectItem, SectionKey } from "@/content/site";
+import { downloadsText, homePath, projectPath, ui, type Locale } from "@/content/ui";
+import { cx } from "@/lib/cx";
 import { getRelease } from "@/lib/releases";
+import type { FormKey } from "@/scene/forms";
+import type { WordKey } from "@/scene/words";
+
+const PROJECTS: { form: FormKey; word: WordKey }[] = [
+  { form: "crystal", word: "anime" },
+  { form: "tower", word: "drives" },
+  { form: "rings", word: "music" },
+  { form: "shards", word: "garage" },
+];
+const slugOf = (p: ProjectItem) => p.slug ?? p.title.toLowerCase();
 
 /** Version and download count of every project with public releases, keyed by slug. */
 async function releaseLines(locale: Locale) {
@@ -43,239 +38,280 @@ async function releaseLines(locale: Locale) {
   return Object.fromEntries(entries);
 }
 
+function Tags({ items, label }: { items: string[]; label: string }) {
+  return (
+    <ul className="tags" aria-label={label}>
+      {items.map((x) => (
+        <li key={x}>
+          <Tag>{x}</Tag>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export async function Home({ locale }: { locale: Locale }) {
   const t = ui[locale];
   const other: Locale = locale === "pl" ? "en" : "pl";
-  const { site, sections, hero, marquee, about, services, projects, skills, experience, now, personal, contact, home, easterEgg } = content[locale];
-  const section = (key: SectionKey) => {
-    const i = sections.findIndex((s) => s.key === key);
-    return { id: sections[i].id, h: `h-${sections[i].id}`, label: sections[i].label, n: String(i + 1).padStart(2, "0") };
-  };
-  const nav = sections.filter((s) => s.key !== "now");
+  const { site, sections, hero, about, services, projects, skills, experience, now, personal, contact, home } = content[locale];
+  const section = (key: SectionKey) => sections.find((s) => s.key === key)!;
   const animeSurf = getProject("anime-surf")?.visit ?? site.url;
-  const socialLinks = [
-    { label: "GitHub", href: site.links.github },
-    { label: "Discord", href: site.links.discord },
-    { label: "Spotify", href: site.links.spotify },
-    { label: "anime.surf", href: animeSurf },
-  ];
-  const pages = [...projectPages.map((p) => ({ label: p.title, href: projectPath(locale, p.slug) })), { label: t.changelog.title, href: changelogPath(locale) }];
   const lines = await releaseLines(locale);
-  const card = ({ slug, ...p }: ProjectItem) => <ProjectCard {...p} href={slug && projectPath(locale, slug)} meta={slug && lines[slug]} />;
+  const list = [projects.lead, ...projects.others];
+  const mail = `mailto:${site.email}`;
+
+  /* `mark` is the index of the first [data-at] element of the section, in page order. */
+  const at = (key: SectionKey, mark: number): RailItem => ({ id: section(key).id, label: section(key).label, mark });
+  const rail: RailItem[] = [
+    { id: "top", label: site.name, mark: 0 },
+    at("about", 1),
+    at("services", 2),
+    ...list.map((p, i) => ({ id: slugOf(p), label: p.title, mark: 3 + i * 2 })),
+    { id: "github", label: "GitHub", mark: 11 },
+    at("skills", 12),
+    at("experience", 13),
+    at("now", 14),
+    at("personal", 15),
+    at("contact", 16),
+  ];
 
   return (
     <DiscordProvider userId={site.discordId}>
-      <a className="skip-link" href="#main">
-        {t.skip}
-      </a>
-      <CursorFollower />
-      <CommandPalette sections={sections} email={site.email} links={socialLinks} pages={pages} langHref={homePath(other)} />
-      <Toaster />
+      <Header locale={locale} otherHref={homePath(other)} home />
+      <Stage />
+      <Rail items={rail} label={t.glass.sections} />
 
-      <header className="site-nav">
-        <NavBar items={nav} brand={site.name} label={t.navLabel} spy>
-          <LangLink locale={locale} href={homePath(other)} />
-          <ThemeToggle />
-          <PaletteButton />
-          <Button size="sm" href={`#${section("contact").id}`}>
-            {home.write}
-          </Button>
-        </NavBar>
-      </header>
-
-      <main id="main">
-        <Hero
-          name={site.name}
-          role={site.role}
-          lead={hero.lead}
-          words={hero.words}
-          srLead={hero.srLead}
-          tagline={hero.tagline}
-          actions={[
-            { label: home.seeProjects, href: `#${section("projects").id}` },
-            { label: home.writeToMe, href: `#${section("contact").id}` },
-          ]}
-          aside={
-            <HeroPanel
-              project={{ name: projects.lead.title, href: animeSurf }}
-              availability={site.availability}
-              discordHref={site.links.discord}
-            />
-          }
-        />
-
-        <div className="marquee-band">
-          <Marquee label={t.tech} items={marquee} />
-        </div>
-
-        <section className="section" id={section("about").id} aria-labelledby={section("about").h}>
-          <div className="wrap">
-            <div className="about">
-              <SectionHeader index={section("about").n} eyebrow={section("about").label} title={about.title} id={section("about").h} />
-              <Reveal className="about__text body-l" delay={200}>
-                {about.paragraphs.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </Reveal>
+      <main id="main" className="home">
+        <section className="hero" data-at="drop:centre" aria-labelledby="hero">
+          <h1 id="hero" className="hero__name">
+            <Word word="skyt" />
+            <span className="sk-sr">: </span>
+            <span className="hero__role">{site.role}</span>
+          </h1>
+          <Still form="drop" />
+          <div className="hero__foot">
+            <div className="hero__say">
+              <p className="hero__line">
+                <span>{hero.lead}</span> <WordCycle words={hero.words} srText={hero.srLead} />
+              </p>
+              <p className="hero__tag">{hero.tagline}</p>
             </div>
+            <div className="hero__go">
+              <Button size="lg" href={`#${section("projects").id}`}>
+                {home.seeProjects}
+              </Button>
+              <Button size="lg" variant="ghost" icon={null} href={`#${section("contact").id}`}>
+                {home.writeToMe}
+              </Button>
+            </div>
+          </div>
+          <HeroPanel project={{ name: projects.lead.title, href: animeSurf }} availability={site.availability} discordHref={site.links.discord} />
+        </section>
+
+        <section className="sec" id={section("about").id} data-at="drift:right" aria-labelledby="h-about">
+          <Still form="drift" />
+          <div className="sec__text">
+            <h2 id="h-about" className="display-l">
+              <SplitText text={about.title} by="word" />
+            </h2>
+            {about.paragraphs.map((p) => (
+              <p key={p} className="body-l">
+                {p}
+              </p>
+            ))}
             <ul className="stats">
-              {about.stats.map((s, i) => (
-                <Reveal as="li" key={s.label} delay={i * 100}>
-                  <span className="stats__value">
+              {about.stats.map((s) => (
+                <li key={s.label}>
+                  <b>
                     <Counter value={s.value} />
-                  </span>
-                  <span className="stats__label">{s.label}</span>
-                </Reveal>
+                  </b>
+                  <span>{s.label}</span>
+                </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="section" id={section("services").id} aria-labelledby={section("services").h}>
-          <div className="wrap">
-            <SectionHeader
-              index={section("services").n}
-              eyebrow={section("services").label}
-              title={services.title}
-              kicker={services.kicker}
-              id={section("services").h}
+        <section className="sec sec--right" id={section("services").id} data-at="fan:left" aria-labelledby="h-services">
+          <Still form="fan" />
+          <div className="sec__text">
+            <h2 id="h-services" className="display-l">
+              <SplitText text={services.title} by="word" />
+            </h2>
+            <p className="body-l">{services.kicker}</p>
+            <FocusList
+              rows={services.items.map((s) => ({
+                title: s.title,
+                body: (
+                  <>
+                    <p>{s.text}</p>
+                    <Tags items={s.tags} label={t.tools} />
+                  </>
+                ),
+              }))}
             />
-            <ServiceList items={services.items} tagsLabel={t.tools} />
           </div>
         </section>
 
-        <section className="section" id={section("projects").id} aria-labelledby={section("projects").h}>
-          <div className="wrap">
-            <SectionHeader index={section("projects").n} eyebrow={section("projects").label} title={projects.title} id={section("projects").h} />
-            <div className="projects">
-              <Reveal className="projects__lead">
-                {card(projects.lead)}
-              </Reveal>
-              {projects.others.map((p, i) => (
-                <Reveal key={p.title} delay={120 * (i + 1)}>
-                  {card(p)}
-                </Reveal>
-              ))}
-            </div>
-            <GitHubActivity user={site.github} />
-          </div>
-        </section>
-
-        <section className="section" id={section("skills").id} aria-labelledby={section("skills").h}>
-          <div className="wrap">
-            <SectionHeader index={section("skills").n} eyebrow={section("skills").label} title={skills.title} id={section("skills").h} />
-            <div className="skills">
-              {skills.groups.map((group, i) => (
-                <Reveal key={group.name} delay={i * 100} className="skills__group">
-                  <h3 className="label skills__name">{group.name}</h3>
-                  <ul className="skills__tags">
-                    {group.items.map((item) => (
-                      <li key={item}>
-                        <Tag>{item}</Tag>
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id={section("experience").id} aria-labelledby={section("experience").h}>
-          <div className="wrap">
-            <SectionHeader index={section("experience").n} eyebrow={section("experience").label} title={experience.title} id={section("experience").h} />
-            <Timeline items={experience.items} />
-          </div>
-        </section>
-
-        <section className="section" id={section("now").id} aria-labelledby={section("now").h}>
-          <div className="wrap">
-            <SectionHeader index={section("now").n} eyebrow={section("now").label} title={now.title} kicker={now.kicker} id={section("now").h} />
-            <ul className="now-list">
-              {now.items.map((item, i) => (
-                <Reveal as="li" key={item.label} delay={i * 110}>
-                  <div className="now-item">
-                    <p className="now-item__label">
-                      {i === 0 && (
-                        <span className="sk-status sk-status--live" aria-hidden="true">
-                          <span className="sk-status__dot" />
-                        </span>
-                      )}
-                      {item.label}
-                    </p>
-                    <h3 className="now-item__title title">{item.title}</h3>
-                    <p className="body">{item.text}</p>
+        <section id={section("projects").id} aria-labelledby="h-projects">
+          {list.map((p, i) => {
+            const facts = p.facts ?? [];
+            const line = p.slug && lines[p.slug];
+            const visit = p.slug && getProject(p.slug)?.visit;
+            const { form, word } = PROJECTS[i];
+            return (
+              <article key={p.title} id={slugOf(p)} aria-labelledby={`h-${slugOf(p)}`}>
+                <div className="moment" data-at={`${form}:centre`}>
+                  {i === 0 && (
+                    <h2 id="h-projects" className="display-l moment__over">
+                      <SplitText text={projects.title} by="word" />
+                    </h2>
+                  )}
+                  <h3 id={`h-${slugOf(p)}`} className="moment__word">
+                    <Word word={word} />
+                  </h3>
+                  <Still form={form} />
+                  <p className="moment__role">
+                    <span>{p.role}</span>
+                    <StatusBadge status={p.status}>{p.statusLabel}</StatusBadge>
+                    <span>{p.year}</span>
+                  </p>
+                </div>
+                <div className={cx("sec sec--project", i % 2 === 1 && "sec--right")} data-at={`${form}:${i % 2 === 1 ? "left" : "right"}`}>
+                  <div className="sec__text">
+                    <p className="lead">{p.description}</p>
+                    {facts.length > 0 && (
+                      <dl className="facts">
+                        {facts.map((f) => (
+                          <div key={f.label}>
+                            <dt>{f.label}</dt>
+                            <dd>{f.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <Tags items={p.stack} label={t.tech} />
+                    {line && <p className="proj__line">{line}</p>}
+                    {p.slug && (
+                      <div className="proj__go">
+                        <Button href={projectPath(locale, p.slug)}>{t.glass.more}</Button>
+                        {visit && (
+                          <Button variant="ghost" href={visit} target="_blank" rel="noopener noreferrer">
+                            {`${t.project.visit} ${p.title}`}
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
+                </div>
+              </article>
+            );
+          })}
+          <div className="sec sec--wide" id="github" data-at="field:behind">
+            <div className="sec__text">
+              <GitHubActivity user={site.github} />
+            </div>
+          </div>
+        </section>
+
+        <section className="sec sec--wide" id={section("skills").id} data-at="knot:behind" aria-labelledby="h-skills">
+          <Still form="knot" />
+          <div className="sec__text">
+            <h2 id="h-skills" className="display-l">
+              <SplitText text={skills.title} by="word" />
+            </h2>
+            <ul className="skills">
+              {skills.groups.map((g) => (
+                <Reveal as="li" key={g.name}>
+                  <h3>{g.name}</h3>
+                  <p>{g.items.join(", ")}</p>
                 </Reveal>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="section" id={section("personal").id} aria-labelledby={section("personal").h}>
-          <div className="wrap">
-            <SectionHeader index={section("personal").n} eyebrow={section("personal").label} title={personal.title} id={section("personal").h} />
-            <div className="personal">
-              <div>
-                <Reveal as="p" className="personal__lead body-l">
-                  {personal.lead}
+        <section className="sec sec--right" id={section("experience").id} data-at="helix:left" aria-labelledby="h-experience">
+          <Still form="helix" />
+          <div className="sec__text">
+            <h2 id="h-experience" className="display-l">
+              <SplitText text={experience.title} by="word" />
+            </h2>
+            <ol className="steps">
+              {experience.items.map((x) => (
+                <Reveal as="li" key={x.org}>
+                  <p className="steps__when">{x.period}</p>
+                  <h3 className="title">
+                    {x.role} <span>{x.org}</span>
+                  </h3>
+                  <p>{x.body}</p>
                 </Reveal>
-                <Reveal as="p" className="personal__text body" delay={120}>
-                  {personal.text}
-                </Reveal>
-                <ul className="interests">
-                  {personal.interests.map((item, i) => (
-                    <Reveal as="li" key={item} delay={180 + i * 80}>
-                      <span className="interests__n">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="interests__t">{item}</span>
-                    </Reveal>
-                  ))}
-                </ul>
-                <Reveal className="personal__links" delay={300}>
-                  <TextLink tone="signal" href={site.links.discord} target="_blank" rel="noopener noreferrer">
-                    Discord ↗
-                  </TextLink>
-                  <TextLink tone="signal" href={site.links.spotify} target="_blank" rel="noopener noreferrer">
-                    Spotify ↗
-                  </TextLink>
-                </Reveal>
-              </div>
-              <Reveal delay={150}>
-                <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
-              </Reveal>
-            </div>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section className="section" id={section("contact").id} aria-label={section("contact").label}>
-          <div className="wrap contact">
-            <ContactCTA
-              lead={`${section("contact").n} / ${section("contact").label} · ${contact.lead}`}
-              title={contact.title}
-              href={`mailto:${site.email}`}
-              links={[
-                { label: "GitHub", href: site.links.github, external: true },
-                { label: "Discord", href: site.links.discord, external: true },
-                { label: "Spotify", href: site.links.spotify, external: true },
-              ]}
-            />
-            <Reveal className="contact__mail" delay={300}>
+        <section className="trio" id={section("now").id} data-at="trio:centre" aria-labelledby="h-now">
+          <div className="trio__head">
+            <h2 id="h-now" className="display-l">
+              <SplitText text={now.title} by="word" />
+            </h2>
+            <p className="body-l">{now.kicker}</p>
+          </div>
+          <Still form="trio" />
+          <ul className="trio__list">
+            {now.items.map((n, i) => (
+              <Reveal as="li" key={n.label} delay={i * 90}>
+                <span>{n.label}</span>
+                <h3 className="title">{n.title}</h3>
+                <p>{n.text}</p>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+
+        <section className="sec" id={section("personal").id} data-at="bloom:right" aria-labelledby="h-personal">
+          <Still form="bloom" />
+          <div className="sec__text">
+            <h2 id="h-personal" className="display-l">
+              <SplitText text={personal.title} by="word" />
+            </h2>
+            <p className="body-l">{personal.lead}</p>
+            <p className="body-l">{personal.text}</p>
+            <Tags items={personal.interests} label={section("personal").label} />
+            <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
+          </div>
+        </section>
+
+        <section className="end" id={section("contact").id} data-at="orbit:centre" aria-labelledby="h-contact">
+          <h2 id="h-contact" className="end__word">
+            <a href={mail}>
+              <Word word={locale === "pl" ? "write-pl" : "write-en"} />
+            </a>
+          </h2>
+          <Still form="orbit" />
+          <div className="end__foot">
+            <p className="body-l">{contact.lead}</p>
+            <div className="end__ways">
               <CopyEmail email={site.email} />
-            </Reveal>
+              <ul>
+                {[
+                  { label: "Discord", href: site.links.discord },
+                  { label: "GitHub", href: site.links.github },
+                  { label: "Spotify", href: site.links.spotify },
+                ].map((l) => (
+                  <li key={l.label}>
+                    <Button variant="ghost" href={l.href} target="_blank" rel="noopener noreferrer">
+                      {l.label}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
       </main>
-
-      <footer className="site-foot">
-        <span className="site-foot__note">
-          © {site.footer.year} {site.name}
-          <EasterEgg copy={easterEgg} />
-        </span>
-        <span>{site.footer.note}</span>
-        <TextLink href={changelogPath(locale)}>{t.changelog.title}</TextLink>
-        <LocalTime />
-        <TextLink href="#top">{t.toTop}</TextLink>
-      </footer>
+      <Footer locale={locale} />
     </DiscordProvider>
   );
 }

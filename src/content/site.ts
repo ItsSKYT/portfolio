@@ -199,7 +199,7 @@ export const now = {
 export const personal = {
   title: "Poza kodem.",
   lead: "Poza kodem uwielbiam gry, oglądanie anime, spacery z moim owczarkiem niemieckim i wiele innych rzeczy.",
-  text: "Najprościej złapać mnie na Discordzie. Obok widać na żywo, czy jestem dostępny i czego akurat słucham.",
+  text: "Najprościej złapać mnie na Discordzie. Niżej widać na żywo, czy jestem dostępny i czego akurat słucham.",
   interests: ["Gry", "Anime", "Spacery z owczarkiem niemieckim"],
 };
 

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Button, CommandPalette, CursorFollower, LangLink, LocalTime, NavBar, PaletteButton, SplitText, TextLink, ThemeToggle, Toaster } from "@/components/skyt";
+import { Stage } from "@/components/glass/Stage";
+import { Still } from "@/components/glass/Still";
+import { SplitText, TextLink } from "@/components/skyt";
+import { Footer } from "@/components/pages/Footer";
+import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
 import { changelog } from "@/content/changelog";
 import { projectPages } from "@/content/projects";
@@ -9,7 +13,7 @@ import { getReleases } from "@/lib/releases";
 export function changelogMetadata(locale: Locale): Metadata {
   const { title, lead } = ui[locale].changelog;
   const path = changelogPath(locale);
-  const images = [{ url: "/opengraph-image?v=2", width: 1200, height: 630, alt: title }];
+  const images = [{ url: "/opengraph-image?v=3", width: 1200, height: 630, alt: title }];
   return {
     title,
     description: lead,
@@ -26,7 +30,7 @@ const bullets = (body: string) =>
 export async function ChangelogPage({ locale }: { locale: Locale }) {
   const t = ui[locale];
   const c = t.changelog;
-  const { site, sections, home } = content[locale];
+  const { sections } = content[locale];
   const other: Locale = locale === "pl" ? "en" : "pl";
   const base = homePath(locale);
   const id = (key: string) => sections.find((s) => s.key === key)?.id ?? "";
@@ -44,50 +48,27 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <a className="skip-link" href="#main">
-        {t.skip}
-      </a>
-      <CursorFollower />
-      <CommandPalette
-        sections={sections}
-        base={base}
-        email={site.email}
-        links={[
-          { label: "GitHub", href: site.links.github },
-          { label: "Discord", href: site.links.discord },
-        ]}
-        pages={projectPages.map((x) => ({ label: x.title, href: projectPath(locale, x.slug) }))}
-        langHref={changelogPath(other)}
-      />
-      <Toaster />
-
-      <header className="site-nav">
-        <NavBar items={sections.filter((s) => s.key !== "now")} brand={site.name} brandHref={base} base={base} label={t.navLabel}>
-          <LangLink locale={locale} href={changelogPath(other)} />
-          <ThemeToggle />
-          <PaletteButton />
-          <Button size="sm" href={`${base}#${id("contact")}`}>
-            {home.write}
-          </Button>
-        </NavBar>
-      </header>
-
-      <main id="main" className="cl-main">
-        <section className="wrap pj-hero" aria-labelledby="cl-title">
-          <TextLink className="pj-back" href={`${base}#${id("projects")}`}>
+      <Header locale={locale} otherHref={changelogPath(other)} />
+      <main id="main" className="page cl">
+        <div className="cl__scene">
+          <Stage form="drift" />
+          <Still form="drift" />
+        </div>
+        <section className="wrap cl__head" aria-labelledby="cl-title">
+          <TextLink className="pj__back" href={`${base}#${id("projects")}`}>
             ← {t.project.back}
           </TextLink>
-          <h1 id="cl-title" className="pj-title cl-title">
+          <h1 id="cl-title" className="display-xl">
             <SplitText text={c.title} stagger={40} delay={80} />
           </h1>
-          <p className="pj-lead body-l">{c.lead}</p>
+          <p className="body-l">{c.lead}</p>
         </section>
 
         <div className="wrap">
-          {releases.length === 0 && <p className="pj-lead">{c.empty}</p>}
-          <ol className="cl-list">
+          {releases.length === 0 && <p className="body-l">{c.empty}</p>}
+          <ol className="cl__list">
             {releases.map((r) => (
-              <li key={r.slug + r.version}>
+              <li key={r.slug + r.version} className={`cl__note cl__note--${r.slug}`}>
                 <time dateTime={r.date}>
                   {new Date(r.date).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" })}
                 </time>
@@ -96,7 +77,7 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
                     <a href={projectPath(locale, r.slug)}>{r.title}</a> <span>{r.version}</span>
                   </h2>
                   {r.points.length > 0 && (
-                    <ul className="pj-notes">
+                    <ul className="pj__notes">
                       {r.points.map((x) => (
                         <li key={x}>{x}</li>
                       ))}
@@ -112,13 +93,7 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
         </div>
       </main>
 
-      <footer className="site-foot">
-        <span>
-          © {site.footer.year} {site.name}
-        </span>
-        <LocalTime />
-        <TextLink href="#top">{t.toTop}</TextLink>
-      </footer>
+      <Footer locale={locale} />
     </>
   );
 }

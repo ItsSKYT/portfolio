@@ -38,6 +38,7 @@ const pl = {
   },
   github: { live: "GitHub / na żywo", repos: "Repozytoria", stars: "Gwiazdki", followers: "Obserwujący", since: "Od", today: "dziś", down: "GitHub chwilowo nie odpowiada.", profile: "Zobacz profil" },
   toTop: "Do góry ↑",
+  glass: { sections: "Sekcje", more: "Zobacz projekt" },
   project: {
     eyebrow: "Projekt", back: "Wszystkie projekty", download: "Pobierz", downloadFor: "Pobierz na", visit: "Otwórz", code: "Kod na GitHubie",
     features: "Co potrafi", how: "Jak to działa", install: "Pobieranie", notes: "Dobrze wiedzieć", next: "Następny projekt", stack: "Zbudowane w",
@@ -85,6 +86,7 @@ const en: Ui = {
   },
   github: { live: "GitHub / live", repos: "Repositories", stars: "Stars", followers: "Followers", since: "Since", today: "today", down: "GitHub isn't responding right now.", profile: "View profile" },
   toTop: "Back to top ↑",
+  glass: { sections: "Sections", more: "See the project" },
   project: {
     eyebrow: "Project", back: "All projects", download: "Download", downloadFor: "Download for", visit: "Open", code: "Code on GitHub",
     features: "What it does", how: "How it works", install: "Download", notes: "Good to know", next: "Next project", stack: "Built with",

@@ -141,7 +141,7 @@ export const en: Content = {
   personal: {
     title: "Off duty.",
     lead: "Away from code I love games, watching anime, walks with my German Shepherd and plenty of other things.",
-    text: "Discord is the easiest way to reach me. Next to this you can see live whether I'm around and what I'm listening to.",
+    text: "Discord is the easiest way to reach me. Below you can see live whether I'm around and what I'm listening to.",
     interests: ["Games", "Anime", "Walks with my German Shepherd"],
   },
 
