@@ -44,13 +44,11 @@
 .sk-status--building .sk-status__dot { background: var(--signal); }
 @keyframes sk-ping { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3.2); opacity: 0; } }
 
-.sk-reveal { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity 700ms var(--ease-out-expo) var(--sk-delay, 0ms), transform 900ms var(--ease-out-expo) var(--sk-delay, 0ms); }
-.sk-reveal.is-in { opacity: 1; transform: none; }
-
 .sk-split__word { display: inline-block; white-space: nowrap; }
 .sk-split__mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.08em 0 0.16em; margin: -0.08em 0 -0.16em; }
-.sk-split__unit { display: inline-block; opacity: 0; transform: translate3d(0, 105%, 0); transform-origin: 0 100%; transition: transform 800ms var(--ease-out-expo), opacity 200ms ease; transition-delay: calc(var(--sk-delay) + var(--i) * var(--sk-stagger)); }
-.sk-split.is-in .sk-split__unit { opacity: 1; transform: none; }
+.sk-split__unit { display: inline-block; transform-origin: 0 100%; }
+.sk-split--intro .sk-split__unit { animation: sk-rise 900ms var(--ease-out-expo) calc(80ms + var(--i) * 40ms) backwards; }
+@keyframes sk-rise { from { transform: translate3d(0, 112%, 0) rotate(7deg); } }
 
 .sk-cycle__track { display: inline-grid; justify-items: start; vertical-align: bottom; overflow: hidden; padding: 0.06em 0 0.2em; margin: -0.06em 0 -0.2em; }
 .sk-cycle__word { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 100%, 0); transition: transform 700ms var(--ease-out-expo), opacity 260ms ease; }
@@ -274,8 +272,8 @@ a.gh__repo:hover .gh__repo-arrow { transform: translate(3px, -3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sk-reveal, .sk-split__unit, .sk-cycle__word { transition: none; transform: none; }
-  .sk-reveal, .sk-split__unit { opacity: 1; }
+  .sk-cycle__word { transition: none; transform: none; }
+  .sk-split--intro .sk-split__unit { animation: none; }
   .sk-status__dot::after, .cmd, .cmd-backdrop, .gh__seg, .egg-love__heart, .egg-love__word span, .egg-love__note, .egg-love__close, .egg-modal, .egg-backdrop, .egg-trigger__beat { animation: none !important; }
   .gh__seg { transform: none; }
   .egg-love__sparks, .egg-love__floaters { display: none; }

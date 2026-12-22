@@ -18,6 +18,8 @@ a { color: inherit; }
 img { max-width: 100%; }
 ::selection { background: var(--signal); color: var(--on-signal); }
 
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+
 .wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 var(--side); }
 :root { --side: clamp(20px, 3.4vw, 64px); }
 .skip-link { position: fixed; left: 16px; top: -100px; z-index: 100; padding: 12px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 550; }

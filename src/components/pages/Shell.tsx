@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   themeColor: "#07080c",
 };
 
-const noScriptCss = `.sk-reveal,.sk-split__unit,.sk-cycle__word:first-child{opacity:1!important;transform:none!important}`;
+const noScriptCss = `.sk-cycle__word:first-child{opacity:1!important;transform:none!important}`;
 
 /** <html> and everything every page shares. Each language has its own root layout so that <html lang> is right. */
 export function Shell({ locale, children }: { locale: Locale; children: ReactNode }) {

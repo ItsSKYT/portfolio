@@ -1,7 +1,7 @@
 export { Arrow } from "./Arrow";
 export { Button } from "./Button";
 export { TextLink, Tag, StatusBadge } from "./Primitives";
-export { Reveal, SplitText, WordCycle } from "./Motion";
+export { Ink, SplitText, WordCycle } from "./Motion";
 export { ThemeToggle } from "./ThemeToggle";
 export { Counter, SmoothScroll, CopyEmail, LocalTime } from "./Effects";
 export { CommandPalette, PaletteButton, Toaster } from "./CommandPalette";

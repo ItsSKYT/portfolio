@@ -1,4 +1,6 @@
 import { FocusList } from "@/components/glass/FocusList";
+import { ScrollMoves } from "@/components/glass/ScrollMoves";
+import type { Kind } from "@/components/glass/moves";
 import { Rail, type RailItem } from "@/components/glass/Rail";
 import { Stage } from "@/components/glass/Stage";
 import { Still } from "@/components/glass/Still";
@@ -7,7 +9,7 @@ import { DiscordCard } from "@/components/discord/DiscordCard";
 import { DiscordProvider } from "@/components/discord/DiscordProvider";
 import { HeroPanel } from "@/components/discord/HeroPanel";
 import { GitHubActivity } from "@/components/github/GitHubActivity";
-import { Button, CopyEmail, Counter, Reveal, SplitText, StatusBadge, Tag, WordCycle } from "@/components/skyt";
+import { Button, CopyEmail, Counter, Ink, SplitText, StatusBadge, Tag, WordCycle } from "@/components/skyt";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
@@ -19,11 +21,11 @@ import { getRelease } from "@/lib/releases";
 import type { FormKey } from "@/scene/forms";
 import type { WordKey } from "@/scene/words";
 
-const PROJECTS: { form: FormKey; word: WordKey }[] = [
-  { form: "surf", word: "anime" },
-  { form: "xdrives", word: "drives" },
-  { form: "rustify", word: "music" },
-  { form: "rp", word: "garage" },
+const PROJECTS: { form: FormKey; word: WordKey; move: Kind }[] = [
+  { form: "surf", word: "anime", move: "slide-left" },
+  { form: "xdrives", word: "drives", move: "zoom" },
+  { form: "rustify", word: "music", move: "lift" },
+  { form: "rp", word: "garage", move: "slide-right" },
 ];
 const slugOf = (p: ProjectItem) => p.slug ?? p.title.toLowerCase();
 
@@ -38,9 +40,9 @@ async function releaseLines(locale: Locale) {
   return Object.fromEntries(entries);
 }
 
-function Tags({ items, label }: { items: string[]; label: string }) {
+function Tags({ items, label, move }: { items: string[]; label: string; move?: boolean }) {
   return (
-    <ul className="tags" aria-label={label}>
+    <ul className="tags" aria-label={label} data-move={move ? "pop" : undefined} data-each={move ? "" : undefined}>
       {items.map((x) => (
         <li key={x}>
           <Tag>{x}</Tag>
@@ -78,25 +80,26 @@ export async function Home({ locale }: { locale: Locale }) {
   return (
     <DiscordProvider userId={site.discordId}>
       <Header locale={locale} otherHref={homePath(other)} home />
+      <ScrollMoves />
       <Stage />
       <Rail items={rail} label={t.glass.sections} />
 
       <main id="main" className="home">
-        <section className="hero" data-at="drop:centre" aria-labelledby="hero">
+        <section className="hero" data-at="drop:centre" data-span="hero" aria-labelledby="hero">
           <h1 id="hero" className="hero__name">
-            <Word word="skyt" />
+            <Word word="skyt" move="away-near" />
             <span className="sk-sr">: </span>
-            <span className="hero__role">{site.role}</span>
+            <span className="hero__role" data-move="away-down">{site.role}</span>
           </h1>
           <Still form="drop" />
           <div className="hero__foot">
-            <div className="hero__say">
+            <div className="hero__say" data-move="away-left">
               <p className="hero__line">
                 <span>{hero.lead}</span> <WordCycle words={hero.words} srText={hero.srLead} />
               </p>
               <p className="hero__tag">{hero.tagline}</p>
             </div>
-            <div className="hero__go">
+            <div className="hero__go" data-move="away-right">
               <Button size="lg" href={`#${section("projects").id}`}>
                 {home.seeProjects}
               </Button>
@@ -105,23 +108,23 @@ export async function Home({ locale }: { locale: Locale }) {
               </Button>
             </div>
           </div>
-          <HeroPanel project={{ name: projects.lead.title, href: animeSurf }} availability={site.availability} discordHref={site.links.discord} />
+          <div className="hero__now" data-move="away-down">
+            <HeroPanel project={{ name: projects.lead.title, href: animeSurf }} availability={site.availability} discordHref={site.links.discord} />
+          </div>
         </section>
 
-        <section className="sec" id={section("about").id} data-at="drift:right" aria-labelledby="h-about">
+        <section className="sec sec--pin" id={section("about").id} data-at="drift:right" data-span="pin" aria-labelledby="h-about">
           <Still form="drift" />
           <div className="sec__text">
             <h2 id="h-about" className="display-l">
               <SplitText text={about.title} by="word" />
             </h2>
             {about.paragraphs.map((p) => (
-              <p key={p} className="body-l">
-                {p}
-              </p>
+              <Ink key={p} className="body-l" text={p} />
             ))}
             <ul className="stats">
               {about.stats.map((s) => (
-                <li key={s.label}>
+                <li key={s.label} data-move="count">
                   <b>
                     <Counter value={s.value} />
                   </b>
@@ -132,13 +135,13 @@ export async function Home({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="sec sec--right" id={section("services").id} data-at="fan:left" aria-labelledby="h-services">
+        <section className="sec sec--right sec--pin" id={section("services").id} data-at="fan:left" data-span="pin" aria-labelledby="h-services">
           <Still form="fan" />
           <div className="sec__text">
             <h2 id="h-services" className="display-l">
               <SplitText text={services.title} by="word" />
             </h2>
-            <p className="body-l">{services.kicker}</p>
+            <Ink className="body-l" text={services.kicker} />
             <FocusList
               rows={services.items.map((s) => ({
                 title: s.title,
@@ -158,30 +161,30 @@ export async function Home({ locale }: { locale: Locale }) {
             const facts = p.facts ?? [];
             const line = p.slug && lines[p.slug];
             const visit = p.slug && getProject(p.slug)?.visit;
-            const { form, word } = PROJECTS[i];
+            const { form, word, move } = PROJECTS[i];
             return (
               <article key={p.title} id={slugOf(p)} aria-labelledby={`h-${slugOf(p)}`}>
-                <div className="moment" data-at={`${form}:centre`}>
+                <div className="moment" data-at={`${form}:centre`} data-span="moment">
                   {i === 0 && (
                     <h2 id="h-projects" className="display-l moment__over">
                       <SplitText text={projects.title} by="word" />
                     </h2>
                   )}
                   <h3 id={`h-${slugOf(p)}`} className="moment__word">
-                    <Word word={word} />
+                    <Word word={word} move={move} />
                   </h3>
                   <Still form={form} />
-                  <p className="moment__role">
+                  <p className="moment__role" data-move="pop" data-each="">
                     <span>{p.role}</span>
                     <StatusBadge status={p.status}>{p.statusLabel}</StatusBadge>
                     <span>{p.year}</span>
                   </p>
                 </div>
-                <div className={cx("sec sec--project", i % 2 === 1 && "sec--right")} data-at={`${form}:${i % 2 === 1 ? "left" : "right"}`}>
+                <div data-span="pin" className={cx("sec sec--project sec--pin", i % 2 === 1 && "sec--right")} data-at={`${form}:${i % 2 === 1 ? "left" : "right"}`}>
                   <div className="sec__text">
-                    <p className="lead">{p.description}</p>
+                    <Ink className="lead" text={p.description} />
                     {facts.length > 0 && (
-                      <dl className="facts">
+                      <dl className="facts" data-move="pop" data-each="">
                         {facts.map((f) => (
                           <div key={f.label}>
                             <dt>{f.label}</dt>
@@ -190,10 +193,10 @@ export async function Home({ locale }: { locale: Locale }) {
                         ))}
                       </dl>
                     )}
-                    <Tags items={p.stack} label={t.tech} />
-                    {line && <p className="proj__line">{line}</p>}
+                    <Tags items={p.stack} label={t.tech} move />
+                    {line && <p className="proj__line" data-move={i % 2 ? "right" : "left"}>{line}</p>}
                     {p.slug && (
-                      <div className="proj__go">
+                      <div className="proj__go" data-move="pop" data-each="">
                         <Button href={projectPath(locale, p.slug)}>{t.glass.more}</Button>
                         {visit && (
                           <Button variant="ghost" href={visit} target="_blank" rel="noopener noreferrer">
@@ -221,11 +224,11 @@ export async function Home({ locale }: { locale: Locale }) {
               <SplitText text={skills.title} by="word" />
             </h2>
             <ul className="skills">
-              {skills.groups.map((g) => (
-                <Reveal as="li" key={g.name}>
+              {skills.groups.map((g, i) => (
+                <li key={g.name} data-move={i % 2 ? "right" : "left"}>
                   <h3>{g.name}</h3>
                   <p>{g.items.join(", ")}</p>
-                </Reveal>
+                </li>
               ))}
             </ul>
           </div>
@@ -239,13 +242,13 @@ export async function Home({ locale }: { locale: Locale }) {
             </h2>
             <ol className="steps">
               {experience.items.map((x) => (
-                <Reveal as="li" key={x.org}>
+                <li key={x.org} data-move="right">
                   <p className="steps__when">{x.period}</p>
                   <h3 className="title">
                     {x.role} <span>{x.org}</span>
                   </h3>
                   <p>{x.body}</p>
-                </Reveal>
+                </li>
               ))}
             </ol>
           </div>
@@ -256,16 +259,16 @@ export async function Home({ locale }: { locale: Locale }) {
             <h2 id="h-now" className="display-l">
               <SplitText text={now.title} by="word" />
             </h2>
-            <p className="body-l">{now.kicker}</p>
+            <Ink className="body-l" text={now.kicker} />
           </div>
           <Still form="trio" />
           <ul className="trio__list">
             {now.items.map((n, i) => (
-              <Reveal as="li" key={n.label} delay={i * 90}>
+              <li key={n.label} data-move={(["left", "rise", "right"] as const)[i % 3]}>
                 <span>{n.label}</span>
                 <h3 className="title">{n.title}</h3>
                 <p>{n.text}</p>
-              </Reveal>
+              </li>
             ))}
           </ul>
         </section>
@@ -276,25 +279,29 @@ export async function Home({ locale }: { locale: Locale }) {
             <h2 id="h-personal" className="display-l">
               <SplitText text={personal.title} by="word" />
             </h2>
-            <p className="body-l">{personal.lead}</p>
-            <p className="body-l">{personal.text}</p>
-            <Tags items={personal.interests} label={section("personal").label} />
-            <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
+            <Ink className="body-l" text={personal.lead} />
+            <Ink className="body-l" text={personal.text} />
+            <Tags items={personal.interests} label={section("personal").label} move />
+            <div data-move="card">
+              <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
+            </div>
           </div>
         </section>
 
         <section className="end" id={section("contact").id} data-at="orbit:centre" aria-labelledby="h-contact">
           <h2 id="h-contact" className="end__word">
             <a href={mail}>
-              <Word word={locale === "pl" ? "write-pl" : "write-en"} />
+              <Word word={locale === "pl" ? "write-pl" : "write-en"} move="lift" />
             </a>
           </h2>
           <Still form="orbit" />
           <div className="end__foot">
-            <p className="body-l">{contact.lead}</p>
+            <Ink className="body-l" text={contact.lead} />
             <div className="end__ways">
-              <CopyEmail email={site.email} />
-              <ul>
+              <div data-move="right">
+                <CopyEmail email={site.email} />
+              </div>
+              <ul data-move="pop" data-each="">
                 {[
                   { label: "Discord", href: site.links.discord },
                   { label: "GitHub", href: site.links.github },

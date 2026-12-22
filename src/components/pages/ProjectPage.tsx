@@ -2,10 +2,11 @@
 import type { Metadata } from "next";
 import { DownloadButton } from "@/components/project/DownloadButton";
 import { CopyCommand } from "@/components/project/CopyCommand";
+import { ScrollMoves } from "@/components/glass/ScrollMoves";
 import { Stage } from "@/components/glass/Stage";
 import { Still } from "@/components/glass/Still";
 import { Word } from "@/components/glass/Word";
-import { Button, Reveal, SplitText, Tag, TextLink } from "@/components/skyt";
+import { Button, SplitText, Tag, TextLink } from "@/components/skyt";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
@@ -74,12 +75,14 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
     <>
       <Header locale={locale} otherHref={projectPath(other, project.slug)} />
 
+      <ScrollMoves />
+
       <main id="main" className="page pj">
         <section className="pj__hero" aria-labelledby="pj-title">
-          <div className="pj__scene">
+          <div className="pj__scene" data-span="hero">
             <Stage form={form} />
             <h1 id="pj-title">
-              <Word word={word} />
+              <Word word={word} move="away-near" />
             </h1>
             <Still form={form} />
           </div>
@@ -115,7 +118,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
             </div>
           </div>
           {facts.length > 0 && (
-            <dl className="wrap facts facts--row">
+            <dl className="wrap facts facts--row" data-move="pop" data-each="">
               {facts.map((f) => (
                 <div key={f.label}>
                   <dt>{f.label}</dt>
@@ -128,9 +131,9 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
 
         {image && (
           <div className="wrap">
-            <Reveal className="pj__shot">
+            <div className="pj__shot" data-move="grow">
               <img src={image.src} width={image.width} height={image.height} alt={copy.imageAlt ?? p.shot} />
-            </Reveal>
+            </div>
           </div>
         )}
 
@@ -140,10 +143,10 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
           </h2>
           <ul className="pj__features">
             {copy.features.map((f, i) => (
-              <Reveal as="li" key={f.title} delay={(i % 3) * 90}>
+              <li key={f.title} data-move={(["left", "rise", "right"] as const)[i % 3]}>
                 <h3 className="title">{f.title}</h3>
                 <p>{f.text}</p>
-              </Reveal>
+              </li>
             ))}
           </ul>
         </section>
@@ -154,8 +157,8 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
             <SplitText text={p.install} by="word" />
           </h2>
             <ul className="pj__files">
-              {files.map((f) => (
-                <li key={f.name}>
+              {files.map((f, i) => (
+                <li key={f.name} data-move={i % 2 ? "right" : "left"}>
                   <a href={f.url} className="pj__file">
                     <span className="pj__file-os">{f.label}</span>
                     <span className="pj__file-name">{f.name}</span>
@@ -166,17 +169,17 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
               ))}
             </ul>
             {project.brew && (
-              <div className="pj__brew">
+              <div className="pj__brew" data-move="rise">
                 <span>macOS, {p.homebrew}</span>
                 <CopyCommand command={`brew install --cask itsskyt/tap/${project.brew}`} />
               </div>
             )}
             {copy.firstRun && (
               <>
-                <h3 className="title pj__sub">{p.firstRun}</h3>
+                <h3 className="title pj__sub" data-move="rise">{p.firstRun}</h3>
                 <ul className="pj__first">
                   {copy.firstRun.map((x) => (
-                    <li key={x.os}>
+                    <li key={x.os} data-move="card">
                       <b>{x.os}</b>
                       <p>{x.text}</p>
                     </li>
@@ -201,14 +204,14 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
               <h2 className="title">{p.notes}</h2>
               <ul className="pj__notes">
                 {copy.notes.map((x) => (
-                  <li key={x}>{x}</li>
+                  <li key={x} data-move="left">{x}</li>
                 ))}
               </ul>
             </div>
           )}
           <div>
             <h2 className="title">{p.stack}</h2>
-            <ul className="tags">
+            <ul className="tags" data-move="pop" data-each="">
               {project.stack.map((x) => (
                 <li key={x}>
                   <Tag>{x}</Tag>
@@ -222,7 +225,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
         <div className="wrap pj__part">
           <a className="pj__next" href={projectPath(locale, next.slug)}>
             <span>{p.next}</span>
-            <b>{next.title} →</b>
+            <b data-move="slide-left">{next.title} →</b>
           </a>
         </div>
       </main>

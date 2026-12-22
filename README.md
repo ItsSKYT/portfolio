@@ -57,11 +57,12 @@ W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się
 ### Ruch
 
 - Scena w [Three.js](https://threejs.org), wszystko liczą shadery, bez modeli i tekstur do pobrania
+- Treść wskakuje i znika razem ze scrollem, w obie strony tak samo
 - Ogromne litery za szkłem, które wygina je i rozszczepia na tęczę
 - Loga pękają na kawałki, topią się w krople i składają w następne
 - Bryły uciekają przed myszą, a kliknięcie puszcza przez nie falę
 - Na telefonach mniej kawałków, a przy spadku płynności niższa rozdzielczość
-- Przy `prefers-reduced-motion` formy stoją i tylko się przenikają
+- Przy `prefers-reduced-motion` treść stoi na miejscu, a formy tylko się przenikają
 
 ### System projektowy
 
@@ -101,6 +102,7 @@ bun run dev
 | Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `bun run tokens` |
 | Wygląd komponentów | [`src/styles`](src/styles) |
 | Układ stron | [`src/components/pages`](src/components/pages) |
+| Ruch treści przy przewijaniu | [`src/components/glass/moves.ts`](src/components/glass/moves.ts) |
 | Kształty i ruch form | [`src/scene/forms.ts`](src/scene/forms.ts) |
 | Loga projektów | [`src/scene/logos.ts`](src/scene/logos.ts) |
 | Kolory form | [`src/scene/stops.ts`](src/scene/stops.ts) |

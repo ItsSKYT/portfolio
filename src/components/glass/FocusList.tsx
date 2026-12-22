@@ -14,7 +14,7 @@ export function FocusList({ rows }: { rows: { title: string; body: ReactNode }[]
   return (
     <ul className="flist">
       {rows.map((r, i) => (
-        <li key={r.title} className={cx("flist__row", i === open && "is-on")} onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}>
+        <li key={r.title} data-move="right" className={cx("flist__row", i === open && "is-on")} onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}>
           <h3>
             <button type="button" aria-expanded={i === open} onClick={() => setOpen(i)} onFocus={() => setOpen(i)}>
               {r.title}

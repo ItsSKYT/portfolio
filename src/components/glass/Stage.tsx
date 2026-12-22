@@ -8,6 +8,7 @@ import type { FormKey } from "@/scene/forms";
 import type { GlassScene, WordBox } from "@/scene/GlassScene";
 import type { Marker, Place } from "@/scene/stops";
 import type { WordKey } from "@/scene/words";
+import { applyMoves } from "./ScrollMoves";
 import { measure, onFocusChange, publish } from "./track";
 
 const isDay = () => (document.documentElement.dataset.theme === "light" ? 1 : 0);
@@ -45,14 +46,15 @@ export function Stage({ form }: { form?: FormKey }) {
 
     const update = () => {
       raf = 0;
+      applyMoves();
       const s = scene.current, at = form ? 0 : measure(marks, phone.matches);
       if (!form) publish(at);
       if (!s) return;
       const frame = el.getBoundingClientRect(), boxes: WordBox[] = [];
       for (const t of titles) {
-        const r = t.getBoundingClientRect();
-        if (r.bottom > frame.top - 20 && r.top < frame.bottom + 20 && boxes.length < 2)
-          boxes.push({ key: t.dataset.word as WordKey, x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height, show: 1 });
+        const r = t.getBoundingClientRect(), show = Number(t.parentElement!.style.opacity || 1);
+        if (show > 0.01 && r.right > frame.left && r.left < frame.right && r.bottom > frame.top - 20 && r.top < frame.bottom + 20 && boxes.length < 2)
+          boxes.push({ key: t.dataset.word as WordKey, x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height, show });
       }
       s.setWords(boxes);
       if (!calm) return s.setPosition(at);

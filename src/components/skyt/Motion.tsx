@@ -1,62 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ElementType, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { cx, vars } from "@/lib/cx";
-import { useInView, useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/motion";
 
-type RevealProps = HTMLAttributes<HTMLElement> & {
-  as?: ElementType;
-  /** up = rise + fade · blur = de-blur · fade = opacity · clip = wipe down. */
-  variant?: "up" | "blur" | "fade" | "clip";
-  /** ms before it starts; stagger siblings 80-120ms apart. */
-  delay?: number;
-  once?: boolean;
-  children?: ReactNode;
-};
-
-/** Enters once when 8% of it scrolls into view. */
-export function Reveal({ as: Tag = "div", variant = "up", delay = 0, once = true, className, style, children, ...rest }: RevealProps) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, once);
-  return (
-    <Tag
-      {...rest}
-      ref={ref}
-      className={cx("sk-reveal", `sk-reveal--${variant}`, inView && "is-in", className)}
-      style={{ ...vars({ "--sk-delay": `${delay}ms` }), ...style }}
-    >
-      {children}
-    </Tag>
-  );
-}
-
-/** Masked letters (or words) that rise in, staggered, the first time they are seen. */
-export function SplitText({
-  text,
-  by = "char",
-  stagger = by === "word" ? 70 : 32,
-  delay = 0,
-  as: Tag = "span",
-  className,
-}: {
-  text: string;
-  by?: "char" | "word";
-  stagger?: number;
-  delay?: number;
-  as?: ElementType;
-  className?: string;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref);
-  let unit = 0;
+/** A heading whose words (or letters) rise out of a mask with the scroll, see glass/moves.ts. `intro` plays once when the page opens. */
+export function SplitText({ text, by = "char", intro = false }: { text: string; by?: "char" | "word"; intro?: boolean }) {
   const words = text.split(/\s+/).filter(Boolean);
-
+  const before = words.map((_, i) => words.slice(0, i).join("").length);
   return (
-    <Tag
-      ref={ref}
-      className={cx("sk-split", inView && "is-in", className)}
-      style={vars({ "--sk-delay": `${delay}ms`, "--sk-stagger": `${stagger}ms` })}
-    >
+    <span className={cx("sk-split", intro && "sk-split--intro")} data-move="words">
       <span className="sk-sr">{text}</span>
       <span aria-hidden="true">
         {words.map((word, wi) => (
@@ -65,7 +18,7 @@ export function SplitText({
             <span className="sk-split__word">
               {(by === "word" ? [word] : Array.from(word)).map((part, pi) => (
                 <span key={pi} className="sk-split__mask">
-                  <span className="sk-split__unit" style={vars({ "--i": unit++ })}>
+                  <span className="sk-split__unit" style={intro ? vars({ "--i": by === "word" ? wi : before[wi] + pi }) : undefined}>
                     {part}
                   </span>
                 </span>
@@ -74,7 +27,18 @@ export function SplitText({
           </span>
         ))}
       </span>
-    </Tag>
+    </span>
+  );
+}
+
+/** A text that lights up word by word as the page moves. */
+export function Ink({ text, className }: { text: string; className?: string }) {
+  return (
+    <p className={cx("ink", className)} data-move="ink">
+      {text.split(/(?<=\s)/).map((word, i) => (
+        <span key={i}>{word}</span>
+      ))}
+    </p>
   );
 }
 

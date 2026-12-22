@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScrollMoves } from "@/components/glass/ScrollMoves";
 import { Stage } from "@/components/glass/Stage";
 import { Still } from "@/components/glass/Still";
 import { SplitText, TextLink } from "@/components/skyt";
@@ -49,6 +50,7 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
   return (
     <>
       <Header locale={locale} otherHref={changelogPath(other)} />
+      <ScrollMoves />
       <main id="main" className="page cl">
         <div className="cl__scene">
           <Stage form="drift" />
@@ -59,7 +61,7 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
             ← {t.project.back}
           </TextLink>
           <h1 id="cl-title" className="display-xl">
-            <SplitText text={c.title} stagger={40} delay={80} />
+            <SplitText text={c.title} intro />
           </h1>
           <p className="body-l">{c.lead}</p>
         </section>
@@ -69,17 +71,17 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
           <ol className="cl__list">
             {releases.map((r) => (
               <li key={r.slug + r.version} className={`cl__note cl__note--${r.slug}`}>
-                <time dateTime={r.date}>
+                <time dateTime={r.date} data-move="left">
                   {new Date(r.date).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" })}
                 </time>
                 <div>
-                  <h2>
+                  <h2 data-move="rise">
                     <a href={projectPath(locale, r.slug)}>{r.title}</a> <span>{r.version}</span>
                   </h2>
                   {r.points.length > 0 && (
                     <ul className="pj__notes">
                       {r.points.map((x) => (
-                        <li key={x}>{x}</li>
+                        <li key={x} data-move="right">{x}</li>
                       ))}
                     </ul>
                   )}

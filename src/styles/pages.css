@@ -1,6 +1,6 @@
 /* Project pages, "Co nowego" and the 404. */
 
-.page { position: relative; padding-bottom: 120px; }
+.page { position: relative; padding-bottom: 120px; overflow-x: clip; }
 .pj__scene { position: relative; height: min(76svh, 62vw); min-height: 320px; }
 .pj__scene .stage canvas { -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
 .pj__scene h1 { position: absolute; left: 50%; top: 74%; translate: -50% -50%; margin: 0; --tall: 30svh; }
