@@ -36,13 +36,13 @@ export async function copyText(text: string, label = text): Promise<boolean> {
   return ok;
 }
 
-/* ---------- Theme: Night/Day with a circular reveal from a point ---------- */
+/* ---------- Theme: Day and Night, following the sun in Warsaw until the visitor picks one ---------- */
 
 export type Theme = "dark" | "light";
 
 function subscribeTheme(onChange: () => void) {
   const mo = new MutationObserver(onChange);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-sky"] });
   return () => mo.disconnect();
 }
 const readTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
@@ -51,31 +51,18 @@ export function useTheme(): Theme {
   return useSyncExternalStore(subscribeTheme, readTheme, () => "dark");
 }
 
-/** Switches theme, saves it, and grows the new theme as a circle from (x, y) where View Transitions exist. */
-export function toggleTheme(origin?: { x: number; y: number }) {
+export const onSky = subscribeTheme;
+
+export function toggleTheme() {
   const next: Theme = readTheme() === "dark" ? "light" : "dark";
-  const apply = () => {
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      // Storage blocked: the choice lasts for this visit only.
-    }
-  };
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || !document.startViewTransition) {
-    apply();
-    return next;
+  const d = document.documentElement.dataset;
+  d.theme = next;
+  d.sky = next === "light" ? "day" : "night";
+  try {
+    localStorage.setItem("theme", next);
+  } catch {
+    // Storage blocked: the choice lasts for this visit only.
   }
-  const x = origin?.x ?? innerWidth / 2;
-  const y = origin?.y ?? innerHeight / 2;
-  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.startViewTransition(apply).ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-      { duration: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" },
-    );
-  });
   return next;
 }
 
@@ -94,7 +81,7 @@ export function scrollToId(id: string) {
   const el = id === "top" ? document.body : document.getElementById(id);
   if (!el) return;
   if (scroller) {
-    scroller.scrollTo(id === "top" ? 0 : el, { offset: -80 });
+    scroller.scrollTo(id === "top" ? 0 : el, { offset: 0 });
     return;
   }
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

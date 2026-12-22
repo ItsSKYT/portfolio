@@ -38,6 +38,12 @@ const pl = {
   },
   github: { live: "GitHub / na żywo", repos: "Repozytoria", stars: "Gwiazdki", followers: "Obserwujący", since: "Od", today: "dziś", down: "GitHub chwilowo nie odpowiada.", profile: "Zobacz profil" },
   toTop: "Do góry ↑",
+  block: {
+    roof: "Dach", yard: "Podwórko", door: "Domofon", whole: "Cały blok", lift: "Winda", go: "Jedź na",
+    floor: (n: number) => (n === 0 ? "Parter" : `${n}. piętro`), short: (n: number) => (n === 0 ? "P" : String(n)),
+    closed: "ZAMKNIĘTE", flow: ["Strona", "Apka", "Komputer", "API", "Baza"], more: "Zobacz projekt", pet: "Owczarek niemiecki na podwórku",
+    still: "Przekrojony blok SKYT, widok:",
+  },
   project: {
     eyebrow: "Projekt", back: "Wszystkie projekty", download: "Pobierz", downloadFor: "Pobierz na", visit: "Otwórz", code: "Kod na GitHubie",
     features: "Co potrafi", how: "Jak to działa", install: "Pobieranie", notes: "Dobrze wiedzieć", next: "Następny projekt", stack: "Zbudowane w",
@@ -85,6 +91,12 @@ const en: Ui = {
   },
   github: { live: "GitHub / live", repos: "Repositories", stars: "Stars", followers: "Followers", since: "Since", today: "today", down: "GitHub isn't responding right now.", profile: "View profile" },
   toTop: "Back to top ↑",
+  block: {
+    roof: "Roof", yard: "Courtyard", door: "Intercom", whole: "The whole block", lift: "Lift", go: "Go to",
+    floor: (n: number) => (n === 0 ? "Ground floor" : `Floor ${n}`), short: (n: number) => (n === 0 ? "G" : String(n)),
+    closed: "CLOSED", flow: ["Website", "Web app", "Desktop", "API", "Data"], more: "See the project", pet: "A German Shepherd in the courtyard",
+    still: "Cutaway of the SKYT block, view:",
+  },
   project: {
     eyebrow: "Project", back: "All projects", download: "Download", downloadFor: "Download for", visit: "Open", code: "Code on GitHub",
     features: "What it does", how: "How it works", install: "Download", notes: "Good to know", next: "Next project", stack: "Built with",

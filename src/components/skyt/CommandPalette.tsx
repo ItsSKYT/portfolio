@@ -70,15 +70,10 @@ function useCommands({ sections, email, links, pages = NO_PAGES, langHref, base 
         id: "intro",
         group: t.palette.actions,
         label: t.palette.intro,
-        keywords: "animacja preloader",
+        keywords: "animacja dzwig blok",
         run: () => {
-          try {
-            sessionStorage.removeItem("skyt-intro");
-          } catch {
-            // Without storage the intro already plays on every load.
-          }
-          window.scrollTo(0, 0);
-          window.location.reload();
+          scrollToId("top");
+          window.dispatchEvent(new Event("block:intro"));
         },
       },
       ...links.map((l) => ({

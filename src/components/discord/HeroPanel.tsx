@@ -52,7 +52,7 @@ export function HeroPanel({
       </div>
       {time && <p className="hp__note">{dayNote(time.hour, t.day)}</p>}
 
-      <a className="hp__row hp__discord" href={discordHref} target="_blank" rel="noopener noreferrer" data-cursor="Discord">
+      <a className="hp__row hp__discord" href={discordHref} target="_blank" rel="noopener noreferrer">
         <span className="hp__label">Discord</span>
         {presence ? (
           <span className="hp__status">

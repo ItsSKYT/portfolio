@@ -106,36 +106,3 @@ export function WordCycle({ words, interval = 2400, srText, className }: { words
     </span>
   );
 }
-
-/** Numbered section opener: index, a rule that draws itself, eyebrow, title rising word by word. */
-export function SectionHeader({
-  index,
-  eyebrow,
-  title,
-  kicker,
-  id,
-  className,
-}: {
-  index?: string;
-  eyebrow?: string;
-  title: string;
-  kicker?: ReactNode;
-  id?: string;
-  className?: string;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref);
-  return (
-    <header ref={ref} className={cx("sk-section-head", inView && "is-in", className)}>
-      <div className="sk-section-head__meta">
-        {index && <span className="sk-section-head__index">{index}</span>}
-        <span className="sk-section-head__rule" aria-hidden="true" />
-        {eyebrow && <span className="sk-section-head__eyebrow">{eyebrow}</span>}
-      </div>
-      <h2 id={id} className="sk-section-head__title display-l">
-        <SplitText text={title} by="word" delay={120} />
-      </h2>
-      {kicker && <p className="sk-section-head__kicker body-l">{kicker}</p>}
-    </header>
-  );
-}

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://skyt.dev"><img src=".github/readme/baner.webp" alt="SKYT: portfolio" width="100%"></a>
+  <a href="https://skyt.dev"><img src=".github/readme/baner.webp" alt="Blok SKYT w przekroju, nocą" width="100%"></a>
 </p>
 
 <p align="center">
@@ -20,6 +20,23 @@
 ---
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
+
+Cała strona to jeden blok z wielkiej płyty w 3D. Każda część portfolio ma swoje piętro, a przewijanie wozi windą z dachu na podwórko i do domofonu.
+
+| Piętro | Co tam jest |
+|---|---|
+| Dach | Neon SKYT i początek strony |
+| 8 | O mnie |
+| 7 | Co robię |
+| 6 | anime.surf, sala kinowa |
+| 5 | xDrives, szafy z szufladami |
+| 4 | Rustify, gramofon |
+| 3 | MoreRP, zamknięty garaż |
+| 2 | Umiejętności, warsztat |
+| 1 | Doświadczenie, klatka schodowa |
+| 0 | Obecnie, tablica ogłoszeń |
+| Podwórko | Poza kodem |
+| Domofon | Kontakt |
 
 <table>
 <tr>
@@ -45,16 +62,18 @@ Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa 
 
 ### Wygoda
 
-- Dwa motywy: Noc i Dzień
+- Dwa motywy: Noc i Dzień, na start według słońca nad Warszawą
 - Paleta poleceń pod `Ctrl` + `K`
-- Działa też bez JavaScriptu
+- Bez JavaScriptu albo WebGL zamiast sceny są zdjęcia pięter
 
 </td>
 <td width="50%" valign="top">
 
 ### Ruch
 
-- Płynne przewijanie i animacje wejścia
+- Scena w [Three.js](https://threejs.org), modele z [Blendera](https://www.blender.org)
+- Dźwig zdejmuje płyty z piętra, do którego dojeżdżasz
+- Szuflady, gramofon, gołębie i pies reagują na mysz
 - Intro raz na sesję
 - Wszystko wyłącza się przy `prefers-reduced-motion`
 
@@ -93,9 +112,14 @@ bun run dev
 | Teksty po polsku i linki | [`src/content/site.ts`](src/content/site.ts) |
 | Teksty po angielsku | [`src/content/en.ts`](src/content/en.ts) |
 | Podstrony projektów | [`src/content/projects.ts`](src/content/projects.ts) |
-| Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `npm run tokens` |
+| Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `bun run tokens` |
 | Wygląd komponentów | [`src/styles`](src/styles) |
-| Sekcje strony i animacje | [`src/components/skyt`](src/components/skyt) |
+| Układ stron | [`src/components/pages`](src/components/pages) |
+| Kolejność pięter i ujęcia kamery | [`src/scene/stops.ts`](src/scene/stops.ts) |
+| Scenę 3D | [`src/scene/BlockScene.ts`](src/scene/BlockScene.ts) |
+| Windę i okna pięter | [`src/components/block`](src/components/block) |
+| Modele 3D | [`design/blok`](design/blok) |
+| Przyciski, etykiety, paletę poleceń | [`src/components/skyt`](src/components/skyt) |
 | Kartę Discorda | [`src/components/discord`](src/components/discord) |
 | Aktywność z GitHuba | [`src/components/github`](src/components/github) |
 | Stronę, błąd 404, obrazek podglądu | [`src/app`](src/app) |
