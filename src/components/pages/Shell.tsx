@@ -34,7 +34,7 @@ export function siteMetadata(locale: Locale): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#070709",
+  themeColor: "#07080c",
 };
 
 const noScriptCss = `.sk-reveal,.sk-split__unit,.sk-cycle__word:first-child{opacity:1!important;transform:none!important}`;

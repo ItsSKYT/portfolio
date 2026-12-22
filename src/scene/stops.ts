@@ -4,20 +4,20 @@ import type { FormKey } from "./forms";
 export type Place = "centre" | "right" | "left" | "behind";
 export type Marker = { form: FormKey; place: Place };
 
-/** Three colours per form, for the oil film, the stained glass and the glow behind. */
+/** Three colours per form, for the film on the glass, the stain and the glow behind. The page's indigo and sky everywhere, the project's own colours on its logo. */
 export const PALETTE: Record<FormKey, [string, string, string]> = {
-  drop: ["#ff5a36", "#3355ff", "#ffd0ee"],
-  drift: ["#ff7a45", "#5b7cff", "#ffd9ec"],
-  fan: ["#d4ff4a", "#1fd1a8", "#fff3b0"],
-  crystal: ["#ff2f7d", "#ff8a5c", "#7a4dff"],
-  tower: ["#35d0ff", "#2a55ff", "#e4fcff"],
-  rings: ["#ff6a13", "#ffc233", "#ff2f55"],
-  shards: ["#8d93a3", "#ff3b30", "#cfd4de"],
-  field: ["#2ee58b", "#0a8f86", "#d8ffb0"],
-  knot: ["#5b7cff", "#ff5fa2", "#8ff5ff"],
-  helix: ["#ffd23d", "#ff5fa2", "#5b7cff"],
-  trio: ["#ffd23d", "#ff6f61", "#3dd6c0"],
-  bloom: ["#ff5fa2", "#ffb35c", "#b28dff"],
-  orbit: ["#3355ff", "#ff5a36", "#ffd0ee"],
-  broken: ["#ff3b30", "#8d93a3", "#ffb35c"],
+  drop: ["#4f39f6", "#7cc4ff", "#c4ccff"],
+  drift: ["#4f39f6", "#8f9dff", "#7cc4ff"],
+  fan: ["#7cc4ff", "#4f39f6", "#dfe4ff"],
+  surf: ["#dfe3ff", "#5b57f2", "#8f8bff"],
+  xdrives: ["#b9bfd2", "#8e93a6", "#f1f3fa"],
+  rustify: ["#e07a3f", "#ffae76", "#b04c1f"],
+  rp: ["#a7b0c9", "#6b7390", "#e3e7f3"],
+  field: ["#4f39f6", "#7cc4ff", "#2a1fb0"],
+  knot: ["#4f39f6", "#aab4ff", "#7cc4ff"],
+  helix: ["#7cc4ff", "#4f39f6", "#c4ccff"],
+  trio: ["#4f39f6", "#7cc4ff", "#c4ccff"],
+  bloom: ["#8f9dff", "#4f39f6", "#7cc4ff"],
+  orbit: ["#4f39f6", "#7cc4ff", "#c4ccff"],
+  broken: ["#4f39f6", "#7a8299", "#c4ccff"],
 };

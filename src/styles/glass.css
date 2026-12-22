@@ -112,7 +112,8 @@
 
 /* Without the scene: the same page with pictures of the forms. */
 [data-scene="off"] .still, html:not([data-scene]) .still { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.still img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(100%, 1100px); height: auto; -webkit-mask: radial-gradient(closest-side, #000 60%, #0000); mask: radial-gradient(closest-side, #000 60%, #0000); }
+.still img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(100%, 1100px); height: auto; -webkit-mask: radial-gradient(closest-side, #000 76%, #0000); mask: radial-gradient(closest-side, #000 76%, #0000); }
+.moment .still img { top: 36%; width: min(100%, 94svh); }
 [data-scene="off"] .word, html:not([data-scene]) .word { z-index: -2; }
 [data-theme="dark"] .still__day, [data-theme="light"] .still__night { display: none; }
 .sec .still img { left: 76%; width: 52vw; }

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DROPS, FORMS, piece, POSE, rand, type FormKey, type Piece } from "./forms";
+import { isLogo, logo, LOGOS, type LogoKey } from "./logos";
 import * as glsl from "./shaders";
 import { PALETTE, type Marker, type Place } from "./stops";
 import { WORDS, type WordKey } from "./words";
@@ -25,10 +26,11 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, tower: 0.9, crystal: 0.92 };
+const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, xdrives: 0.92, rp: 0.95 };
 const SMALL_SIZE: Partial<Record<FormKey, number>> = { trio: 0.62, fan: 0.8 };
 const DISTANCE = 13;
 const FOV = 26;
+const PAPER = [[7, 8, 12], [244, 241, 234]], INK = [[238, 240, 246], [17, 19, 26]];
 const Y = new THREE.Vector3(0, 1, 0);
 
 const icosphere = (detail: number) => {
@@ -36,6 +38,21 @@ const icosphere = (detail: number) => {
   g.deleteAttribute("normal");
   g.deleteAttribute("uv");
   return mergeVertices(g, 1e-5);
+};
+
+const rgb = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  return new THREE.Color().setRGB((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, THREE.LinearSRGBColorSpace);
+};
+
+/** A logo in fragments, and how far each of them has grown. */
+type Emblem = {
+  meshes: THREE.Mesh[];
+  grown: Float32Array;
+  at: THREE.Vector4[];
+  turn: THREE.Vector4[];
+  look: THREE.Vector4[];
+  colours: [THREE.Color, THREE.Color][];
 };
 
 type Spot = { x: number; y: number; size: number; dim: number; side: number };
@@ -60,6 +77,8 @@ export class GlassScene {
   private count: number;
   private attrs!: Record<"iPos" | "iScale" | "iTurn" | "iShape" | "iTint" | "iFilm", THREE.InstancedBufferAttribute>;
   private drops: THREE.Mesh[] = [];
+  private emblems = new Map<LogoKey, Emblem>();
+  private idle = 0;
   private words: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial }[] = [];
   private maps = new Map<WordKey, THREE.CanvasTexture>();
   private boxes: WordBox[] = [];
@@ -106,6 +125,42 @@ export class GlassScene {
     if (opt.calm || opt.single) this.intro = 9;
     this.frame(0);
     opt.onReady?.();
+    this.prepare();
+  }
+
+  /** Cuts the logos one by one between frames, so that scrolling to one never waits for it. */
+  private prepare() {
+    const next = LOGOS.find((k) => !this.emblems.has(k) && this.opt.markers.some((m) => m.form === k));
+    if (!next || this.disposed) return;
+    this.idle = window.setTimeout(() => {
+      if (this.disposed) return;
+      this.emblem(next);
+      this.prepare();
+    }, 160);
+  }
+
+  private emblem(key: LogoKey) {
+    const known = this.emblems.get(key);
+    if (known) return known;
+    const { geometry, looks } = logo(key, this.count), n = this.count;
+    const at = Array.from({ length: n }, () => new THREE.Vector4()), turn = Array.from({ length: n }, () => new THREE.Vector4());
+    const look = looks.map((l) => new THREE.Vector4(0, 0, 0, l.metal));
+    const uniforms = { uAt: { value: at }, uTurn: { value: turn }, uLook: { value: look }, uDeep: { value: looks.map((l) => l.deep) } };
+    const meshes = [true, false].map((inside) => {
+      const mat = this.material(glsl.logoVertex, glsl.logoFragment, inside);
+      Object.assign(mat.uniforms, uniforms);
+      Object.assign(mat.defines, { CELLS: n, LOOKS: looks.length });
+      const mesh = new THREE.Mesh(geometry, mat);
+      mesh.frustumCulled = false;
+      mesh.visible = false;
+      (inside ? this.inside : this.front).add(mesh);
+      return mesh;
+    });
+    this.renderer.compile(meshes[1], this.camera, this.front);
+    this.renderer.compile(meshes[0], this.camera, this.inside);
+    const made: Emblem = { meshes, grown: new Float32Array(n), at, turn, look, colours: looks.map((l) => [rgb(l.night), rgb(l.day ?? l.night)]) };
+    this.emblems.set(key, made);
+    return made;
   }
 
   private material(vertexShader: string, fragmentShader: string, inside: boolean, extra: Partial<THREE.ShaderMaterialParameters> = {}) {
@@ -156,12 +211,7 @@ export class GlassScene {
       (inside ? this.inside : this.front).add(pieces, body);
       this.drops.push(body);
     }
-    for (const [k, c] of Object.entries(PALETTE)) {
-      this.colours.set(k as FormKey, c.map((x) => {
-        const n = parseInt(x.slice(1), 16);
-        return new THREE.Color().setRGB((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, THREE.LinearSRGBColorSpace);
-      }));
-    }
+    for (const [k, c] of Object.entries(PALETTE)) this.colours.set(k as FormKey, c.map(rgb));
   }
 
   resize() {
@@ -269,6 +319,7 @@ export class GlassScene {
   private spot(place: Place, form: FormKey): Spot {
     const { w, h } = this;
     const k = SIZE[form] ?? 1, t = this.time, roams = Boolean(POSE[form].body);
+    if (this.opt.single && isLogo(form)) return { x: 0, y: h * 0.17, size: Math.min(w * 0.42, h * 0.27) * k, dim: 0, side: 0 };
     if (this.opt.single) return { x: 0, y: form === "broken" ? h * 0.02 : h * 0.1, size: Math.min(w * 0.42, h * (form === "broken" ? 0.36 : 0.34)) * k, dim: 0, side: 0 };
     if (this.opt.small) {
       const size = Math.min(w * 0.4, h * 0.24) * (SMALL_SIZE[form] ?? k);
@@ -277,6 +328,7 @@ export class GlassScene {
       return { x: 0, y: h * 0.24, size: size * 0.9, dim: place === "behind" ? 0.35 : 0, side: 0 };
     }
     if (place === "centre" && roams) return { x: w * (0.13 + 0.17 * Math.sin(t * 0.21 - 0.9)), y: h * (0.06 + 0.035 * Math.cos(t * 0.27)), size: Math.min(h * 0.26, w * 0.17), dim: 0, side: 0 };
+    if (place === "centre" && isLogo(form)) return { x: 0, y: h * 0.158, size: Math.min(h * 0.27, w * 0.19) * k, dim: 0, side: 0 };
     if (place === "centre") return { x: 0, y: h * (form === "trio" ? 0.01 : 0.12), size: Math.min(h * 0.33, w * 0.21) * k, dim: 0, side: 0 };
     if (place === "behind") return { x: w * 0.1, y: 0, size: Math.min(h * 0.46, w * 0.3) * k, dim: 0.72, side: 0 };
     const s = place === "right" ? 1 : -1;
@@ -286,7 +338,7 @@ export class GlassScene {
   private pose(form: FormKey, out: THREE.Quaternion) {
     const p = POSE[form];
     const sway = this.opt.calm ? 0 : 1;
-    return out.setFromEuler(new THREE.Euler(p.x - this.look.y * 0.22 * sway, p.y + this.time * p.turn + this.look.x * 0.32 * sway, p.z));
+    return out.setFromEuler(new THREE.Euler(p.x - this.look.y * 0.22 * sway, p.y + this.time * p.turn + (p.sway ?? 0) * Math.sin(this.time * 0.45) + this.look.x * 0.32 * sway, p.z));
   }
 
   private qa = new THREE.Quaternion();
@@ -332,14 +384,20 @@ export class GlassScene {
     u.uDay.value = this.day;
     u.uDim.value = mix(sa.dim, sb.dim, e);
     u.uSide.value = mix(sa.side, sb.side, e);
-    u.uPaper.value.setRGB(mix(0.026, 0.93, this.day), mix(0.027, 0.935, this.day), mix(0.036, 0.945, this.day), THREE.LinearSRGBColorSpace);
-    u.uInk.value.setRGB(mix(0.965, 0.05, this.day), mix(0.965, 0.05, this.day), mix(0.975, 0.07, this.day), THREE.LinearSRGBColorSpace);
+    const tone = (c: THREE.Color, [night, day]: number[][]) => c.setRGB(mix(night[0], day[0], this.day) / 255, mix(night[1], day[1], this.day) / 255, mix(night[2], day[2], this.day) / 255, THREE.LinearSRGBColorSpace);
+    tone(u.uPaper.value, PAPER);
+    tone(u.uInk.value, INK);
 
     const arrive = 1 - Math.pow(1 - clamp(this.intro / 1.9), 3);
     const cx = mix(sa.x, sb.x, e) * unit, cy = mix(sa.y, sb.y, e) * unit, size = mix(sa.size, sb.size, e) * unit;
     const bodyA = POSE[A.form].body ?? 0, bodyB = POSE[B.form].body ?? 0;
     const body = (same ? bodyA : bodyA * (1 - smooth(0.05, 0.62, t)) + bodyB * smooth(0.4, 0.98, t)) * smooth(0.25, 1, arrive) * (1 + 0.04 * this.beat);
     const finger = this.point(this.look.x, this.look.y), middle = new THREE.Vector3(cx, cy, 0);
+
+    const logoA = isLogo(A.form) ? A.form : null, logoB = isLogo(B.form) ? B.form : null, firm = mix(logoA ? 0.4 : 1, logoB ? 0.4 : 1, e);
+    if (logoA) this.emblem(logoA);
+    if (logoB && t > 0) this.emblem(logoB);
+    for (const m of this.emblems.values()) for (const [l, [night, day]] of m.colours.entries()) m.look[l].set(mix(night.r, day.r, this.day), mix(night.g, day.g, this.day), mix(night.b, day.b, this.day), m.look[l].w);
 
     const damp = this.fresh ? 1 : 1 - Math.exp(-dt * 13);
     for (let k = 0; k < this.count; k++) {
@@ -373,12 +431,12 @@ export class GlassScene {
 
       this.tmp.copy(a.at).sub(finger);
       const near = Math.hypot(this.tmp.x, this.tmp.y), reach = size * 0.75;
-      const shove = this.touch * (1 - smooth(0, reach, near)) * size * 0.26;
+      const shove = this.touch * (1 - smooth(0, reach, near)) * size * 0.26 * firm * firm;
       this.tmp.normalize().multiplyScalar(shove);
       if (this.shock < 1.6) {
         this.tmp2.copy(a.at).sub(this.shockAt);
         const d = this.tmp2.length() / size, ring = Math.exp(-((d - this.shock * 3.2) ** 2) * 6) * (1 - this.shock / 1.6);
-        this.tmp.addScaledVector(this.tmp2.normalize(), ring * size * 0.4);
+        this.tmp.addScaledVector(this.tmp2.normalize(), ring * size * 0.4 * firm);
       }
       held.push.lerp(this.tmp, this.fresh ? 0 : 1 - Math.exp(-dt * 7));
 
@@ -387,9 +445,19 @@ export class GlassScene {
       held.scale.lerp(a.scale, damp);
       held.turn.slerp(a.turn, damp);
       held.tint.lerp(new THREE.Vector4(mix(c.r, c2.r, ts), mix(c.g, c2.g, ts), mix(c.b, c2.b, ts), metal), damp);
+      let solid = 0;
+      for (const [key, m] of this.emblems) {
+        const whole = (key === logoA ? (same ? 1 : 1 - smooth(0.14, 0.5, ts)) : 0) + (key === logoB && !same ? smooth(0.5, 0.88, ts) : 0);
+        const grown = m.grown[k] = mix(m.grown[k], whole * smooth(0.55, 1, arrive), damp);
+        solid += grown;
+        const loose = held.push.length() > size * 0.004 || grown < 0.995 || arrive < 1 || (!same && ts > 0.002);
+        m.at[k].set(held.at.x + held.push.x, held.at.y + held.push.y, held.at.z + held.push.z, size * grown * (loose ? 1 : -1));
+        m.turn[k].set(held.turn.x, held.turn.y, held.turn.z, held.turn.w);
+      }
+      const drop = 1 - smooth(0.25, 0.8, solid);
       const g = this.attrs;
       g.iPos.setXYZ(k, held.at.x + held.push.x, held.at.y + held.push.y, held.at.z + held.push.z);
-      g.iScale.setXYZ(k, held.scale.x, held.scale.y, held.scale.z);
+      g.iScale.setXYZ(k, held.scale.x * drop, held.scale.y * drop, held.scale.z * drop);
       g.iTurn.setXYZW(k, held.turn.x, held.turn.y, held.turn.z, held.turn.w);
       const shapeB = t > 0 ? b.shape : a.shape;
       g.iShape.setXYZW(k, a.shape, shapeB, a.shape === shapeB ? 0 : ts, t > 0 ? mix(a.bend, b.bend, ts) : a.bend);
@@ -398,6 +466,7 @@ export class GlassScene {
       if (k < DROPS) u.uDrops.value[k].set(g.iPos.getX(k) - cx, g.iPos.getY(k) - cy, g.iPos.getZ(k), held.scale.x * 1.05);
     }
     for (const x of Object.values(this.attrs)) x.needsUpdate = true;
+    for (const m of this.emblems.values()) for (const mesh of m.meshes) mesh.visible = m.grown.some((x) => x > 0.002);
 
     const radius = body * size;
     for (const d of this.drops) d.visible = radius > 0.01;
@@ -460,6 +529,7 @@ export class GlassScene {
   dispose() {
     this.disposed = true;
     this.stop();
+    window.clearTimeout(this.idle);
     for (const scene of [this.back, this.inside, this.front, this.over])
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;

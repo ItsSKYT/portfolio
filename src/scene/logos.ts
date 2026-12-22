@@ -1,0 +1,319 @@
+import * as THREE from "three";
+
+/**
+ * The logos of the projects as solids, with the outlines and colours of the original files.
+ * MoreRP has no logo, so it gets the letters RP from the page's typeface.
+ */
+export type LogoKey = "surf" | "xdrives" | "rustify" | "rp";
+export const LOGOS: LogoKey[] = ["surf", "xdrives", "rustify", "rp"];
+export const isLogo = (form: string): form is LogoKey => (LOGOS as string[]).includes(form);
+
+/** `metal` is polished metal, `deep` is how much colour the glass holds. */
+type Look = { night: string; day?: string; metal: number; deep: number };
+type Part = { d: string; look: number; z: number; thick: number; round: number; share: number; fine?: number };
+type Mark = { middle: [number, number]; radius: number; looks: Look[]; parts: Part[] };
+
+const f = (n: number) => +n.toFixed(3);
+const at = (cx: number, cy: number, r: number, a: number) => `${f(cx + Math.cos(a) * r)},${f(cy + Math.sin(a) * r)}`;
+const poly = (points: string[]) => `M${points.join("L")}Z`;
+const turn = (from: number, to: number, steps: number, point: (a: number) => string) => Array.from({ length: steps + 1 }, (_, i) => point(from + ((to - from) * i) / steps));
+const disc = (cx: number, cy: number, r: number) => poly(turn(0, Math.PI * 2 * (71 / 72), 71, (a) => at(cx, cy, r, a)));
+const plate = (a: number, b: number, r: number) =>
+  poly([[b - r, b - r, 0], [a + r, b - r, 1], [a + r, a + r, 2], [b - r, a + r, 3]].flatMap(([x, y, q]) => turn((q * Math.PI) / 2, ((q + 1) * Math.PI) / 2, 10, (t) => at(x, y, r, t))));
+const pill = (x0: number, y0: number, x1: number, y1: number, r: number) => {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  return poly([...turn(a - Math.PI / 2, a + Math.PI / 2, 18, (t) => at(x1, y1, r, t)), ...turn(a + Math.PI / 2, a + Math.PI * 1.5, 18, (t) => at(x0, y0, r, t))]);
+};
+/** A pill with one end cut straight at (x0, y0). */
+const stub = (x0: number, y0: number, x1: number, y1: number, r: number) => {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  return poly([at(x0, y0, r, a - Math.PI / 2), ...turn(a - Math.PI / 2, a + Math.PI / 2, 18, (t) => at(x1, y1, r, t)), at(x0, y0, r, a + Math.PI / 2)]);
+};
+const gear = (c: number, teeth: number, root: number, tip: number, halfRoot: number, halfTip: number) =>
+  poly(Array.from({ length: teeth }, (_, i) => {
+    const a = (i / teeth) * Math.PI * 2, r = Math.asin(halfRoot / root), t = Math.asin(halfTip / tip), next = a + (Math.PI * 2) / teeth - r;
+    return [at(c, c, root, a - r), at(c, c, tip, a - t), at(c, c, tip, a + t), ...turn(a + r, next, 5, (q) => at(c, c, root, q)).slice(0, -1)];
+  }).flat());
+
+const MARKS: Record<LogoKey, Mark> = {
+  surf: {
+    middle: [254, 262],
+    radius: 226,
+    looks: [
+      { night: "#f4f6ff", day: "#1e1b4b", metal: 0.9, deep: 0.5 },
+      { night: "#6366f1", day: "#4f46e5", metal: 0, deep: 0.8 },
+      { night: "#1e1b4b", metal: 0, deep: 1 },
+      { night: "#ffffff", metal: 1, deep: 1 },
+    ],
+    parts: [
+      { d: "M478.4,238c0.6,2.6 1.1,5.3 1.6,8c-36,-46 -90,-68 -158,-68c-86,0 -154,52 -154,130c0,52 48,85 136,96c48,6 108,4 164,-10c-56,32 -124,46 -206,46c-136,0 -222,-44 -222,-138c0,-118 106,-218 248,-218c70.4,0 125.2,30.3 158.9,79.6c-49.6,-35 -104,-43.6 -156.9,-37.6c-108,8 -188,90 -188,194c0,22 5,40 15,54c-5,-17 -6,-35 -4,-54c8,-96 79,-168 179,-176c70,-5 132,26 186,94z", look: 0, z: 0, thick: 0.15, round: 0.17, share: 44, fine: 0.015 },
+      { d: disc(326, 294, 88), look: 1, z: 0.04, thick: 0.2, round: 0.37, share: 14 },
+      { d: disc(332, 298, 42), look: 2, z: 0.17, thick: 0.11, round: 0.17, share: 4 },
+      { d: disc(298, 262, 25), look: 3, z: 0.25, thick: 0.08, round: 0.1, share: 2 },
+    ],
+  },
+  xdrives: {
+    middle: [50, 50],
+    radius: 48,
+    looks: [
+      { night: "#1b1c21", day: "#1d1e22", metal: 0, deep: 0.8 },
+      { night: "#9a9ca4", metal: 1, deep: 1 },
+      { night: "#f6f7fb", metal: 1, deep: 1 },
+      { night: "#17181c", metal: 0, deep: 1 },
+    ],
+    parts: [
+      { d: plate(4, 96, 22), look: 0, z: 0, thick: 0.13, round: 0.09, share: 34 },
+      { d: stub(41.5, 41.5, 30, 30, 7.5), look: 1, z: 0.14, thick: 0.12, round: 0.156, share: 5, fine: 0.018 },
+      { d: stub(58.5, 58.5, 70, 70, 7.5), look: 1, z: 0.14, thick: 0.12, round: 0.156, share: 5, fine: 0.018 },
+      { d: pill(30, 70, 70, 30, 7.5), look: 2, z: 0.18, thick: 0.15, round: 0.156, share: 14, fine: 0.018 },
+      { d: disc(70, 30, 3.5), look: 3, z: 0.31, thick: 0.045, round: 0.05, share: 1 },
+      { d: disc(70, 70, 3.5), look: 3, z: 0.24, thick: 0.045, round: 0.05, share: 1 },
+    ],
+  },
+  rustify: {
+    middle: [512, 512],
+    radius: 490,
+    looks: [
+      { night: "#cf6a34", metal: 0.86, deep: 1 },
+      { night: "#141211", metal: 0, deep: 0.95 },
+      { night: "#ffae76", metal: 1, deep: 1 },
+      { night: "#ffb27c", metal: 0, deep: 1 },
+    ],
+    parts: [
+      { d: gear(512, 12, 430, 492, 62, 54) + disc(512, 512, 326), look: 0, z: 0, thick: 0.17, round: 0.09, share: 36 },
+      { d: disc(512, 512, 322), look: 1, z: -0.03, thick: 0.08, round: 0.05, share: 12 },
+      { d: disc(512, 512, 336) + disc(512, 512, 314), look: 2, z: 0.12, thick: 0.045, round: 0.0225, share: 6 },
+      { d: pill(328.5, 568.5, 328.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 2 },
+      { d: pill(420.5, 428.5, 420.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 2 },
+      { d: pill(512, 328.5, 512, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 3 },
+      { d: pill(604.5, 468.5, 604.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 2 },
+      { d: pill(696.5, 598.5, 696.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 1 },
+    ],
+  },
+  rp: {
+    middle: [1408, -700],
+    radius: 1330,
+    looks: [
+      { night: "#8b93ad", day: "#5f6580", metal: 0, deep: 0.25 },
+      { night: "#dfe4f2", day: "#2b2f40", metal: 1, deep: 1 },
+    ],
+    parts: [
+      { d: "M159 0V-1400H740Q900 -1400 1020 -1349Q1139 -1298 1204 -1202Q1270 -1105 1270 -968Q1270 -866 1232 -788Q1195 -711 1131 -658Q1067 -605 988 -578L1349 0H914L627 -498H527V0ZM527 -790H699Q792 -790 846 -826Q899 -861 899 -944Q899 -1028 847 -1064Q796 -1100 704 -1100H527Z", look: 1, z: 0, thick: 0.2, round: 0.12, share: 1 },
+      { d: "M1528 0V-1400H2108Q2266 -1400 2390 -1344Q2514 -1288 2585 -1182Q2656 -1076 2656 -926Q2656 -776 2590 -670Q2524 -565 2400 -509Q2275 -454 2099 -454H1896V0ZM1896 -759H2086Q2181 -759 2234 -796Q2288 -832 2288 -921Q2288 -1011 2232 -1048Q2177 -1086 2088 -1086H1896Z", look: 0, z: 0, thick: 0.2, round: 0.12, share: 1 },
+    ],
+  },
+};
+
+/** Closed outlines of a path as x, y pairs. Knows M L H V Q C Z, absolute and relative. */
+function outlines(d: string, [mx, my]: [number, number], radius: number) {
+  const parts = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [], out: number[][] = [];
+  let i = 0, code = "", x = 0, y = 0, line: number[] = [];
+  const num = () => Number(parts[i++]);
+  const push = () => line.push((x - mx) / radius, (my - y) / radius);
+  while (i < parts.length) {
+    if (/[a-zA-Z]/.test(parts[i])) code = parts[i++];
+    const c = code.toUpperCase(), ox = c === code ? 0 : x, oy = c === code ? 0 : y;
+    if (c === "Z") { out.push(line); line = []; continue; }
+    if (c === "M" || c === "L") { x = num() + ox; y = num() + oy; push(); if (c === "M") code = code === "m" ? "l" : "L"; }
+    else if (c === "H") { x = num() + ox; push(); }
+    else if (c === "V") { y = num() + oy; push(); }
+    else {
+      const n = c === "Q" ? 2 : 3, p = [[x, y]];
+      for (let k = 0; k < n; k++) { const px = num() + ox; p.push([px, num() + oy]); }
+      for (let s = 1; s <= 14; s++) {
+        const t = s / 14;
+        let q = p;
+        while (q.length > 1) q = q.slice(1).map((b, k) => [q[k][0] + (b[0] - q[k][0]) * t, q[k][1] + (b[1] - q[k][1]) * t]);
+        [[x, y]] = q;
+        push();
+      }
+    }
+  }
+  return out;
+}
+
+/** Distance to the outline, positive inside. */
+function distance(lines: number[][], x: number, y: number) {
+  let best = 1e9, inside = false;
+  for (const l of lines) {
+    for (let i = 0, n = l.length, j = n - 2; i < n; j = i, i += 2) {
+      const ax = l[j], ay = l[j + 1], ex = l[i] - ax, ey = l[i + 1] - ay;
+      if (ay > y !== l[i + 1] > y && x < (ex * (y - ay)) / ey + ax) inside = !inside;
+      const t = Math.min(1, Math.max(0, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
+      const dx = x - ax - ex * t, dy = y - ay - ey * t, d = dx * dx + dy * dy;
+      if (d < best) best = d;
+    }
+  }
+  return inside ? Math.sqrt(best) : -Math.sqrt(best);
+}
+
+/** Vertex: x, y, distance to the outline, how full the solid is there (0 at the outline, 1 far inside) and which way that grows. */
+type Vertex = number[];
+
+/** Blows the flat shape up like a cushion: fullness solves lap(u) = (u - 1) / soft^2 with zero on the outline, so it has no creases anywhere. */
+function inflate(nodes: Vertex[], nx: number, step: number, soft: number) {
+  const n = nodes.length, u = new Float32Array(n), arms = new Float32Array(n * 4).fill(1), next = [1, -1, nx, -nx], inside: number[] = [];
+  nodes.forEach((v, i) => {
+    if (v[2] <= 0) return;
+    inside.push(i);
+    next.forEach((o, k) => {
+      const d = nodes[i + o]?.[2] ?? -1;
+      if (d <= 0) arms[i * 4 + k] = Math.max(0.05, v[2] / (v[2] - d));
+    });
+  });
+  const pull = (step / soft) ** 2, rounds = Math.min(400, Math.ceil((soft / step) * 26));
+  for (let r = 0; r < rounds; r++) for (const i of inside) {
+    let sum = pull, weight = pull;
+    for (let axis = 0; axis < 4; axis += 2) {
+      const a = arms[i * 4 + axis], b = arms[i * 4 + axis + 1], ka = 2 / (a * (a + b)), kb = 2 / (b * (a + b));
+      weight += ka + kb;
+      if (a === 1) sum += ka * u[i + next[axis]];
+      if (b === 1) sum += kb * u[i + next[axis + 1]];
+    }
+    u[i] += (sum / weight - u[i]) * 1.6;
+  }
+  for (const i of inside) {
+    const v = nodes[i];
+    v[3] = u[i];
+    for (let axis = 0; axis < 4; axis += 2) {
+      const a = arms[i * 4 + axis], b = arms[i * 4 + axis + 1], ua = a === 1 ? u[i + next[axis]] : 0, ub = b === 1 ? u[i + next[axis + 1]] : 0;
+      v[4 + axis / 2] = ((ua - u[i]) * b / a + (u[i] - ub) * a / b) / ((a + b) * step);
+    }
+  }
+}
+const cross = (a: Vertex, b: Vertex, t: number) => a.map((v, i) => v + (b[i] - v) * t);
+
+/** The part of a triangle inside the outline. New corners lie on it, so they are empty and lean like the corner they come from. */
+const trim = (shape: Vertex[]) => {
+  const out: Vertex[] = [];
+  shape.forEach((a, i) => {
+    const b = shape[(i + 1) % shape.length];
+    if (a[2] > 0) out.push(a);
+    if (a[2] > 0 === b[2] > 0) return;
+    const t = a[2] / (a[2] - b[2]), [, , , , gx, gy] = a[2] > 0 ? a : b;
+    out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0, 0, gx, gy]);
+  });
+  return out;
+};
+
+/** The half of a polygon where `side` is positive. `cut` gets the edge the knife left. */
+function half(shape: Vertex[], side: (v: Vertex) => number, cut?: Vertex[]) {
+  const out: Vertex[] = [];
+  for (let i = 0; i < shape.length; i++) {
+    const a = shape[i], b = shape[(i + 1) % shape.length], p = side(a), q = side(b);
+    if (p >= 0) out.push(a);
+    if (p >= 0 !== q >= 0) {
+      const c = cross(a, b, p / (p - q));
+      out.push(c);
+      cut?.push(c);
+    }
+  }
+  return out.length > 2 ? out : [];
+}
+
+export type Cell = { x: number; y: number; z: number; size: number; look: number };
+export type Logo = { cells: Cell[]; geometry: THREE.BufferGeometry; looks: Look[] };
+const built = new Map<string, Logo>();
+const jitter = (i: number) => { const x = Math.sin(i * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
+
+/** Cuts a mark into `count` pieces that fit together without a gap. Each vertex knows how full the solid is there, so the rounding is worked out per pixel. */
+export function logo(key: LogoKey, count: number): Logo {
+  const id = `${key}:${count}`, known = built.get(id);
+  if (known) return known;
+  const { parts, middle, radius, looks } = MARKS[key];
+  const total = parts.reduce((s, p) => s + p.share, 0), cells: Cell[] = [];
+  const counts = parts.map((p) => Math.max(1, Math.round((p.share / total) * count)));
+  counts[0] += count - counts.reduce((a, b) => a + b);
+  const spot: number[] = [], face: number[] = [], flat: number[] = [], part: number[] = [];
+
+  parts.forEach((p, pi) => {
+    const lines = outlines(p.d, middle, radius), step = p.fine ?? Math.min(0.045, Math.max(0.014, p.round * 0.3));
+    let x0 = 9, y0 = 9, x1 = -9, y1 = -9;
+    for (const l of lines) for (let i = 0; i < l.length; i += 2) { x0 = Math.min(x0, l[i]); x1 = Math.max(x1, l[i]); y0 = Math.min(y0, l[i + 1]); y1 = Math.max(y1, l[i + 1]); }
+    x0 -= step * 0.37; y0 -= step * 0.41;
+    const nx = Math.ceil((x1 - x0) / step) + 1, ny = Math.ceil((y1 - y0) / step) + 1;
+    const nodes: Vertex[] = [];
+    let most = 0;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * step, y = y0 + j * step, d = distance(lines, x, y);
+      nodes.push([x, y, d, 0, 0, 0]);
+      most = Math.max(most, d);
+    }
+    inflate(nodes, nx, step, p.round * 0.62);
+
+    const inner = nodes.filter((v) => v[2] > Math.min(most * 0.35, 0.08)), first = cells.length, sites: Vertex[] = [];
+    const far = inner.map(() => 1e9);
+    let pick = Math.floor(jitter(pi + 1) * inner.length);
+    for (let k = 0; k < counts[pi]; k++) {
+      const s = inner[pick];
+      sites.push(s);
+      let next = 0, top = -1;
+      inner.forEach((v, i) => {
+        far[i] = Math.min(far[i], Math.hypot(v[0] - s[0], v[1] - s[1]));
+        const score = far[i] * (0.72 + 0.28 * jitter(i + k * 13));
+        if (score > top) { top = score; next = i; }
+      });
+      pick = next;
+    }
+    const reach = Math.sqrt((inner.length * step * step) / counts[pi]) * 0.5;
+    for (const s of sites) cells.push({ x: s[0], y: s[1], z: p.z, size: Math.min(reach, 0.12), look: p.look });
+
+    const put = (v: Vertex, k: number, side: number, gx = v[4] * p.thick * 0.5, gy = v[5] * p.thick * 0.5, z = side) => {
+      const s = sites[k];
+      spot.push(v[0] - s[0], v[1] - s[1], z * p.thick * Math.sqrt(Math.max(0, v[3])));
+      face.push(gx, gy, v[3], side);
+      flat.push(v[0], v[1]);
+      part.push(first + k, p.look);
+    };
+    const nearest = (v: Vertex) => {
+      let best = 0, d = 1e9;
+      sites.forEach((s, k) => { const q = (v[0] - s[0]) ** 2 + (v[1] - s[1]) ** 2; if (q < d) { d = q; best = k; } });
+      return best;
+    };
+    const fill = (shape: Vertex[], k: number) => {
+      for (let i = 2; i < shape.length; i++) {
+        put(shape[0], k, 1); put(shape[i - 1], k, 1); put(shape[i], k, 1);
+        put(shape[0], k, -1); put(shape[i], k, -1); put(shape[i - 1], k, -1);
+      }
+    };
+    const share = (shape: Vertex[]) => {
+      const near = [...new Set(shape.map(nearest))];
+      if (near.length === 1) return fill(shape, near[0]);
+      for (const k of near) {
+        const s = sites[k];
+        let mine = shape;
+        for (const o of near) {
+          if (o === k || !mine.length) continue;
+          const b = sites[o], dx = b[0] - s[0], dy = b[1] - s[1], mx = (b[0] + s[0]) / 2, my = (b[1] + s[1]) / 2, edge: Vertex[] = [];
+          mine = half(mine, (v) => (mx - v[0]) * dx + (my - v[1]) * dy, edge);
+          if (edge.length !== 2 || !mine.length) continue;
+          const n = Math.hypot(dx, dy), [e, g] = edge, ahead = (g[0] - e[0]) * -dy + (g[1] - e[1]) * dx > 0, a = ahead ? e : g, c = ahead ? g : e;
+          for (const [v, z] of [[a, -1], [c, -1], [c, 1], [a, -1], [c, 1], [a, 1]] as const) put(v, k, 0, dx / n, dy / n, z);
+        }
+        if (mine.length) fill(mine, k);
+      }
+    };
+    const levels = [0.06, 0.24, 0.6].map((l) => l * p.round);
+    const slice = (shape: Vertex[], level: number) => {
+      if (!shape.length) return;
+      if (level === levels.length) return share(shape);
+      const l = levels[level];
+      slice(half(shape, (v) => l - v[2]), level + 1);
+      slice(half(shape, (v) => v[2] - l), level + 1);
+    };
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const a = nodes[j * nx + i], b = nodes[j * nx + i + 1], c = nodes[(j + 1) * nx + i + 1], d = nodes[(j + 1) * nx + i];
+      if (a[2] <= 0 && b[2] <= 0 && c[2] <= 0 && d[2] <= 0) continue;
+      for (const t of (i + j) % 2 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) slice(trim(t), 0);
+    }
+  });
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(spot, 3));
+  geometry.setAttribute("aFace", new THREE.Float32BufferAttribute(face, 4));
+  geometry.setAttribute("aFlat", new THREE.Float32BufferAttribute(flat, 2));
+  geometry.setAttribute("aPart", new THREE.Float32BufferAttribute(part, 2));
+  const made = { cells, geometry, looks };
+  built.set(id, made);
+  return made;
+}

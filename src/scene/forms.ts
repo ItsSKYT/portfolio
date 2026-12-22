@@ -1,8 +1,9 @@
 import * as THREE from "three";
+import { LOGOS, logo, type LogoKey } from "./logos";
 
-export type FormKey = "drop" | "drift" | "fan" | "crystal" | "tower" | "rings" | "shards" | "field" | "knot" | "helix" | "trio" | "bloom" | "orbit" | "broken";
+export type FormKey = LogoKey | "drop" | "drift" | "fan" | "field" | "knot" | "helix" | "trio" | "bloom" | "orbit" | "broken";
 
-export const SHAPE = { ball: 0, crystal: 1, box: 2, rod: 3 } as const;
+export const SHAPE = { ball: 0, box: 1, rod: 2 } as const;
 
 /** Where one piece sits in a form whose radius is about 1. */
 export type Piece = {
@@ -56,7 +57,18 @@ function arc(p: Piece, i: number, count: number, R: number, thick: number, angle
 const tilt = new THREE.Quaternion();
 
 /** Fills `p` with piece k of n at time t. `focus` is the row picked in the text, or -1. */
-export const FORMS: Record<FormKey, (p: Piece, k: number, n: number, t: number, focus: number) => void> = {
+type Form = (p: Piece, k: number, n: number, t: number, focus: number) => void;
+
+/** The piece as a drop, on the spot where its fragment of the logo belongs. */
+const mark = (key: LogoKey): Form => (p, k, n) => {
+  const c = logo(key, n).cells[k];
+  p.at.set(c.x, c.y, c.z); p.turn.identity(); p.scale.setScalar(c.size);
+  p.shape = SHAPE.ball; p.bend = 0; p.metal = k % 3 ? 1 : 0; p.hue = Math.min(c.look, 2);
+};
+
+export const FORMS: Record<FormKey, Form> = {
+  ...(Object.fromEntries(LOGOS.map((k) => [k, mark(k)])) as Record<LogoKey, Form>),
+
   drop(p, k, _n, t) {
     if (k < DROPS) satellite(p, k, t, 0.98);
     else { hide(p); p.metal = k % 3 ? 0 : 1; p.hue = k % 3; }
@@ -79,48 +91,6 @@ export const FORMS: Record<FormKey, (p: Piece, k: number, n: number, t: number, 
     const s = 1 + 0.3 * on;
     p.scale.set((1.15 / n) * 0.42, (0.5 + 0.3 * Math.sin(u * Math.PI)) * s, 0.3 * s);
     p.shape = SHAPE.box; p.bend = 0; p.metal = group === focus ? 1 : 0; p.hue = group % 3;
-  },
-
-  crystal(p, k, n, t) {
-    sphere(v, k, n);
-    const len = 0.42 + 0.5 * Math.pow(rand(k, 1), 1.6) + 0.03 * Math.sin(t * 0.8 + k * 2.1), thick = 0.07 + 0.075 * rand(k, 2);
-    p.at.copy(v).multiplyScalar(len * 0.78);
-    p.turn.setFromUnitVectors(Y, v).multiply(q.setFromAxisAngle(Y, k));
-    p.scale.set(thick, len * 0.62, thick);
-    p.shape = SHAPE.crystal; p.bend = 0; p.metal = k % 5 === 0 ? 1 : 0; p.hue = k % 3;
-  },
-
-  tower(p, k, n, t) {
-    const rows = Math.ceil(n / 3), row = Math.floor(k / 3), side = (k % 3) - 1, u = rows > 1 ? row / (rows - 1) : 0;
-    const wave = Math.max(0, Math.sin(t * 0.7 - u * 5)) ** 6;
-    const a = u * 2.6 + t * 0.12 + 0.5 * Math.sin(t * 0.25 + u * 2);
-    v.set(0, 0, side * (0.29 + 0.09 * wave));
-    p.at.copy(v).applyAxisAngle(Y, a).add(w.set(0, (u - 0.5) * 2.05, 0));
-    p.turn.setFromAxisAngle(Y, a);
-    p.scale.set(0.46 + 0.12 * wave, (1.025 / rows) * 0.8, 0.135);
-    p.shape = SHAPE.box; p.bend = 0; p.metal = (row + side + 1) % 4 === 0 ? 1 : 0; p.hue = row % 3;
-  },
-
-  rings(p, k, n, t) {
-    const a = Math.round(n * 0.44), b = Math.round(n * 0.33);
-    const ring = k < a ? 0 : k < a + b ? 1 : 2, count = [a, b, n - a - b][ring], i = k - [0, a, a + b][ring];
-    const beat = 1 + 0.025 * Math.sin(t * 2.2 - ring * 1.1);
-    tilt.setFromAxisAngle(X, 0.5 + ring * 0.75 + t * (0.16 + 0.07 * ring)).multiply(q.setFromAxisAngle(Y, 0.4 + ring * 1.1 - t * 0.19));
-    arc(p, i, count, [1, 0.72, 0.45][ring] * beat, [0.1, 0.092, 0.082][ring], t * 0.2, tilt, 1.35);
-    p.metal = ring === 1 ? 1 : 0; p.hue = ring;
-  },
-
-  shards(p, k, n, t) {
-    const side = Math.round(Math.cbrt(n)) || 1, deep = Math.ceil(n / (side * side)), s = 1.25 / side;
-    const x = k % side, y = Math.floor(k / side) % side, z = Math.floor(k / (side * side));
-    v.set(x - (side - 1) / 2, y - (side - 1) / 2, z - (deep - 1) / 2);
-    const gap = 1.02 + 0.55 * Math.pow(Math.max(0, (x + y) / (2 * side - 2)), 2.2) * (1 + 0.12 * Math.sin(t * 0.4));
-    p.at.copy(v).multiplyScalar(s * gap);
-    const loose = (gap - 1.02) * 1.3;
-    p.at.x += loose * 0.3 * (rand(k, 1) - 0.3); p.at.y += loose * 0.4 * (rand(k, 2) - 0.3);
-    p.turn.setFromAxisAngle(w.set(rand(k, 3) - 0.5, rand(k, 4) - 0.5, rand(k, 5) - 0.5).normalize(), loose * (1.6 + 0.3 * Math.sin(t * 0.3 + k)));
-    p.scale.setScalar(s * 0.495);
-    p.shape = SHAPE.box; p.bend = 0; p.metal = k % 7 === 0 ? 1 : 0; p.hue = k % 3;
   },
 
   field(p, k, n, t) {
@@ -197,15 +167,15 @@ export const FORMS: Record<FormKey, (p: Piece, k: number, n: number, t: number, 
   },
 };
 
-/** How the whole form turns: a resting pose and a slow rotation around y. */
-export const POSE: Record<FormKey, { x: number; y: number; z: number; turn: number; body?: number }> = {
+/** How the whole form turns: a resting pose, and a slow rotation or a gentle sway around y. */
+export const POSE: Record<FormKey, { x: number; y: number; z: number; turn: number; sway?: number; body?: number }> = {
+  surf: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.34 },
+  xdrives: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.4 },
+  rustify: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.34 },
+  rp: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.42 },
   drop: { x: 0, y: 0, z: 0, turn: 0.05, body: 0.62 },
   drift: { x: 0.1, y: 0, z: 0, turn: 0.05 },
   fan: { x: 0.3, y: -0.85, z: 0.3, turn: 0 },
-  crystal: { x: 0.3, y: 0.2, z: 0.1, turn: 0.14 },
-  tower: { x: 0.32, y: 0, z: 0.2, turn: 0 },
-  rings: { x: 0.1, y: 0, z: 0.1, turn: 0 },
-  shards: { x: 0.5, y: 0.65, z: 0.08, turn: 0.1 },
   field: { x: 0.12, y: 0.5, z: 0, turn: 0.04 },
   knot: { x: 0.3, y: 0.3, z: 0, turn: 0.18 },
   helix: { x: 0.12, y: 0, z: -0.42, turn: 0 },

@@ -20,10 +20,10 @@ import type { FormKey } from "@/scene/forms";
 import type { WordKey } from "@/scene/words";
 
 const PROJECTS: { form: FormKey; word: WordKey }[] = [
-  { form: "crystal", word: "anime" },
-  { form: "tower", word: "drives" },
-  { form: "rings", word: "music" },
-  { form: "shards", word: "garage" },
+  { form: "surf", word: "anime" },
+  { form: "xdrives", word: "drives" },
+  { form: "rustify", word: "music" },
+  { form: "rp", word: "garage" },
 ];
 const slugOf = (p: ProjectItem) => p.slug ?? p.title.toLowerCase();
 

@@ -21,12 +21,12 @@
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
 
-W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Każdy projekt ma swoją: anime.surf kryształy, xDrives wieżę z płyt, Rustify pierścienie, a zamknięte MoreRP rozsypaną kostkę.
+W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives i Rustify. MoreRP nie miało logo, więc ma litery RP.
 
 <table>
 <tr>
-<td width="50%"><img src=".github/readme/noc.webp" alt="Motyw Noc"></td>
-<td width="50%"><img src=".github/readme/dzien.webp" alt="Motyw Dzień"></td>
+<td width="50%"><img src=".github/readme/noc.webp" alt="Motyw Noc: logo anime.surf ze szkła i chromu"></td>
+<td width="50%"><img src=".github/readme/dzien.webp" alt="Motyw Dzień: logo Rustify ze szkła i chromu"></td>
 </tr>
 <tr>
 <td align="center"><b>Noc</b></td>
@@ -58,6 +58,7 @@ W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się
 
 - Scena w [Three.js](https://threejs.org), wszystko liczą shadery, bez modeli i tekstur do pobrania
 - Ogromne litery za szkłem, które wygina je i rozszczepia na tęczę
+- Loga pękają na kawałki, topią się w krople i składają w następne
 - Bryły uciekają przed myszą, a kliknięcie puszcza przez nie falę
 - Na telefonach mniej kawałków, a przy spadku płynności niższa rozdzielczość
 - Przy `prefers-reduced-motion` formy stoją i tylko się przenikają
@@ -101,6 +102,7 @@ bun run dev
 | Wygląd komponentów | [`src/styles`](src/styles) |
 | Układ stron | [`src/components/pages`](src/components/pages) |
 | Kształty i ruch form | [`src/scene/forms.ts`](src/scene/forms.ts) |
+| Loga projektów | [`src/scene/logos.ts`](src/scene/logos.ts) |
 | Kolory form | [`src/scene/stops.ts`](src/scene/stops.ts) |
 | Szkło, chrom i światło | [`src/scene/shaders.ts`](src/scene/shaders.ts) |
 | Silnik sceny | [`src/scene/GlassScene.ts`](src/scene/GlassScene.ts) |

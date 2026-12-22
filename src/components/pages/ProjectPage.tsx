@@ -16,9 +16,9 @@ import type { FormKey } from "@/scene/forms";
 import type { WordKey } from "@/scene/words";
 
 const LOOK: Record<string, { form: FormKey; word: WordKey }> = {
-  "anime-surf": { form: "crystal", word: "anime" },
-  xdrives: { form: "tower", word: "drives" },
-  rustify: { form: "rings", word: "music" },
+  "anime-surf": { form: "surf", word: "anime" },
+  xdrives: { form: "xdrives", word: "drives" },
+  rustify: { form: "rustify", word: "music" },
 };
 
 export function projectMetadata(locale: Locale, project: Project): Metadata {

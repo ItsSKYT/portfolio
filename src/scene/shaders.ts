@@ -34,10 +34,11 @@ vec3 studio(vec3 d) {
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 paper(vec2 uv) {
-  vec2 p = (uv - vec2(.5 + uSide * .23, .5)) * vec2(uAspect, 1.);
-  float glow = exp(-dot(p, p) * 2.6);
+  float tall = clamp(1.3 - uAspect, 0., .8);
+  vec2 p = (uv - vec2(.5 + uSide * .23, .5 + .27 * tall)) * vec2(uAspect, 1.);
+  float glow = exp(-dot(p, p) * (2.6 + 6. * tall));
   vec3 tone = mix(uC0, uC1, clamp(.5 + p.x, 0., 1.));
-  vec3 n = uPaper + tone * glow * .12;
+  vec3 n = uPaper + tone * glow * .105;
   vec3 y = uPaper - (1. - tone) * glow * .075;
   return mix(n, y, uDay);
 }
@@ -76,7 +77,6 @@ void main() { float a = texture2D(uMap, vUv).a * uShow; gl_FragColor = vec4(uInk
 
 /** One sphere-shaped mesh becomes every solid: the direction from its centre is pushed out to the surface of shape A or B. */
 const SHAPES = /* glsl */ `
-const float SOFT = 70.;
 vec3 superBox(vec3 d, out vec3 n) {
   vec3 a = pow(abs(d), vec3(9.));
   float r = pow(a.x + a.y + a.z, -1. / 9.);
@@ -91,24 +91,9 @@ vec3 superRod(vec3 d, out vec3 n) {
   n = normalize(vec3(sign(p.x) * pow(abs(p.x), e - 1.), p.yz / q * pow(q, e - 1.)) + p * .002);
   return p;
 }
-vec3 crystal(vec3 d, out vec3 n) {
-  float m = 0.; vec3 s = vec3(d.x, abs(d.y), d.z);
-  vec3 pn[12]; float g[12];
-  for (int i = 0; i < 6; i++) {
-    float a = float(i) * 1.0471976 + .3, l = 1. + .12 * sin(float(i) * 2.4);
-    pn[i] = vec3(cos(a), 0., sin(a)) / l;
-    pn[i + 6] = vec3(cos(a) * .62, .62, sin(a) * .62) / (.98 * l);
-  }
-  for (int i = 0; i < 12; i++) { g[i] = dot(pn[i], s); m = max(m, g[i]); }
-  float r = 1. / m; vec3 acc = vec3(0.);
-  for (int i = 0; i < 12; i++) acc += normalize(pn[i]) * exp(SOFT * (g[i] * r - 1.));
-  n = normalize(vec3(acc.x, acc.y * (d.y < 0. ? -1. : 1.), acc.z));
-  return d * r;
-}
 vec3 solid(float id, vec3 d, out vec3 n) {
   if (id < .5) { n = d; return d; }
-  if (id < 1.5) return crystal(d, n);
-  if (id < 2.5) return superBox(d, n);
+  if (id < 1.5) return superBox(d, n);
   return superRod(d, n);
 }`;
 
@@ -249,4 +234,59 @@ void main() {
   vec4 tint = vec4(uTint.rgb, smoothstep(.42, .56, vein));
   vec3 c = matter(N, V, tint, uSize, .1, vWorld);
   gl_FragColor = vec4(uInside > .5 ? c : settle(c), uInside > .5 ? .26 : 1.);
+}`;
+
+/** A fragment of a logo. uAt.w is its scale, negative while it touches its neighbours, when the cut faces are not drawn. */
+export const logoVertex = /* glsl */ `
+precision highp float;
+attribute vec4 aFace;
+attribute vec2 aFlat, aPart;
+uniform vec4 uAt[CELLS], uTurn[CELLS], uLook[LOOKS];
+uniform float uDeep[LOOKS];
+varying vec4 vFace, vTurn, vLook;
+varying vec2 vFlat;
+varying vec3 vWorld;
+varying float vDeep;
+vec3 spin(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main() {
+  int k = int(aPart.x + .5), l = int(aPart.y + .5);
+  vec4 at = uAt[k];
+  float s = abs(at.w);
+  vFace = aFace; vFlat = aFlat; vTurn = uTurn[k]; vLook = uLook[l]; vDeep = uDeep[l];
+  vWorld = spin(vTurn, position * s) + at.xyz;
+  gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+  if (s < .001 || (at.w < 0. && abs(aFace.w) < .5)) gl_Position = vec4(2., 2., 2., 1.);
+}`;
+
+export const logoFragment = /* glsl */ `${COMMON}
+varying vec4 vFace, vTurn, vLook;
+varying vec2 vFlat;
+varying vec3 vWorld;
+varying float vDeep;
+${MATTER}
+vec3 spin(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main() {
+  vec3 n;
+  float side = vFace.w;
+  if (abs(side) < .5) n = vec3(vFace.xy, 0.);
+  else {
+    vec2 swell = vFlat * .16 + .035 * sin(vFlat.yx * 5. + uTime * .3);
+    n = normalize(vec3(swell - vFace.xy / sqrt(max(vFace.z, 1e-4)), sign(side)));
+  }
+  vec3 N = normalize(spin(normalize(vTurn), n)), V = normalize(cameraPosition - vWorld);
+  if (dot(N, V) < 0.) N = -N;
+  vec3 tint = vLook.rgb;
+  float facing = clamp(dot(N, V), 0., 1.), rim = pow(1. - facing, 4.);
+  vec3 mirror = studio(reflect(-V, N));
+  float key = clamp(dot(N, normalize(vec3(-.45, .75, .6))), 0., 1.);
+  float gleam = pow(clamp(dot(N, normalize(normalize(vec3(-.45, .75, .6)) + V)), 0., 1.), 60.);
+  float edge = abs(side) < .5 ? 0. : 1. - smoothstep(0., .5, vFace.z);
+  vec3 body = tint * (.44 + .66 * key);
+  float light = dot(mirror, vec3(.3, .5, .2));
+  vec3 metal = body * .72 + tint * light * .55 + mirror * rim * .5 + vec3(gleam) * .5;
+  vec3 glass = matter(N, V, vec4(tint, 0.), .16, .1, vWorld);
+  vec3 thick = body * .98 + mirror * mix(.07, .8, rim) + vec3(gleam) * .35 + (vec3(.2, .205, .23) + mirror * .25) * edge * (1. - max(tint.r, tint.b)) * min(1., (1. - vDeep) * 5.);
+  vec3 c = mix(mix(glass, thick, vDeep), metal, vLook.a);
+  if (uInside > .5) c = mix(tint * .5, metal, vLook.a);
+  gl_FragColor = vec4(uInside > .5 ? c : settle(c), uInside > .5 ? mix(.6, 1., vLook.a) : 1.);
 }`;

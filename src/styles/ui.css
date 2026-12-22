@@ -8,12 +8,12 @@
 .sk-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   height: 46px; padding: 0 20px; border: 0; border-radius: 999px;
-  background: var(--ink); color: var(--bg);
+  background: var(--signal); color: var(--on-signal);
   font: 550 15px/1 var(--font-body); letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, scale 180ms var(--ease-out-expo);
   -webkit-tap-highlight-color: transparent;
 }
-.sk-btn:hover { background: color-mix(in oklab, var(--ink) 82%, var(--signal)); }
+.sk-btn:hover { background: color-mix(in oklab, var(--signal) 84%, #fff); }
 .sk-btn:active { scale: 0.97; }
 .sk-btn .sk-arrow { transition: transform var(--dur-base) var(--ease-spring); }
 .sk-btn:hover .sk-arrow { transform: translate(2px, -2px); }
@@ -91,10 +91,10 @@
 .cmd-backdrop {
   position: fixed; inset: 0; z-index: 90; display: flex; justify-content: center; align-items: flex-start;
   padding: 14vh var(--space-4) var(--space-4);
-  background: rgba(4, 4, 6, 0.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: rgba(7, 8, 12, 0.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   animation: egg-fade 240ms var(--ease-out-expo) both;
 }
-[data-theme="light"] .cmd-backdrop { background: rgba(214, 216, 224, 0.7); }
+[data-theme="light"] .cmd-backdrop { background: rgba(235, 231, 221, 0.7); }
 .cmd {
   display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: min(560px, 72vh); overflow: hidden;
   border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--lift); color: var(--ink);
@@ -199,10 +199,10 @@ a.gh__repo:hover .gh__repo-arrow { transform: translate(3px, -3px); }
 
 .egg-backdrop {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--space-4);
-  background: rgba(4, 4, 6, 0.8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(7, 8, 12, 0.8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   animation: egg-fade 500ms var(--ease-out-expo) both;
 }
-[data-theme="light"] .egg-backdrop { background: rgba(214, 216, 224, 0.8); }
+[data-theme="light"] .egg-backdrop { background: rgba(235, 231, 221, 0.8); }
 .egg-modal {
   width: 100%; max-width: 448px; padding: var(--space-8);
   border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--lift); color: var(--ink);
