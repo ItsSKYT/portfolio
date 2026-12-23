@@ -19,8 +19,6 @@ type Copy = {
   imageAlt?: string;
   features: { title: string; text: string }[];
   firstRun?: { os: string; text: string }[];
-  /** Uwaga przy plikach do pobrania, tylko dopóki najnowsze jest to wydanie. */
-  releaseNotes?: Record<string, string>;
   notes?: string[];
   facts?: { label: string; value: string }[];
 };
@@ -196,9 +194,6 @@ export const projectPages: Project[] = [
           { os: "macOS", text: "Przenieś aplikację do Programów. Jeśli system ją zablokuje, zezwól na nią w Ustawieniach systemowych, w „Prywatność i ochrona”." },
           { os: "Linux", text: "Rozpakuj i uruchom ./install.sh." },
         ],
-        releaseNotes: {
-          "0.2.0": "To jeszcze wersja pod starą nazwą Rustify. Wymaga Spotify Premium i darmowego odtwarzacza Soloist. Nowy wygląd, wbudowany silnik, korektor i reszta opisanych tu nowości przyjdą z wersją 0.3.0.",
-        },
         notes: [
           "Wczesna wersja, więc coś może nie działać.",
           "To nieoficjalny program, niezwiązany ze Spotify AB. Może naruszać regulamin Spotify, używasz na własne ryzyko.",
@@ -221,9 +216,6 @@ export const projectPages: Project[] = [
           { os: "macOS", text: "Move the app to Applications. If the system blocks it, allow it in System Settings, under “Privacy & Security”." },
           { os: "Linux", text: "Unpack and run ./install.sh." },
         ],
-        releaseNotes: {
-          "0.2.0": "This version still carries the old name, Rustify. It needs Spotify Premium and Spotify's free Soloist player. The new design, built-in engine, equalizer and the other new features described here arrive with 0.3.0.",
-        },
         notes: [
           "It's an early version, so some things may not work.",
           "An unofficial program, not affiliated with Spotify AB. It may go against Spotify's terms; use it at your own risk.",
