@@ -44,7 +44,7 @@ const pl = {
     version: "Wersja", released: "Wydano", downloads: "Pobrania", license: "Licencja", systems: "Systemy", status: "Stan", file: "Plik", size: "Rozmiar",
     allFiles: "Wszystkie wydania na GitHubie", firstRun: "Pierwsze uruchomienie", homebrew: "albo przez Homebrew", shot: "Zrzut ekranu",
   },
-  changelog: { title: "Co nowego", lead: "Nowe wersje xDrives i Rustify.", onGithub: "Wydanie na GitHubie", empty: "GitHub chwilowo nie odpowiada." },
+  changelog: { title: "Co nowego", lead: "Nowe wersje xDrives i Oxytone.", onGithub: "Wydanie na GitHubie", empty: "GitHub chwilowo nie odpowiada." },
   notFound: { title: "404: Nie znaleziono", code: "Błąd 404", text: "Ta strona nie istnieje albo została przeniesiona.", back: "Wróć na stronę główną" },
 };
 
@@ -91,7 +91,7 @@ const en: Ui = {
     version: "Version", released: "Released", downloads: "Downloads", license: "License", systems: "Systems", status: "Status", file: "File", size: "Size",
     allFiles: "All releases on GitHub", firstRun: "First launch", homebrew: "or with Homebrew", shot: "Screenshot",
   },
-  changelog: { title: "What's new", lead: "New versions of xDrives and Rustify.", onGithub: "Release on GitHub", empty: "GitHub isn't responding right now." },
+  changelog: { title: "What's new", lead: "New versions of xDrives and Oxytone.", onGithub: "Release on GitHub", empty: "GitHub isn't responding right now." },
   notFound: { title: "404: Not found", code: "Error 404", text: "This page doesn't exist or has moved.", back: "Back to the home page" },
 };
 

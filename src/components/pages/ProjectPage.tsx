@@ -156,6 +156,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
         {files.length > 0 && release && (
           <section className="section wrap" id={`${id("projects")}-files`} aria-labelledby="pj-install">
             <SectionHeader index={index()} eyebrow={`${project.title} ${release.version}`} title={p.install} id="pj-install" />
+            {copy.releaseNotes?.[release.version] && <p className="pj-lead">{copy.releaseNotes[release.version]}</p>}
             <ul className="pj-files">
               {files.map((f) => (
                 <li key={f.name}>

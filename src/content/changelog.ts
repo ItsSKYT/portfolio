@@ -24,11 +24,11 @@ export const changelog: Record<string, Record<string, Record<Locale, string[]>>>
     "1.0.1": { pl: ["Wersja na Maki z Apple Silicon i prostsza instrukcja pierwszego uruchomienia."], en: ["A build for Apple Silicon Macs and simpler first-launch instructions."] },
     "1.0.0": { pl: ["Pierwsze wydanie."], en: ["First release."] },
   },
-  rustify: {
+  oxytone: {
     "0.2.0": {
       pl: [
         "AI DJ z zapowiedziami głosowymi.",
-        "Urządzenia: przenoszenie muzyki między telefonem, komputerem i Rustify.",
+        "Urządzenia: przenoszenie muzyki między telefonem, komputerem i Oxytone.",
         "Inteligentne losowanie, które dokłada polecane utwory.",
         "Wczytuje ostatnią sesję po uruchomieniu i pamięta rozmiar okna.",
         "Nowe ustawienia: konto, odtwarzanie, pamięć podręczna i język.",
@@ -36,7 +36,7 @@ export const changelog: Record<string, Record<string, Record<Locale, string[]>>>
       ],
       en: [
         "AI DJ with voice introductions.",
-        "Devices: move the music between your phone, computer and Rustify.",
+        "Devices: move the music between your phone, computer and Oxytone.",
         "Smart shuffle that mixes in recommendations.",
         "Picks up your last session at start and remembers the window size.",
         "New settings: account, playback, cache and language.",
