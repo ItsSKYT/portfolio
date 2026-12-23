@@ -171,7 +171,7 @@ export const projectPages: Project[] = [
     stack: ["Rust", "GPUI", "Tokio"],
     license: "GPL-3.0",
     systems: "Windows, macOS, Linux",
-    brew: "rustify", // cask zmieni nazwę razem z wydaniem 0.3.0
+    brew: "oxytone",
     downloads: [
       { os: "windows", label: same("Windows"), match: /windows-x64\.zip$/, main: true },
       { os: "macos", label: same("macOS, Apple Silicon"), match: /macos-arm64\.zip$/, main: true },
