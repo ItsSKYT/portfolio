@@ -4,8 +4,8 @@ import * as THREE from "three";
  * The logos of the projects as solids, with the outlines and colours of the original files.
  * MoreRP has no logo, so it gets the letters RP from the page's typeface.
  */
-export type LogoKey = "surf" | "xdrives" | "rustify" | "rp";
-export const LOGOS: LogoKey[] = ["surf", "xdrives", "rustify", "rp"];
+export type LogoKey = "surf" | "xdrives" | "oxytone" | "riffle" | "rp";
+export const LOGOS: LogoKey[] = ["surf", "xdrives", "oxytone", "riffle", "rp"];
 export const isLogo = (form: string): form is LogoKey => (LOGOS as string[]).includes(form);
 
 /** `metal` is polished metal, `deep` is how much colour the glass holds. */
@@ -29,11 +29,17 @@ const stub = (x0: number, y0: number, x1: number, y1: number, r: number) => {
   const a = Math.atan2(y1 - y0, x1 - x0);
   return poly([at(x0, y0, r, a - Math.PI / 2), ...turn(a - Math.PI / 2, a + Math.PI / 2, 18, (t) => at(x1, y1, r, t)), at(x0, y0, r, a + Math.PI / 2)]);
 };
-const gear = (c: number, teeth: number, root: number, tip: number, halfRoot: number, halfTip: number) =>
-  poly(Array.from({ length: teeth }, (_, i) => {
-    const a = (i / teeth) * Math.PI * 2, r = Math.asin(halfRoot / root), t = Math.asin(halfTip / tip), next = a + (Math.PI * 2) / teeth - r;
-    return [at(c, c, root, a - r), at(c, c, tip, a - t), at(c, c, tip, a + t), ...turn(a + r, next, 5, (q) => at(c, c, root, q)).slice(0, -1)];
-  }).flat());
+/** Bars that stand at x, from y0 to y1. */
+const bars = (r: number, list: [number, number, number][]) => list.map(([x, y0, y1]) => pill(x, y0 + r, x, y1 - r, r));
+
+/** One octave of piano keys bent into a ring: angles in degrees, clockwise from the top. */
+const BLACK = [1, 2, 4, 5, 6], KEY = 360 / 7;
+const arc = (from: number, to: number, r: number) => turn(((from - 90) * Math.PI) / 180, ((to - 90) * Math.PI) / 180, 8, (a) => at(128, 128, r, a));
+const whiteKey = (i: number) => {
+  const a = i * KEY + 1.6, b = (i + 1) * KEY - 1.6, from = BLACK.includes(i) ? i * KEY + 10 : a, to = BLACK.includes((i + 1) % 7) ? (i + 1) * KEY - 10 : b;
+  return poly([...arc(a, b, 34), ...(to < b ? arc(b, to, 58) : []), ...arc(to, from, 94), ...(from > a ? arc(from, a, 58) : [])]);
+};
+const blackKey = (i: number) => poly([...arc(i * KEY - 6.5, i * KEY + 6.5, 62), ...arc(i * KEY + 6.5, i * KEY - 6.5, 94)]);
 
 const MARKS: Record<LogoKey, Mark> = {
   surf: {
@@ -70,24 +76,30 @@ const MARKS: Record<LogoKey, Mark> = {
       { d: disc(70, 70, 3.5), look: 3, z: 0.24, thick: 0.045, round: 0.05, share: 1 },
     ],
   },
-  rustify: {
-    middle: [512, 512],
-    radius: 490,
+  oxytone: {
+    middle: [12, 12],
+    radius: 12,
     looks: [
-      { night: "#cf6a34", metal: 0.86, deep: 1 },
-      { night: "#141211", metal: 0, deep: 0.95 },
-      { night: "#ffae76", metal: 1, deep: 1 },
-      { night: "#ffb27c", metal: 0, deep: 1 },
+      { night: "#4f46e5", metal: 0, deep: 0.8 },
+      { night: "#ffffff", metal: 0.55, deep: 1 },
     ],
     parts: [
-      { d: gear(512, 12, 430, 492, 62, 54) + disc(512, 512, 326), look: 0, z: 0, thick: 0.17, round: 0.09, share: 36 },
-      { d: disc(512, 512, 322), look: 1, z: -0.03, thick: 0.08, round: 0.05, share: 12 },
-      { d: disc(512, 512, 336) + disc(512, 512, 314), look: 2, z: 0.12, thick: 0.045, round: 0.0225, share: 6 },
-      { d: pill(328.5, 568.5, 328.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 2 },
-      { d: pill(420.5, 428.5, 420.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 2 },
-      { d: pill(512, 328.5, 512, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 3 },
-      { d: pill(604.5, 468.5, 604.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 2 },
-      { d: pill(696.5, 598.5, 696.5, 696.5, 31.5), look: 3, z: 0.09, thick: 0.075, round: 0.0643, share: 1 },
+      { d: plate(0.5, 23.5, 5.6), look: 0, z: 0, thick: 0.13, round: 0.09, share: 40 },
+      ...bars(1.12, [[5, 9.2, 14.8], [8.5, 5.84, 18.16], [12, 4.3, 8.64], [12, 15.36, 19.7], [15.5, 5.84, 18.16], [19, 9.2, 14.8]]).map((d) => ({ d, look: 1, z: 0.13, thick: 0.095, round: 0.0933, share: 4, fine: 0.015 })),
+    ],
+  },
+  riffle: {
+    middle: [128, 128],
+    radius: 133,
+    looks: [
+      { night: "#121215", day: "#141416", metal: 0, deep: 0.8 },
+      { night: "#ffffff", metal: 0.55, deep: 1 },
+      { night: "#6a6a70", metal: 0.55, deep: 1 },
+    ],
+    parts: [
+      { d: plate(0, 256, 58), look: 0, z: 0, thick: 0.13, round: 0.09, share: 26 },
+      ...Array.from({ length: 7 }, (_, i) => ({ d: whiteKey(i), look: 1, z: 0.12, thick: 0.1, round: 0.1, share: 4, fine: 0.016 })),
+      ...BLACK.map((i) => ({ d: blackKey(i), look: 2, z: 0.13, thick: 0.085, round: 0.06, share: 2, fine: 0.014 })),
     ],
   },
   rp: {

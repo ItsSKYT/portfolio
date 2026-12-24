@@ -19,7 +19,8 @@ import type { WordKey } from "@/scene/words";
 const LOOK: Record<string, { form: FormKey; word: WordKey }> = {
   "anime-surf": { form: "surf", word: "anime" },
   xdrives: { form: "xdrives", word: "drives" },
-  rustify: { form: "rustify", word: "music" },
+  oxytone: { form: "oxytone", word: "oxytone" },
+  riffle: { form: "riffle", word: "riffle" },
 };
 
 export function projectMetadata(locale: Locale, project: Project): Metadata {
@@ -110,7 +111,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
                   </Button>
                 )}
                 {repoUrl && (
-                  <Button size="lg" variant="ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">
+                  <Button size="lg" variant={project.downloads || project.visit ? "ghost" : "primary"} href={repoUrl} target="_blank" rel="noopener noreferrer">
                     {p.code}
                   </Button>
                 )}

@@ -26,7 +26,7 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, xdrives: 0.92, rp: 0.95 };
+const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, xdrives: 0.92, oxytone: 0.92, riffle: 0.92, rp: 0.95 };
 const SMALL_SIZE: Partial<Record<FormKey, number>> = { trio: 0.62, fan: 0.8 };
 const DISTANCE = 13;
 const FOV = 26;

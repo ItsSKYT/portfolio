@@ -24,8 +24,9 @@ import type { WordKey } from "@/scene/words";
 const PROJECTS: { form: FormKey; word: WordKey; move: Kind }[] = [
   { form: "surf", word: "anime", move: "slide-left" },
   { form: "xdrives", word: "drives", move: "zoom" },
-  { form: "rustify", word: "music", move: "lift" },
-  { form: "rp", word: "garage", move: "slide-right" },
+  { form: "oxytone", word: "oxytone", move: "lift" },
+  { form: "riffle", word: "riffle", move: "slide-right" },
+  { form: "rp", word: "garage", move: "near" },
 ];
 const slugOf = (p: ProjectItem) => p.slug ?? p.title.toLowerCase();
 
@@ -64,17 +65,18 @@ export async function Home({ locale }: { locale: Locale }) {
 
   /* `mark` is the index of the first [data-at] element of the section, in page order. */
   const at = (key: SectionKey, mark: number): RailItem => ({ id: section(key).id, label: section(key).label, mark });
+  const after = 3 + list.length * 2;
   const rail: RailItem[] = [
     { id: "top", label: site.name, mark: 0 },
     at("about", 1),
     at("services", 2),
     ...list.map((p, i) => ({ id: slugOf(p), label: p.title, mark: 3 + i * 2 })),
-    { id: "github", label: "GitHub", mark: 11 },
-    at("skills", 12),
-    at("experience", 13),
-    at("now", 14),
-    at("personal", 15),
-    at("contact", 16),
+    { id: "github", label: "GitHub", mark: after },
+    at("skills", after + 1),
+    at("experience", after + 2),
+    at("now", after + 3),
+    at("personal", after + 4),
+    at("contact", after + 5),
   ];
 
   return (

@@ -171,7 +171,8 @@ export const FORMS: Record<FormKey, Form> = {
 export const POSE: Record<FormKey, { x: number; y: number; z: number; turn: number; sway?: number; body?: number }> = {
   surf: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.34 },
   xdrives: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.4 },
-  rustify: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.34 },
+  oxytone: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.38 },
+  riffle: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.38 },
   rp: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.42 },
   drop: { x: 0, y: 0, z: 0, turn: 0.05, body: 0.62 },
   drift: { x: 0.1, y: 0, z: 0, turn: 0.05 },

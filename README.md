@@ -21,12 +21,12 @@
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
 
-W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives i Rustify. MoreRP nie miało logo, więc ma litery RP.
+W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives, Oxytone i Riffle. MoreRP nie miało logo, więc ma litery RP.
 
 <table>
 <tr>
 <td width="50%"><img src=".github/readme/noc.webp" alt="Motyw Noc: logo anime.surf ze szkła i chromu"></td>
-<td width="50%"><img src=".github/readme/dzien.webp" alt="Motyw Dzień: logo Rustify ze szkła i chromu"></td>
+<td width="50%"><img src=".github/readme/dzien.webp" alt="Motyw Dzień: logo Oxytone ze szkła i chromu"></td>
 </tr>
 <tr>
 <td align="center"><b>Noc</b></td>
