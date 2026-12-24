@@ -24,11 +24,33 @@ export const changelog: Record<string, Record<string, Record<Locale, string[]>>>
     "1.0.1": { pl: ["Wersja na Maki z Apple Silicon i prostsza instrukcja pierwszego uruchomienia."], en: ["A build for Apple Silicon Macs and simpler first-launch instructions."] },
     "1.0.0": { pl: ["Pierwsze wydanie."], en: ["First release."] },
   },
-  rustify: {
+  oxytone: {
+    "0.3.0": {
+      pl: [
+        "Nowa nazwa: Rustify to teraz Oxytone. Ustawienia i logowanie przenoszą się same.",
+        "Nowy wygląd, logo i sześć motywów, w tym jasny.",
+        "Wbudowany silnik odtwarzania. Soloist jest już opcjonalny.",
+        "Jakość od 96 kb/s do bezstratnej, 12-pasmowy korektor i siedem efektów.",
+        "Nowy DJ, któremu możesz napisać, na co masz ochotę.",
+        "Paleta poleceń, mini odtwarzacz, pętla A–B i wyłącznik czasowy.",
+        "Pliki z dysku i statystyki słuchania, liczone na Twoim komputerze.",
+        "Naprawiony błąd biblioteki po zmianie konta.",
+      ],
+      en: [
+        "A new name: Rustify is now Oxytone. Settings and login move over by themselves.",
+        "A new design, logo and six themes, one of them light.",
+        "A built-in playback engine. Soloist is now optional.",
+        "Quality from 96 kbps to lossless, a 12-band equalizer and seven effects.",
+        "A new DJ that takes typed requests.",
+        "Command palette, mini player, A–B loop and sleep timer.",
+        "Local files and listening statistics, counted on your computer.",
+        "Fixed a library error after switching accounts.",
+      ],
+    },
     "0.2.0": {
       pl: [
         "AI DJ z zapowiedziami głosowymi.",
-        "Urządzenia: przenoszenie muzyki między telefonem, komputerem i Rustify.",
+        "Urządzenia: przenoszenie muzyki między telefonem, komputerem i Oxytone.",
         "Inteligentne losowanie, które dokłada polecane utwory.",
         "Wczytuje ostatnią sesję po uruchomieniu i pamięta rozmiar okna.",
         "Nowe ustawienia: konto, odtwarzanie, pamięć podręczna i język.",
@@ -36,7 +58,7 @@ export const changelog: Record<string, Record<string, Record<Locale, string[]>>>
       ],
       en: [
         "AI DJ with voice introductions.",
-        "Devices: move the music between your phone, computer and Rustify.",
+        "Devices: move the music between your phone, computer and Oxytone.",
         "Smart shuffle that mixes in recommendations.",
         "Picks up your last session at start and remembers the window size.",
         "New settings: account, playback, cache and language.",

@@ -8,6 +8,11 @@
 set -euo pipefail
 export PATH="/root/.bun/bin:$PATH"  # Bun zamiast npm/Node od 19.12.2026
 
+# skyt.dev lives on the mirror (since 2026-12-22): run from the main server, the script continues there.
+if [[ "$(hostname)" == 1st ]]; then
+  exec ssh mirror "cd /root/portfolio && git pull --quiet --ff-only && bash scripts/deploy-vps.sh ${1:-}"
+fi
+
 APP=/root/portfolio
 NEW=$APP-new
 PREV=$APP-prev

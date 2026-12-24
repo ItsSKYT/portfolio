@@ -43,7 +43,7 @@ export const en: Content = {
       "Mostly I work in React / Next.js and Node.js, and I write desktop apps in Rust. On top of that: databases, proxies, servers, deployment. Everything an app needs to run.",
     ],
     stats: [
-      { value: "3", label: "working projects of my own" },
+      { value: "4", label: "working projects of my own" },
       { value: "10+", label: "completed projects" },
       { value: "500+", label: "hours of learning" },
       { value: "1000+", label: "hours of coding" },
@@ -85,13 +85,19 @@ export const en: Content = {
         stack: ["Rust", "GPUI", "SMB", "FUSE"],
       },
       {
-        index: "03", year: "since 12.2026", title: "Rustify", slug: "rustify", status: "building", statusLabel: building,
+        index: "03", year: "since 12.2026", title: "Oxytone", slug: "oxytone", status: "building", statusLabel: building,
         role: "A lightweight Spotify client",
-        description: "The same music, a fraction of the memory. Runs on Windows, Linux and macOS, open source.",
+        description: "Formerly Rustify. The same music, a fraction of the memory. Runs on Windows, Linux and macOS, open source.",
         stack: ["Rust", "GPUI", "Tokio"],
       },
       {
-        index: "04", year: "2024", title: "MoreRP", status: "archived", statusLabel: "Closed",
+        index: "04", year: "since 12.2026", title: "Riffle", slug: "riffle", status: "building", statusLabel: building,
+        role: "A lightweight Apple Music client",
+        description: "Black and white, native, for Windows. Apple's official player handles the music. Open source.",
+        stack: ["Rust", "GPUI", "WebView2"],
+      },
+      {
+        index: "05", year: "2024", title: "MoreRP", status: "archived", statusLabel: "Closed",
         role: "FiveM roleplay server",
         description: "A whitelisted server built from scratch: setup, scripts, players, growth.",
         stack: ["FiveM"],
