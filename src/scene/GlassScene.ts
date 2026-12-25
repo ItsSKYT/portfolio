@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DROPS, FORMS, piece, POSE, rand, type FormKey, type Piece } from "./forms";
-import { isLogo, logo, LOGOS, type LogoKey } from "./logos";
+import { isLogo, isMonth, logo, LOGOS, type LogoKey } from "./logos";
 import * as glsl from "./shaders";
 import { PALETTE, type Marker, type Place } from "./stops";
 import { WORDS, type WordKey } from "./words";
@@ -26,12 +26,14 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, xdrives: 0.92, oxytone: 0.92, riffle: 0.92 };
+const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, xdrives: 0.92, oxytone: 0.92, riffle: 0.92, dog: 1.16 };
 const SMALL_SIZE: Partial<Record<FormKey, number>> = { trio: 0.62, fan: 0.8 };
 const DISTANCE = 13;
 const FOV = 26;
 const PAPER = [[7, 8, 12], [244, 241, 234]], INK = [[238, 240, 246], [17, 19, 26]];
 const Y = new THREE.Vector3(0, 1, 0);
+/** How far the pieces give way to the pointer: logos a little, the dog not at all. */
+const FIRM = (key: LogoKey | null) => (key === "dog" ? 0 : key && key !== "heart" ? 0.4 : 1);
 
 /** Two quick pushes and a rest, like a heart. */
 const heartbeat = (t: number) => {
@@ -84,6 +86,8 @@ export class GlassScene {
   private attrs!: Record<"iPos" | "iScale" | "iTurn" | "iShape" | "iTint" | "iFilm", THREE.InstancedBufferAttribute>;
   private drops: THREE.Mesh[] = [];
   private emblems = new Map<LogoKey, Emblem>();
+  private set = { value: 1 };
+  private head = { value: new THREE.Vector3() };
   private idle = 0;
   private words: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial }[] = [];
   private maps = new Map<WordKey, THREE.CanvasTexture>();
@@ -153,9 +157,9 @@ export class GlassScene {
     const { geometry, looks } = logo(key, this.count), n = this.count;
     const at = Array.from({ length: n }, () => new THREE.Vector4()), turn = Array.from({ length: n }, () => new THREE.Vector4());
     const look = looks.map((l) => new THREE.Vector4(0, 0, 0, l.metal));
-    const uniforms = { uAt: { value: at }, uTurn: { value: turn }, uLook: { value: look }, uDeep: { value: looks.map((l) => l.deep) } };
+    const uniforms = { uAt: { value: at }, uTurn: { value: turn }, uLook: { value: look }, uDeep: { value: looks.map((l) => l.deep) }, uHead: this.head, uSet: this.set };
     const meshes = [true, false].map((inside) => {
-      const mat = this.material(glsl.logoVertex, glsl.logoFragment, inside);
+      const mat = key === "dog" ? this.material(glsl.dogVertex, glsl.dogFragment, inside) : this.material(glsl.logoVertex, glsl.logoFragment, inside);
       Object.assign(mat.uniforms, uniforms);
       Object.assign(mat.defines, { CELLS: n, LOOKS: looks.length });
       const mesh = new THREE.Mesh(geometry, mat);
@@ -335,6 +339,16 @@ export class GlassScene {
     return new THREE.Vector3(x * half * this.camera.aspect, y * half, 0);
   }
 
+  /** The dog looks where the pointer is, and around when there is none. A click makes it tilt its head. */
+  private watching(spot: Spot, unit: number, finger: THREE.Vector3, dt: number) {
+    const { calm } = this.opt, h = this.head.value, t = this.time, eyes = spot.y * unit + 0.3 * spot.size * unit, ahead = spot.size * unit * 2.6;
+    const body = POSE.dog.y + this.look.x * 0.32, on = calm ? 0 : this.touch;
+    const idle = calm ? 0 : 0.34 * Math.sin(t * 0.37) + 0.16 * Math.sin(t * 0.83 + 1), yaw = Math.atan2(finger.x - spot.x * unit, ahead) - body, pitch = -Math.atan2(finger.y - eyes, ahead);
+    const tilt = calm ? 0 : 0.3 * Math.exp(-(((this.shock - 0.75) / 0.5) ** 2)) * (this.shockAt.x > spot.x * unit ? -1 : 1);
+    this.tmp.set(clamp(mix(idle, yaw, on), -1, 1), clamp(mix(calm ? 0.12 : 0.12 + 0.05 * Math.sin(t * 0.5), pitch - 0.06, on), -0.4, 0.3), tilt + 0.05 * Math.sin(t * 0.29) * (calm ? 0 : 1));
+    h.lerp(this.tmp, this.fresh ? 1 : 1 - Math.exp(-dt * 5));
+  }
+
   private spot(place: Place, form: FormKey): Spot {
     const { w, h } = this;
     const k = SIZE[form] ?? 1, t = this.time, roams = Boolean(POSE[form].body);
@@ -352,6 +366,7 @@ export class GlassScene {
     if (place === "centre") return { x: 0, y: h * (form === "trio" ? 0.01 : 0.12), size: Math.min(h * 0.33, w * 0.21) * k, dim: 0, side: 0 };
     if (place === "behind") return { x: w * 0.1, y: 0, size: Math.min(h * 0.46, w * 0.3) * k, dim: 0.72, side: 0 };
     const s = place === "right" ? 1 : -1;
+    if (isMonth(form)) return { x: s * w * 0.25, y: h * 0.09, size: Math.min(h * 0.32, w * 0.185), dim: 0, side: s };
     return { x: s * w * 0.235, y: 0, size: Math.min(h * 0.36, w * 0.2) * k, dim: 0, side: s };
   }
 
@@ -414,8 +429,9 @@ export class GlassScene {
     const body = (same ? bodyA : bodyA * (1 - smooth(0.05, 0.62, t)) + bodyB * smooth(0.4, 0.98, t)) * smooth(0.25, 1, arrive) * (1 + 0.04 * this.beat);
     const finger = this.point(this.look.x, this.look.y), middle = new THREE.Vector3(cx, cy, 0);
 
-    const logoA = isLogo(A.form) ? A.form : null, logoB = isLogo(B.form) ? B.form : null, firm = mix(logoA && logoA !== "heart" ? 0.4 : 1, logoB && logoB !== "heart" ? 0.4 : 1, e);
+    const logoA = isLogo(A.form) ? A.form : null, logoB = isLogo(B.form) ? B.form : null, firm = mix(FIRM(logoA), FIRM(logoB), e);
     const swell = calm ? 1 : 1 + (heartbeat(this.time) - 1) * ((logoA === "heart" ? 1 - e : 0) + (logoB === "heart" ? e : 0));
+    if (logoA === "dog" || logoB === "dog") this.watching(logoA === "dog" ? sa : sb, unit, finger, dt);
     if (logoA) this.emblem(logoA);
     if (logoB && t > 0) this.emblem(logoB);
     for (const m of this.emblems.values()) for (const [l, [night, day]] of m.colours.entries()) m.look[l].set(mix(night.r, day.r, this.day), mix(night.g, day.g, this.day), mix(night.b, day.b, this.day), m.look[l].w);
@@ -468,9 +484,10 @@ export class GlassScene {
       held.tint.lerp(new THREE.Vector4(mix(c.r, c2.r, ts), mix(c.g, c2.g, ts), mix(c.b, c2.b, ts), metal), damp);
       let solid = 0;
       for (const [key, m] of this.emblems) {
-        const whole = (key === logoA ? (same ? 1 : 1 - smooth(0.14, 0.5, ts)) : 0) + (key === logoB && !same ? smooth(0.5, 0.88, ts) : 0);
+        const by = key === "dog" ? t : ts, whole = (key === logoA ? (same ? 1 : 1 - smooth(0.14, 0.5, by)) : 0) + (key === logoB && !same ? smooth(0.5, 0.88, by) : 0);
         const grown = m.grown[k] = mix(m.grown[k], whole * smooth(0.55, 1, arrive), damp);
         solid += grown;
+        if (key === "dog") continue;
         const loose = held.push.length() > size * 0.004 || grown < 0.995 || arrive < 1 || (!same && ts > 0.002);
         m.at[k].set(cx + (held.at.x + held.push.x - cx) * swell, cy + (held.at.y + held.push.y - cy) * swell, (held.at.z + held.push.z) * swell, size * swell * grown * (loose ? 1 : -1));
         m.turn[k].set(held.turn.x, held.turn.y, held.turn.z, held.turn.w);
@@ -487,6 +504,13 @@ export class GlassScene {
       if (k < DROPS) u.uDrops.value[k].set(g.iPos.getX(k) - cx, g.iPos.getY(k) - cy, g.iPos.getZ(k), held.scale.x * 1.05);
     }
     for (const x of Object.values(this.attrs)) x.needsUpdate = true;
+    const pet = this.emblems.get("dog");
+    if (pet) {
+      const grown = pet.grown[0], q = logoB === "dog" ? this.qb : this.qa;
+      this.set.value = smooth(0.3, 1, grown);
+      pet.at[0].set(cx, cy, 0, size * smooth(0, 0.5, grown));
+      pet.turn[0].set(q.x, q.y, q.z, q.w);
+    }
     for (const m of this.emblems.values()) for (const mesh of m.meshes) mesh.visible = m.grown.some((x) => x > 0.002);
 
     const radius = body * size;

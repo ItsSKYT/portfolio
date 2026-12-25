@@ -18,7 +18,7 @@ export const en: Content = {
     { key: "services", id: "services", label: "What I do" },
     { key: "projects", id: "projects", label: "Projects" },
     { key: "skills", id: "skills", label: "Skills" },
-    { key: "experience", id: "experience", label: "Experience" },
+    { key: "experience", id: "timeline", label: "Timeline" },
     { key: "now", id: "now", label: "Now" },
     { key: "personal", id: "off-duty", label: "Off duty" },
     { key: "contact", id: "contact", label: "Contact" },
@@ -112,14 +112,51 @@ export const en: Content = {
 
   experience: {
     title: "Step by step.",
-    items: [
+    lead: "I've worked on a lot of projects, from websites to FiveM servers. Too many to list, but these four have a date.",
+    years: [
       {
-        period: "Since March 2025", role: "Owner & Maintainer", org: "@anime.surf", current: true,
-        body: "Formerly AniWorld.pl. I started it basically out of boredom, and the first version took 3 days. It has taught me a lot and I'm still building it.",
+        year: "2025",
+        stops: [
+          {
+            form: "march",
+            date: "March 2025",
+            entries: [
+              {
+                title: "anime.surf", slug: "anime-surf", role: "Owner & Maintainer",
+                text: "Formerly AniWorld.pl. I started it basically out of boredom, and the first version took 3 days. It has taught me a lot and I'm still building it.",
+              },
+            ],
+          },
+        ],
       },
       {
-        period: "Hard to say", role: "Developer", org: "@Many different projects",
-        body: "I've worked on a lot of projects, from websites to FiveM servers. Too many to list.",
+        year: "2026",
+        stops: [
+          {
+            form: "august",
+            date: "August 2026",
+            entries: [
+              {
+                title: "xDrives", slug: "xdrives", role: "Remote drives, like local ones",
+                text: "The first version came out at the end of August. In December I rewrote it from scratch: one native file for Windows, macOS and Linux, with no drivers to install.",
+              },
+            ],
+          },
+          {
+            form: "december",
+            date: "December 2026",
+            entries: [
+              {
+                title: "Oxytone", slug: "oxytone", role: "A lightweight Spotify client",
+                text: "It started as Rustify. Three weeks later it got a new name, a new look and a playback engine of its own.",
+              },
+              {
+                title: "Riffle", slug: "riffle", role: "A lightweight Apple Music client",
+                text: "After Spotify came Apple Music. The interface is native, and Apple's official player handles the music.",
+              },
+            ],
+          },
+        ],
       },
     ],
   },

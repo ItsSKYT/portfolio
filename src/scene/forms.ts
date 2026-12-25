@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { LOGOS, logo, type LogoKey } from "./logos";
 
-export type FormKey = LogoKey | "drop" | "drift" | "fan" | "field" | "knot" | "helix" | "trio" | "bloom" | "orbit" | "broken" | "bud";
+export type FormKey = LogoKey | "drop" | "drift" | "fan" | "field" | "knot" | "trio" | "orbit" | "broken" | "bud";
 
 export const SHAPE = { ball: 0, box: 1, rod: 2 } as const;
 
@@ -20,7 +20,7 @@ export type Piece = {
 export const piece = (): Piece => ({ at: new THREE.Vector3(), turn: new THREE.Quaternion(), scale: new THREE.Vector3(), shape: 0, bend: 0, metal: 0, hue: 0 });
 
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
-const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4();
+const v = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion();
 const GOLD = Math.PI * (3 - Math.sqrt(5));
 export const rand = (i: number, s = 0) => {
   const x = Math.sin(i * 127.1 + s * 311.7 + 1.3) * 43758.5453;
@@ -132,15 +132,6 @@ export const FORMS: Record<FormKey, Form> = {
     p.shape = SHAPE.rod; p.bend = 0; p.metal = k % 2; p.hue = Math.floor((k / n) * 3) % 3;
   },
 
-  helix(p, k, n, t) {
-    const strand = k % 2, u = Math.floor(k / 2) / (n / 2 - 1), a = u * Math.PI * 3.2 + strand * Math.PI + t * 0.25;
-    p.at.set(Math.cos(a) * 0.52, (u - 0.5) * 2.2, Math.sin(a) * 0.52);
-    p.turn.setFromAxisAngle(Y, -a);
-    const s = 0.06 + 0.12 * u;
-    p.scale.set(s * 1.25, s * 0.8, s * 1.25);
-    p.shape = SHAPE.ball; p.bend = 0; p.metal = strand; p.hue = Math.floor(u * 2.99);
-  },
-
   trio(p, k, n, t) {
     const c = k % 3, i = Math.floor(k / 3), x = (c - 1) * 1.36, y = 0.2 * Math.sin(t * 0.5 + c * 2.1);
     if (i === 0) { p.at.set(x, y, 0); p.scale.setScalar(0.27); p.turn.identity(); p.shape = SHAPE.ball; p.bend = 0; }
@@ -150,18 +141,6 @@ export const FORMS: Record<FormKey, Form> = {
       p.at.x += x; p.at.y += y;
     }
     p.metal = i === 0 ? 0 : 1; p.hue = c;
-  },
-
-  bloom(p, k, n, t) {
-    const u = (k + 0.5) / n, r = Math.sqrt(u) * 0.98, a = k * GOLD + t * 0.05, open = 0.35 + 1.0 * u + 0.08 * Math.sin(t * 0.5 - u * 4);
-    v.set(Math.cos(a), Math.sin(a), 0);
-    p.at.copy(v).multiplyScalar(r).addScaledVector(Z, 0.34 * (1 - u));
-    w.copy(v).multiplyScalar(Math.sin(open)).addScaledVector(Z, Math.cos(open)).normalize();
-    m.makeBasis(v.clone().multiplyScalar(Math.cos(open)).addScaledVector(Z, -Math.sin(open)).normalize(), w.clone().cross(v.clone().multiplyScalar(Math.cos(open)).addScaledVector(Z, -Math.sin(open))).normalize(), w);
-    p.turn.setFromRotationMatrix(m);
-    const s = 0.1 + 0.2 * u;
-    p.scale.set(s * 1.25, s * 0.8, s * 0.24);
-    p.shape = SHAPE.ball; p.bend = 0; p.metal = k % 6 === 0 ? 1 : 0; p.hue = Math.floor(u * 2.99);
   },
 
   orbit(p, k, n, t) {
@@ -188,15 +167,17 @@ export const POSE: Record<FormKey, { x: number; y: number; z: number; turn: numb
   oxytone: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.38 },
   riffle: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.38 },
   heart: { x: 0.08, y: 0, z: 0, turn: 0, sway: 0.42 },
+  march: { x: 0.08, y: 0, z: 0, turn: 0, sway: 0.4 },
+  august: { x: 0.08, y: 0, z: 0, turn: 0, sway: 0.4 },
+  december: { x: 0.08, y: 0, z: 0, turn: 0, sway: 0.4 },
+  dog: { x: 0.06, y: -0.42, z: 0, turn: 0, sway: 0.05 },
   bud: { x: 0, y: 0, z: 0, turn: 0.05, body: 0.62 },
   drop: { x: 0, y: 0, z: 0, turn: 0.05, body: 0.62 },
   drift: { x: 0.1, y: 0, z: 0, turn: 0.05 },
   fan: { x: 0.3, y: -0.85, z: 0.3, turn: 0 },
   field: { x: 0.12, y: 0.5, z: 0, turn: 0.04 },
   knot: { x: 0.3, y: 0.3, z: 0, turn: 0.18 },
-  helix: { x: 0.12, y: 0, z: -0.42, turn: 0 },
   trio: { x: 0.1, y: 0.1, z: -0.06, turn: 0 },
-  bloom: { x: -0.35, y: -0.42, z: 0, turn: 0 },
   orbit: { x: 0.05, y: 0, z: 0.16, turn: 0, body: 0.5 },
   broken: { x: 0, y: 0, z: 0.1, turn: 0 },
 };

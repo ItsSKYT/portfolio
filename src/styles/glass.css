@@ -55,6 +55,7 @@
   .sec--pin .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; margin-top: 6px; }
   .sec--pin .stats li > span { font-size: 14px; line-height: 19px; }
   .sec--pin .flist button { padding: 11px 0; }
+  .era.sec--pin .sec__text { padding-bottom: 76px; }
 }
 @media print {
   [data-move], [data-move] * { transform: none !important; opacity: 1 !important; }
@@ -92,11 +93,35 @@
 .skills h3 { color: var(--ink-muted); font: 420 17px/1.4 var(--font-body); }
 .skills p { font: 500 clamp(22px, 2.3vw, 38px)/1.28 var(--font-display); letter-spacing: -0.03em; }
 
-.steps { display: grid; gap: 0; margin: 8px 0 0; padding: 0; list-style: none; }
-.steps li { display: grid; gap: 6px; padding: 26px 0; border-top: 1px solid var(--line); }
-.steps__when { color: var(--signal-ink); font: 450 15px/22px var(--font-body); }
-.steps .title span { color: var(--ink-faint); font-weight: 400; }
-.steps li > p:last-child { color: var(--ink-muted); }
+.eras__year { position: relative; }
+.eras__word { display: none; }
+.eras__bar { display: none; }
+.era__date { color: var(--signal-ink); font: 450 17px/24px var(--font-body); }
+.era__entry { display: grid; gap: 8px; }
+.era__entry + .era__entry { padding-top: 22px; border-top: 1px solid var(--line); }
+.era__entry h4 { margin: 0; font: 600 clamp(26px, 2.5vw, 42px)/1.12 var(--font-display); letter-spacing: -0.035em; }
+.era__entry h4 a { text-decoration: none; }
+.era__entry h4 a:hover { color: var(--signal-ink); }
+.era__entry h4 span { display: block; margin-top: 6px; color: var(--ink-faint); font: 400 17px/24px var(--font-body); letter-spacing: 0; }
+.era__entry p { max-width: 52ch; color: var(--ink-muted); }
+@media (min-width: 960px) and (min-height: 600px) {
+  .era.sec--pin { min-height: 136svh; }
+  .era.sec--pin .sec__text { padding-bottom: 84px; }
+  .eras__word { display: block; position: absolute; left: 50%; right: 0; top: 0; bottom: 0; }
+  .eras__word .word { position: sticky; top: calc(64svh - 9vw); width: 34vw; margin: 0 auto; }
+  .eras__bar { --done: 1; display: block; position: sticky; bottom: 0; height: 70px; margin: -70px calc(var(--side) + 1vw) 0; font: 400 14px/20px var(--font-body); color: var(--ink-faint); }
+  .eras__bar::before, .eras__bar::after { content: ""; position: absolute; inset: 14px 0 auto; height: 1px; background: var(--line); }
+  .eras__bar::after { background: var(--ink); transform: scaleX(var(--done)); transform-origin: 0 50%; }
+  .eras__bar span { position: absolute; top: 26px; translate: -50% 0; white-space: nowrap; transition: color 240ms ease; }
+  .eras__bar span::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 1px); width: 1px; height: 11px; background: currentColor; }
+  .eras__bar span:first-child { translate: 0 0; }
+  .eras__bar span:first-child::before { left: 0; }
+  .eras__bar span:nth-child(2) { translate: -100% 0; }
+  .eras__bar span:nth-child(2)::before { left: auto; right: 0; }
+  .eras__bar span:last-child { left: auto !important; right: 0; translate: none; }
+  .eras__bar span:last-child::before { left: auto; right: 0; }
+  .eras__bar span.is-on { color: var(--ink); }
+}
 
 .trio { display: flex; flex-direction: column; justify-content: space-between; gap: 40svh; min-height: 112svh; padding: 15svh calc(var(--side) + 1vw) 13svh; }
 .trio__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; }

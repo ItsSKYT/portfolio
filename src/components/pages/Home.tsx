@@ -4,6 +4,7 @@ import type { Kind } from "@/components/glass/moves";
 import { Rail, type RailItem } from "@/components/glass/Rail";
 import { Stage } from "@/components/glass/Stage";
 import { Still } from "@/components/glass/Still";
+import { TimeBar } from "@/components/glass/TimeBar";
 import { Word } from "@/components/glass/Word";
 import { DiscordCard } from "@/components/discord/DiscordCard";
 import { DiscordProvider } from "@/components/discord/DiscordProvider";
@@ -66,6 +67,7 @@ export async function Home({ locale }: { locale: Locale }) {
   /* `mark` is the index of the first [data-at] element of the section, in page order. */
   const at = (key: SectionKey, mark: number): RailItem => ({ id: section(key).id, label: section(key).label, mark });
   const after = 3 + list.length * 2;
+  const dates = experience.years.flatMap((y) => y.stops);
   const rail: RailItem[] = [
     { id: "top", label: site.name, mark: 0 },
     at("about", 1),
@@ -74,9 +76,9 @@ export async function Home({ locale }: { locale: Locale }) {
     { id: "github", label: "GitHub", mark: after },
     at("skills", after + 1),
     at("experience", after + 2),
-    at("now", after + 3),
-    at("personal", after + 4),
-    at("contact", after + 5),
+    at("now", after + 2 + dates.length),
+    at("personal", after + 3 + dates.length),
+    at("contact", after + 4 + dates.length),
   ];
 
   return (
@@ -236,24 +238,39 @@ export async function Home({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="sec sec--right" id={section("experience").id} data-at="helix:left" aria-labelledby="h-experience">
-          <Still form="helix" />
-          <div className="sec__text">
-            <h2 id="h-experience" className="display-l">
-              <SplitText text={experience.title} by="word" />
-            </h2>
-            <ol className="steps">
-              {experience.items.map((x) => (
-                <li key={x.org} data-move="right">
-                  <p className="steps__when">{x.period}</p>
-                  <h3 className="title">
-                    {x.role} <span>{x.org}</span>
-                  </h3>
-                  <p>{x.body}</p>
-                </li>
+        <section className="eras" id={section("experience").id} aria-labelledby="h-experience">
+          {experience.years.map(({ year, stops }, y) => (
+            <div key={year} className="eras__year" data-span="pin">
+              <div className="eras__word" aria-hidden="true">
+                <Word word={year} move="lift" />
+              </div>
+              {stops.map((d, i) => (
+                <div key={d.date} className="sec sec--pin era" data-at={`${d.form}:right`} data-span="pin">
+                  <Still form={d.form} />
+                  <div className="sec__text">
+                    {y + i === 0 && (
+                      <>
+                        <h2 id="h-experience" className="display-l">
+                          <SplitText text={experience.title} by="word" />
+                        </h2>
+                        <Ink className="body-l" text={experience.lead} />
+                      </>
+                    )}
+                    <h3 className="era__date" data-move="left">{d.date}</h3>
+                    {d.entries.map((e) => (
+                      <article key={e.slug} className="era__entry" data-move="rise">
+                        <h4 className="title">
+                          <a href={projectPath(locale, e.slug)}>{e.title}</a> <span>{e.role}</span>
+                        </h4>
+                        <p>{e.text}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
               ))}
-            </ol>
-          </div>
+            </div>
+          ))}
+          <TimeBar first={after + 2} dates={dates.map((d) => d.date)} at={[0, 17 / 21, 1]} />
         </section>
 
         <section className="trio" id={section("now").id} data-at="trio:centre" aria-labelledby="h-now">
@@ -275,8 +292,8 @@ export async function Home({ locale }: { locale: Locale }) {
           </ul>
         </section>
 
-        <section className="sec" id={section("personal").id} data-at="bloom:right" aria-labelledby="h-personal">
-          <Still form="bloom" />
+        <section className="sec" id={section("personal").id} data-at="dog:right" aria-labelledby="h-personal">
+          <Still form="dog" />
           <div className="sec__text">
             <h2 id="h-personal" className="display-l">
               <SplitText text={personal.title} by="word" />

@@ -21,7 +21,7 @@
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
 
-W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives, Oxytone i Riffle.
+W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives, Oxytone i Riffle. Na osi czasu szkło układa się w miesiące, a w „Poza kodem” wyłania się z niego owczarek niemiecki.
 
 <table>
 <tr>
@@ -60,6 +60,7 @@ W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się
 - Treść wskakuje i znika razem ze scrollem, w obie strony tak samo
 - Ogromne litery za szkłem, które wygina je i rozszczepia na tęczę
 - Loga pękają na kawałki, topią się w krople i składają w następne
+- Owczarek patrzy za kursorem, a po kliknięciu przekrzywia głowę
 - Bryły uciekają przed myszą, a kliknięcie puszcza przez nie falę
 - Na telefonach mniej kawałków, a przy spadku płynności niższa rozdzielczość
 - Przy `prefers-reduced-motion` treść stoi na miejscu, a formy tylko się przenikają
@@ -98,13 +99,14 @@ bun run dev
 |---|---|
 | Teksty po polsku i linki | [`src/content/site.ts`](src/content/site.ts) |
 | Teksty po angielsku | [`src/content/en.ts`](src/content/en.ts) |
-| Podstrony projektów | [`src/content/projects.ts`](src/content/projects.ts) |
+| Podstrony projektów i „Jak to powstało” | [`src/content/projects.ts`](src/content/projects.ts) |
 | Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `bun run tokens` |
 | Wygląd komponentów | [`src/styles`](src/styles) |
 | Układ stron | [`src/components/pages`](src/components/pages) |
 | Ruch treści przy przewijaniu | [`src/components/glass/moves.ts`](src/components/glass/moves.ts) |
 | Kształty i ruch form | [`src/scene/forms.ts`](src/scene/forms.ts) |
-| Loga projektów | [`src/scene/logos.ts`](src/scene/logos.ts) |
+| Loga projektów i miesiące | [`src/scene/logos.ts`](src/scene/logos.ts) |
+| Owczarek | [`src/scene/dog.ts`](src/scene/dog.ts) |
 | Kolory form | [`src/scene/stops.ts`](src/scene/stops.ts) |
 | Szkło, chrom i światło | [`src/scene/shaders.ts`](src/scene/shaders.ts) |
 | Silnik sceny | [`src/scene/GlassScene.ts`](src/scene/GlassScene.ts) |

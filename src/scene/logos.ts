@@ -1,11 +1,13 @@
 import * as THREE from "three";
+import { dog } from "./dog";
 
 /**
- * The logos of the projects as solids, with the outlines and colours of the original files, and one heart.
+ * The logos of the projects as solids, with the outlines and colours of the original files, the months of the timeline and one heart.
  */
-export type LogoKey = "surf" | "xdrives" | "oxytone" | "riffle" | "heart";
-export const LOGOS: LogoKey[] = ["surf", "xdrives", "oxytone", "riffle", "heart"];
+export type LogoKey = "surf" | "xdrives" | "oxytone" | "riffle" | "march" | "august" | "december" | "heart" | "dog";
+export const LOGOS: LogoKey[] = ["surf", "xdrives", "oxytone", "riffle", "march", "august", "december", "heart", "dog"];
 export const isLogo = (form: string): form is LogoKey => (LOGOS as string[]).includes(form);
+export const isMonth = (form: string) => form === "march" || form === "august" || form === "december";
 
 /** `metal` is polished metal, `deep` is how much colour the glass holds. */
 type Look = { night: string; day?: string; metal: number; deep: number };
@@ -46,7 +48,18 @@ const SMALL_HEARTS = 20;
 const heart = (r: number) =>
   poly(turn(0, Math.PI * 2 * (119 / 120), 119, (t) => `${f((r * 16 * Math.sin(t) ** 3) / 17)},${f((-r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2)) / 17)}`));
 
-const MARKS: Record<LogoKey, Mark> = {
+/** The two digits of a month (Geologica Black, SIL OFL): one of glass, one of metal. */
+const month = (middle: number, digits: string[]): Mark => ({
+  middle: [middle, -700],
+  radius: 1240,
+  looks: [
+    { night: "#6d72ff", day: "#4f46e5", metal: 0, deep: 0.42 },
+    { night: "#eef0ff", day: "#1e1b4b", metal: 0.9, deep: 0.5 },
+  ],
+  parts: digits.map((d, look) => ({ d, look, z: 0, thick: 0.24, round: 0.2, share: 1, fine: 0.024 })),
+});
+
+const MARKS: Record<Exclude<LogoKey, "dog">, Mark> = {
   surf: {
     middle: [254, 262],
     radius: 226,
@@ -107,6 +120,9 @@ const MARKS: Record<LogoKey, Mark> = {
       ...BLACK.map((i) => ({ d: blackKey(i), look: 2, z: 0.13, thick: 0.085, round: 0.06, share: 2, fine: 0.014 })),
     ],
   },
+  march: month(1256, ["M688 30Q541 30 428 -27Q314 -84 237 -185Q160 -286 120 -418Q80 -550 80 -700Q80 -851 120 -983Q160 -1115 237 -1216Q314 -1316 428 -1373Q541 -1430 688 -1430Q835 -1430 948 -1373Q1062 -1316 1139 -1216Q1216 -1115 1256 -983Q1296 -851 1296 -700Q1296 -550 1256 -418Q1216 -286 1139 -185Q1062 -84 948 -27Q835 30 688 30ZM688 -312Q741 -312 783 -336Q825 -361 856 -410Q886 -458 902 -530Q918 -603 918 -700Q918 -829 890 -916Q861 -1002 810 -1045Q758 -1088 688 -1088Q636 -1088 594 -1064Q551 -1039 520 -990Q490 -942 474 -870Q458 -797 458 -700Q458 -571 486 -485Q515 -399 566 -356Q618 -312 688 -312Z", "M1888 30Q1791 30 1698 8Q1605 -14 1530 -52Q1456 -89 1416 -136L1532 -450Q1583 -383 1674 -344Q1765 -304 1862 -304Q1921 -304 1966 -322Q2011 -341 2036 -374Q2062 -407 2062 -450Q2062 -522 2010 -561Q1957 -600 1876 -600Q1839 -600 1798 -594Q1756 -588 1714 -576L1610 -824L1928 -1078H1436V-1400H2372V-1104L2088 -828Q2172 -816 2251 -766Q2330 -716 2381 -629Q2432 -542 2432 -418Q2432 -289 2362 -188Q2293 -87 2170 -28Q2048 30 1888 30Z"]),
+  august: month(1300, ["M688 30Q541 30 428 -27Q314 -84 237 -185Q160 -286 120 -418Q80 -550 80 -700Q80 -851 120 -983Q160 -1115 237 -1216Q314 -1316 428 -1373Q541 -1430 688 -1430Q835 -1430 948 -1373Q1062 -1316 1139 -1216Q1216 -1115 1256 -983Q1296 -851 1296 -700Q1296 -550 1256 -418Q1216 -286 1139 -185Q1062 -84 948 -27Q835 30 688 30ZM688 -312Q741 -312 783 -336Q825 -361 856 -410Q886 -458 902 -530Q918 -603 918 -700Q918 -829 890 -916Q861 -1002 810 -1045Q758 -1088 688 -1088Q636 -1088 594 -1064Q551 -1039 520 -990Q490 -942 474 -870Q458 -797 458 -700Q458 -571 486 -485Q515 -399 566 -356Q618 -312 688 -312Z", "M1961 30Q1790 30 1670 -25Q1549 -80 1486 -175Q1423 -270 1423 -390Q1423 -473 1452 -540Q1481 -608 1536 -658Q1590 -709 1665 -740Q1596 -773 1536 -848Q1475 -922 1475 -1040Q1475 -1153 1539 -1241Q1603 -1329 1715 -1380Q1827 -1430 1971 -1430Q2117 -1430 2230 -1379Q2343 -1328 2407 -1240Q2471 -1152 2471 -1040Q2471 -960 2442 -901Q2414 -842 2370 -802Q2326 -762 2281 -740Q2385 -694 2452 -603Q2519 -512 2519 -390Q2519 -270 2447 -175Q2375 -80 2249 -25Q2123 30 1961 30ZM1971 -276Q2016 -276 2057 -295Q2098 -314 2124 -350Q2151 -386 2151 -438Q2151 -491 2126 -526Q2101 -562 2060 -580Q2019 -598 1971 -598Q1898 -598 1844 -556Q1791 -515 1791 -438Q1791 -386 1816 -350Q1842 -314 1883 -295Q1924 -276 1971 -276ZM1973 -892Q2018 -892 2054 -910Q2089 -928 2109 -960Q2129 -991 2129 -1031Q2129 -1090 2085 -1129Q2041 -1168 1973 -1168Q1928 -1168 1892 -1150Q1857 -1132 1837 -1101Q1817 -1070 1817 -1031Q1817 -971 1862 -932Q1906 -892 1973 -892Z"]),
+  december: month(1026, ["M394 0V-958L108 -860L2 -1176L736 -1430H762V0Z", "M1019 0V-256L1313 -516Q1447 -635 1518 -708Q1590 -782 1616 -834Q1643 -885 1643 -938Q1643 -1016 1593 -1056Q1543 -1096 1447 -1096Q1356 -1096 1273 -1058Q1190 -1019 1119 -944L985 -1236Q1087 -1328 1220 -1379Q1352 -1430 1485 -1430Q1648 -1430 1766 -1374Q1885 -1319 1949 -1220Q2013 -1121 2013 -992Q2013 -907 1980 -828Q1946 -748 1862 -650Q1779 -551 1629 -408L1543 -326H2051V0Z"]),
   heart: {
     middle: [0, 0],
     radius: 1,
@@ -235,6 +251,7 @@ const built = new Map<string, Logo>();
 
 /** Cuts a mark into `count` pieces that fit together without a gap. Each vertex knows how full the solid is there, so the rounding is worked out per pixel. */
 export function logo(key: LogoKey, count: number): Logo {
+  if (key === "dog") return dog(count);
   const id = `${key}:${count}`, known = built.get(id);
   if (known) return known;
   const { parts, middle, radius, looks } = MARKS[key];

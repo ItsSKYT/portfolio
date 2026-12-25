@@ -236,6 +236,23 @@ void main() {
   gl_FragColor = vec4(uInside > .5 ? c : settle(c), uInside > .5 ? .26 : 1.);
 }`;
 
+/** Stained glass or polished metal: look.a is how much metal, deep is how much colour the glass holds. */
+const COAT = /* glsl */ `
+vec3 coat(vec3 N, vec3 V, vec4 look, float deep, float edge, vec3 P) {
+  vec3 tint = look.rgb;
+  float facing = clamp(dot(N, V), 0., 1.), rim = pow(1. - facing, 4.);
+  vec3 mirror = studio(reflect(-V, N));
+  float key = clamp(dot(N, normalize(vec3(-.45, .75, .6))), 0., 1.);
+  float gleam = pow(clamp(dot(N, normalize(normalize(vec3(-.45, .75, .6)) + V)), 0., 1.), 60.);
+  vec3 body = tint * (.44 + .66 * key);
+  float light = dot(mirror, vec3(.3, .5, .2));
+  vec3 metal = body * .72 + tint * light * .55 + mirror * rim * .5 + vec3(gleam) * .5;
+  if (uInside > .5) return mix(tint * .5, metal, look.a);
+  vec3 glass = matter(N, V, vec4(tint, 0.), .16, .1, P);
+  vec3 thick = body * .98 + mirror * mix(.07, .8, rim) + vec3(gleam) * .35 + (vec3(.2, .205, .23) + mirror * .25) * edge * (1. - max(tint.r, tint.b)) * min(1., (1. - deep) * 5.);
+  return mix(mix(glass, thick, deep), metal, look.a);
+}`;
+
 /** A fragment of a logo. uAt.w is its scale, negative while it touches its neighbours, when the cut faces are not drawn. */
 export const logoVertex = /* glsl */ `
 precision highp float;
@@ -264,6 +281,7 @@ varying vec2 vFlat;
 varying vec3 vWorld;
 varying float vDeep;
 ${MATTER}
+${COAT}
 vec3 spin(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void main() {
   vec3 n;
@@ -275,18 +293,59 @@ void main() {
   }
   vec3 N = normalize(spin(normalize(vTurn), n)), V = normalize(cameraPosition - vWorld);
   if (dot(N, V) < 0.) N = -N;
-  vec3 tint = vLook.rgb;
-  float facing = clamp(dot(N, V), 0., 1.), rim = pow(1. - facing, 4.);
-  vec3 mirror = studio(reflect(-V, N));
-  float key = clamp(dot(N, normalize(vec3(-.45, .75, .6))), 0., 1.);
-  float gleam = pow(clamp(dot(N, normalize(normalize(vec3(-.45, .75, .6)) + V)), 0., 1.), 60.);
   float edge = abs(side) < .5 ? 0. : 1. - smoothstep(0., .5, vFace.z);
-  vec3 body = tint * (.44 + .66 * key);
-  float light = dot(mirror, vec3(.3, .5, .2));
-  vec3 metal = body * .72 + tint * light * .55 + mirror * rim * .5 + vec3(gleam) * .5;
-  vec3 glass = matter(N, V, vec4(tint, 0.), .16, .1, vWorld);
-  vec3 thick = body * .98 + mirror * mix(.07, .8, rim) + vec3(gleam) * .35 + (vec3(.2, .205, .23) + mirror * .25) * edge * (1. - max(tint.r, tint.b)) * min(1., (1. - vDeep) * 5.);
-  vec3 c = mix(mix(glass, thick, vDeep), metal, vLook.a);
-  if (uInside > .5) c = mix(tint * .5, metal, vLook.a);
+  vec3 c = coat(N, V, vLook, vDeep, edge, vWorld);
   gl_FragColor = vec4(uInside > .5 ? c : settle(c), uInside > .5 ? mix(.6, 1., vLook.a) : 1.);
+}`;
+
+/** The dog is never broken up: it is one skin that rises out of a drop, with a head that turns on its neck. uSet goes from the drop at 0 to the dog at 1. */
+export const dogVertex = /* glsl */ `
+precision highp float;
+attribute vec2 aCoat;
+uniform vec4 uAt[CELLS], uTurn[CELLS], uLook[LOOKS];
+uniform float uDeep[LOOKS], uTime, uSet;
+uniform vec3 uHead;
+varying vec3 vNormal, vWorld, vRest, vTint;
+varying float vDeep;
+vec3 spin(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+vec3 nod(vec3 v, float w) {
+  float a = uHead.z * w, c = cos(a), s = sin(a);
+  v = vec3(c * v.x - s * v.y, s * v.x + c * v.y, v.z);
+  a = uHead.y * w; c = cos(a); s = sin(a);
+  v = vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z);
+  a = uHead.x * w; c = cos(a); s = sin(a);
+  return vec3(c * v.x + s * v.z, v.y, c * v.z - s * v.x);
+}
+void main() {
+  float w = smoothstep(-.42, .06, position.y + .3 * position.z);
+  vec3 neck = vec3(0., .08, -.1), away = normalize(position + vec3(0., .12, .1));
+  vec3 drop = away * (.6 + .05 * sin(away.x * 4. + uTime * 1.7) * sin(away.y * 5. - uTime * 1.3));
+  vec3 p = mix(drop, nod(position - neck, w) + neck, uSet), n = normalize(mix(away, nod(normal, w), uSet));
+  vRest = position;
+  vTint = mix(mix(uLook[0].rgb, uLook[2].rgb, aCoat.y), uLook[1].rgb, aCoat.x);
+  vDeep = mix(mix(uDeep[0], uDeep[2], aCoat.y), uDeep[1], aCoat.x) * uSet;
+  vNormal = spin(uTurn[0], n);
+  vWorld = spin(uTurn[0], p * uAt[0].w) + uAt[0].xyz;
+  gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.);
+}`;
+
+export const dogFragment = /* glsl */ `${COMMON}
+uniform vec4 uLook[LOOKS];
+uniform float uSet;
+varying vec3 vNormal, vWorld, vRest, vTint;
+varying float vDeep;
+${MATTER}
+${COAT}
+void main() {
+  vec3 N = normalize(vNormal), V = normalize(cameraPosition - vWorld), at = vec3(abs(vRest.x), vRest.yz);
+  if (dot(N, V) < 0.) N = -N;
+  float there = smoothstep(.55, .95, uSet), nose = there * (1. - smoothstep(.98, 1.1, length((at - vec3(0., .145, .82)) / vec3(.092, .062, .066))));
+  vec3 e = at - vec3(.156, .318, .318);
+  float eye = there * (1. - smoothstep(1., 1.08, length(e / vec3(.057, .048, .054)))), look = length(e.xy - vec2(.003, -.002));
+  vec3 iris = mix(vec3(.02, .014, .014), vec3(.34, .15, .05), smoothstep(.02, .03, look) * (1. - smoothstep(.034, .046, look)) * (1. - smoothstep(.004, .03, e.y)));
+  float line = there * (1. - smoothstep(1., 1.55, length((e - vec3(.004, .008, 0.)) / vec3(.066, .05, .07)))) * (1. - eye);
+  vec4 l = vec4(mix(mix(vTint, uLook[1].rgb, line), uLook[3].rgb, nose), uLook[3].a * nose);
+  vec3 c = coat(N, V, vec4(mix(l.rgb, iris, eye), l.a * (1. - eye)), mix(vDeep, 1., max(nose, eye)), 0., vWorld);
+  c += eye * (1. - uInside) * 1.2 * pow(clamp(dot(N, normalize(normalize(vec3(-.35, .7, .7)) + V)), 0., 1.), 160.);
+  gl_FragColor = vec4(uInside > .5 ? c : settle(c), uInside > .5 ? mix(.6, 1., l.a) : 1.);
 }`;

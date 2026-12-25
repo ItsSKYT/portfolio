@@ -6,7 +6,7 @@ import { ScrollMoves } from "@/components/glass/ScrollMoves";
 import { Stage } from "@/components/glass/Stage";
 import { Still } from "@/components/glass/Still";
 import { Word } from "@/components/glass/Word";
-import { Button, SplitText, Tag, TextLink } from "@/components/skyt";
+import { Button, Ink, SplitText, Tag, TextLink } from "@/components/skyt";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
@@ -151,6 +151,25 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
             ))}
           </ul>
         </section>
+
+        {copy.story && (
+          <section className="wrap pj__part pj__story" aria-labelledby="pj-story">
+            <h2 id="pj-story" className="display-l">
+              <SplitText text={p.story} by="word" />
+            </h2>
+            <ol>
+              {(["problem", "solution", "twist"] as const).map((key) => (
+                <li key={key}>
+                  <p className="pj__chapter" data-move="left">{p[key]}</p>
+                  <div>
+                    <h3 data-move="rise">{copy.story![key].title}</h3>
+                    <Ink className="body-l" text={copy.story![key].text} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         {files.length > 0 && release && (
           <section className="wrap pj__part" id={`${id("projects")}-files`} aria-labelledby="pj-install">

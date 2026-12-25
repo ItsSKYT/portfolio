@@ -13,11 +13,14 @@ export type Download = {
   main?: boolean;
 };
 
+type Chapter = { title: string; text: string };
 type Copy = {
   role: string;
   lead: string;
   imageAlt?: string;
   features: { title: string; text: string }[];
+  /** Historia powstania: co było trudne, jak to rozwiązałem i co wyszło po drodze. Bez niej sekcji nie ma. */
+  story?: { problem: Chapter; solution: Chapter; twist: Chapter };
   firstRun?: { os: string; text: string }[];
   notes?: string[];
   facts?: { label: string; value: string }[];
@@ -124,6 +127,20 @@ export const projectPages: Project[] = [
           { title: "SSH jednym kliknięciem", text: "Terminal na serwerze otworzysz prosto z programu." },
           { title: "Bezpieczne hasła", text: "Trzyma je system: Menedżer poświadczeń, pęk kluczy albo Secret Service." },
         ],
+        story: {
+          problem: {
+            title: "Dysk zwykle potrzebuje sterownika.",
+            text: "Żeby system pokazał serwer jako zwykły dysk, program przeważnie musi dołożyć mu sterownik. W wersji 1.x był to inny dodatek na Windows, inny na Maca, a okno rysowała przeglądarka w środku.",
+          },
+          solution: {
+            title: "System już umie podłączać dyski z sieci.",
+            text: "W 2.0 napisałem wszystko od nowa. W Windows i na Macu xDrives uruchamia mały serwer SMB, dostępny tylko z Twojego komputera, a system podłącza go jak każdy dysk sieciowy. W Linuksie wystarcza FUSE. Został jeden plik i zero sterowników.",
+          },
+          twist: {
+            title: "Test, który ubija program.",
+            text: "Zapis nie czeka na sieć, więc awaria w złym momencie mogłaby zgubić plik. Jeden z testów wyłącza xDrives nagle, zaraz po zapisie, uruchamia go ponownie i sprawdza, czy na serwer trafiło wszystko co do bajta.",
+          },
+        },
         firstRun: [
           { os: "Windows", text: "Niczego nie trzeba instalować. W oknie SmartScreen wybierz „Więcej informacji”, potem „Uruchom mimo to”." },
           { os: "macOS", text: "Przeciągnij xDrives do Programów i otwórz. Potem zezwól na niego w Ustawieniach systemowych, w „Prywatność i ochrona”." },
@@ -147,6 +164,20 @@ export const projectPages: Project[] = [
           { title: "SSH in one click", text: "Open a terminal on the server straight from the app." },
           { title: "Safe passwords", text: "The system keeps them: Credential Manager, the keychain or Secret Service." },
         ],
+        story: {
+          problem: {
+            title: "A drive usually needs a driver.",
+            text: "For the system to show a server as a regular drive, a program normally has to add a driver. Version 1.x used one add-on for Windows and another for the Mac, and its window was drawn by a browser inside.",
+          },
+          solution: {
+            title: "The system already knows how to mount network drives.",
+            text: "For 2.0 I rewrote everything. On Windows and the Mac, xDrives starts a small SMB server that only your computer can reach, and the system mounts it like any network drive. On Linux, FUSE is enough. What's left is one file and no drivers.",
+          },
+          twist: {
+            title: "A test that kills the program.",
+            text: "Saving doesn't wait for the network, so a crash at the wrong moment could lose a file. One of the tests stops xDrives dead right after a save, starts it again and checks that every byte reached the server.",
+          },
+        },
         firstRun: [
           { os: "Windows", text: "There's nothing to install. In SmartScreen choose “More info”, then “Run anyway”." },
           { os: "macOS", text: "Drag xDrives to Applications and open it. Then allow it in System Settings, under “Privacy & Security”." },
@@ -189,6 +220,20 @@ export const projectPages: Project[] = [
           { title: "Teksty i pliki z dysku", text: "Teksty przewijają się z muzyką. Zagra też Twoje MP3, FLAC, OGG, WAV i M4A." },
           { title: "Statystyki tylko dla Ciebie", text: "Godziny, dni z rzędu i ulubieni wykonawcy. Liczone na Twoim komputerze, nigdzie nie wysyłane." },
         ],
+        story: {
+          problem: {
+            title: "Muzykę grał ktoś inny.",
+            text: "Pierwsze wersje, jeszcze jako Rustify, miały mój interfejs, ale dźwięk wychodził z Soloista, osobnego programu Spotify. Trzeba było mieć Premium, własny klucz i co 90 dni pobierać go od nowa.",
+          },
+          solution: {
+            title: "Własny silnik w środku.",
+            text: "Od 0.3.0 Oxytone gra sam, także z darmowym kontem. Dźwięk przechodzi teraz przez mój program, więc mogłem dołożyć 12-pasmowy korektor, efekty i wybór wyjścia. Soloist został jako opcja, gdy chcesz przenosić muzykę między komputerem a telefonem.",
+          },
+          twist: {
+            title: "Biblioteka poprzedniego konta.",
+            text: "Po zmianie konta program dalej pamiętał nazwę starego i prosił Spotify o cudzą bibliotekę. W odpowiedzi dostawał tylko błąd 403. Teraz poprawia to sam przy starcie.",
+          },
+        },
         firstRun: [
           { os: "Windows", text: "Rozpakuj i uruchom plik .exe." },
           { os: "macOS", text: "Przenieś aplikację do Programów. Jeśli system ją zablokuje, zezwól na nią w Ustawieniach systemowych, w „Prywatność i ochrona”." },
@@ -211,6 +256,20 @@ export const projectPages: Project[] = [
           { title: "Lyrics and local files", text: "Lyrics scroll with the music. It also plays your own MP3, FLAC, OGG, WAV and M4A files." },
           { title: "Statistics just for you", text: "Hours, streaks and top artists. Counted on your computer and never sent anywhere." },
         ],
+        story: {
+          problem: {
+            title: "Something else played the music.",
+            text: "The first versions, still called Rustify, had my interface, but the sound came from Soloist, a separate Spotify program. You needed Premium, a key of your own, and a fresh download every 90 days.",
+          },
+          solution: {
+            title: "An engine of its own.",
+            text: "Since 0.3.0 Oxytone plays by itself, with a free account too. The sound now goes through my program, so I could add a 12-band equalizer, effects and a choice of output. Soloist stayed as an option for moving music between your computer and phone.",
+          },
+          twist: {
+            title: "The previous account's library.",
+            text: "After changing accounts, the program still remembered the old name and asked Spotify for someone else's library. All it got back was a 403 error. Now it corrects itself at the next start.",
+          },
+        },
         firstRun: [
           { os: "Windows", text: "Unzip and run the .exe file." },
           { os: "macOS", text: "Move the app to Applications. If the system blocks it, allow it in System Settings, under “Privacy & Security”." },
@@ -245,6 +304,20 @@ export const projectPages: Project[] = [
           { title: "Sterowanie z klawiatury", text: "Skróty do wszystkiego, co ważne. Działają też klawisze multimedialne." },
           { title: "Logowanie u Apple", text: "Logujesz się na stronie Apple. Riffle nie widzi hasła ani tokenów." },
         ],
+        story: {
+          problem: {
+            title: "Pełne utwory gra tylko odtwarzacz Apple.",
+            text: "Apple nie daje na Windows innego sposobu na odtwarzanie chronionych utworów niż własny odtwarzacz na stronie. A Riffle miał być lekki, bez całej przeglądarki na ekranie.",
+          },
+          solution: {
+            title: "Strona gra, Riffle rysuje.",
+            text: "Odtwarzacz Apple działa schowany w tle, bez obrazów, stylów i czcionek, a wszystko, co widzisz, to natywny interfejs. Po 30 sekundach ciszy silnik zasypia. Razem wychodzi około 146 MB pamięci.",
+          },
+          twist: {
+            title: "O jeden wyłącznik za daleko.",
+            text: "Żeby silnik był lżejszy, wyłączyłem w nim wszystko, co wyglądało na zbędne. Jedna z tych opcji dostarczała moduł ochrony utworów, a bez niego nie zagra żaden cały. Moduł wrócił, a w kodzie został komentarz, żeby go nie ruszać.",
+          },
+        },
         notes: [
           "Gotowego pliku do pobrania jeszcze nie ma. Program budujesz sam, instrukcja jest na GitHubie.",
           "Pełne utwory i biblioteka wymagają subskrypcji Apple Music. Bez logowania grają 30-sekundowe fragmenty.",
@@ -264,6 +337,20 @@ export const projectPages: Project[] = [
           { title: "Keyboard control", text: "Shortcuts for everything that matters. Media keys work too." },
           { title: "Sign-in with Apple", text: "You sign in on Apple's own page. Riffle never sees your password or tokens." },
         ],
+        story: {
+          problem: {
+            title: "Only Apple's player plays full songs.",
+            text: "On Windows, Apple offers no other way to play protected songs than its own player on the web. And Riffle was meant to be light, without a whole browser on the screen.",
+          },
+          solution: {
+            title: "The page plays, Riffle draws.",
+            text: "Apple's player runs hidden in the background, without images, styles or fonts, and everything you see is a native interface. After 30 seconds of silence the engine goes to sleep. It adds up to about 146 MB of memory.",
+          },
+          twist: {
+            title: "One switch too many.",
+            text: "To make the engine lighter, I turned off everything in it that looked unnecessary. One of those options delivered the module that protects songs, and without it no full song will play. The module is back, and a comment in the code says to leave it alone.",
+          },
+        },
         notes: [
           "There's no ready-made download yet. You build it yourself; the guide is on GitHub, in Polish.",
           "Full songs and your library need an Apple Music subscription. Without signing in you get 30-second previews.",

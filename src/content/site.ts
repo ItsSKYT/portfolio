@@ -50,7 +50,7 @@ export const sections = [
   { key: "services", id: "co-robie", label: "Co robię" },
   { key: "projects", id: "projekty", label: "Projekty" },
   { key: "skills", id: "umiejetnosci", label: "Umiejętności" },
-  { key: "experience", id: "doswiadczenie", label: "Doświadczenie" },
+  { key: "experience", id: "os-czasu", label: "Oś czasu" },
   { key: "now", id: "obecnie", label: "Obecnie" },
   { key: "personal", id: "poza-kodem", label: "Poza kodem" },
   { key: "contact", id: "kontakt", label: "Kontakt" },
@@ -162,21 +162,63 @@ export const skills = {
   ],
 };
 
-export const experience = {
+export type TimelineStop = { form: "march" | "august" | "december"; date: string; entries: { title: string; slug: string; role: string; text: string }[] };
+
+export const experience: { title: string; lead: string; years: { year: "2025" | "2026"; stops: TimelineStop[] }[] } = {
   title: "Krok po kroku.",
-  items: [
+  lead: "Pracowałem nad wieloma projektami, od stron internetowych po serwery FiveM. Ciężko byłoby wylistować wszystkie, ale te cztery mają swoją datę.",
+  years: [
     {
-      period: "Od marca 2025",
-      role: "Owner & Maintainer",
-      org: "@anime.surf",
-      body: "Wcześniej znana jako AniWorld.pl. Projekt założony właściwie z nudów. Pierwsza wersja strony powstała w 3 dni. Dużo się przy nim nauczyłem i wciąż go rozwijam.",
-      current: true,
+      year: "2025",
+      stops: [
+        {
+          form: "march",
+          date: "Marzec 2025",
+          entries: [
+            {
+              title: "anime.surf",
+              slug: "anime-surf",
+              role: "Owner & Maintainer",
+              text: "Wcześniej znana jako AniWorld.pl. Projekt założony właściwie z nudów. Pierwsza wersja strony powstała w 3 dni. Dużo się przy nim nauczyłem i wciąż go rozwijam.",
+            },
+          ],
+        },
+      ],
     },
     {
-      period: "Ciężko powiedzieć",
-      role: "Developer",
-      org: "@Wiele różnych projektów",
-      body: "Pracowałem nad wieloma projektami, od stron internetowych po serwery FiveM. Ciężko byłoby wylistować wszystkie.",
+      year: "2026",
+      stops: [
+        {
+          form: "august",
+          date: "Sierpień 2026",
+          entries: [
+            {
+              title: "xDrives",
+              slug: "xdrives",
+              role: "Zdalne dyski jak lokalne",
+              text: "Pierwsza wersja wyszła pod koniec sierpnia. W grudniu napisałem program od nowa: jeden natywny plik na Windows, macOS i Linuksa, bez instalowania sterowników.",
+            },
+          ],
+        },
+        {
+          form: "december",
+          date: "Grudzień 2026",
+          entries: [
+            {
+              title: "Oxytone",
+              slug: "oxytone",
+              role: "Lekki klient Spotify",
+              text: "Na początku jako Rustify. Trzy tygodnie później dostał nową nazwę, nowy wygląd i własny silnik odtwarzania.",
+            },
+            {
+              title: "Riffle",
+              slug: "riffle",
+              role: "Lekki klient Apple Music",
+              text: "Po Spotify przyszła pora na Apple Music. Interfejs jest natywny, a muzykę gra oficjalny odtwarzacz Apple.",
+            },
+          ],
+        },
+      ],
     },
   ],
 };

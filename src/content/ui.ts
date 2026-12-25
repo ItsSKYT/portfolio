@@ -42,7 +42,7 @@ const pl = {
   glass: { sections: "Sekcje", more: "Zobacz projekt" },
   project: {
     eyebrow: "Projekt", back: "Wszystkie projekty", download: "Pobierz", downloadFor: "Pobierz na", visit: "Otwórz", code: "Kod na GitHubie",
-    features: "Co potrafi", how: "Jak to działa", install: "Pobieranie", notes: "Dobrze wiedzieć", next: "Następny projekt", stack: "Zbudowane w",
+    features: "Co potrafi", story: "Jak to powstało", twist: "Po drodze", problem: "Problem", solution: "Rozwiązanie", install: "Pobieranie", notes: "Dobrze wiedzieć", next: "Następny projekt", stack: "Zbudowane w",
     version: "Wersja", released: "Wydano", downloads: "Pobrania", license: "Licencja", systems: "Systemy", status: "Stan", file: "Plik", size: "Rozmiar",
     allFiles: "Wszystkie wydania na GitHubie", firstRun: "Pierwsze uruchomienie", homebrew: "albo przez Homebrew", shot: "Zrzut ekranu",
   },
@@ -91,7 +91,7 @@ const en: Ui = {
   glass: { sections: "Sections", more: "See the project" },
   project: {
     eyebrow: "Project", back: "All projects", download: "Download", downloadFor: "Download for", visit: "Open", code: "Code on GitHub",
-    features: "What it does", how: "How it works", install: "Download", notes: "Good to know", next: "Next project", stack: "Built with",
+    features: "What it does", story: "How it was made", twist: "Along the way", problem: "Problem", solution: "Solution", install: "Download", notes: "Good to know", next: "Next project", stack: "Built with",
     version: "Version", released: "Released", downloads: "Downloads", license: "License", systems: "Systems", status: "Status", file: "File", size: "Size",
     allFiles: "All releases on GitHub", firstRun: "First launch", homebrew: "or with Homebrew", shot: "Screenshot",
   },
