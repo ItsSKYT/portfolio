@@ -17,6 +17,7 @@ import { getProject, projectPages } from "@/content/projects";
 import type { ProjectItem, SectionKey } from "@/content/site";
 import { downloadsText, homePath, projectPath, ui, type Locale } from "@/content/ui";
 import { cx } from "@/lib/cx";
+import { GITHUB_REFRESH_S, readGitHub } from "@/lib/github";
 import { getRelease } from "@/lib/releases";
 import type { FormKey } from "@/scene/forms";
 import type { WordKey } from "@/scene/words";
@@ -26,7 +27,6 @@ const PROJECTS: { form: FormKey; word: WordKey; move: Kind }[] = [
   { form: "xdrives", word: "drives", move: "zoom" },
   { form: "oxytone", word: "oxytone", move: "lift" },
   { form: "riffle", word: "riffle", move: "slide-right" },
-  { form: "rp", word: "garage", move: "near" },
 ];
 const slugOf = (p: ProjectItem) => p.slug ?? p.title.toLowerCase();
 
@@ -59,7 +59,7 @@ export async function Home({ locale }: { locale: Locale }) {
   const { site, sections, hero, about, services, projects, skills, experience, now, personal, contact, home } = content[locale];
   const section = (key: SectionKey) => sections.find((s) => s.key === key)!;
   const animeSurf = getProject("anime-surf")?.visit ?? site.url;
-  const lines = await releaseLines(locale);
+  const [lines, github] = await Promise.all([releaseLines(locale), readGitHub(site.github, { next: { revalidate: GITHUB_REFRESH_S }, signal: AbortSignal.timeout(8000) })]);
   const list = [projects.lead, ...projects.others];
   const mail = `mailto:${site.email}`;
 
@@ -214,7 +214,7 @@ export async function Home({ locale }: { locale: Locale }) {
           })}
           <div className="sec sec--wide" id="github" data-at="field:behind">
             <div className="sec__text">
-              <GitHubActivity user={site.github} />
+              <GitHubActivity user={site.github} initial={github} />
             </div>
           </div>
         </section>

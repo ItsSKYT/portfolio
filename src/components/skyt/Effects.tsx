@@ -3,7 +3,7 @@
 import Lenis from "lenis";
 import { useEffect, useRef, useState } from "react";
 import { useUi } from "@/lib/locale";
-import { copyText, setSmoothScroller, useWarsawTime } from "@/lib/ui";
+import { copyText, isMac, setSmoothScroller, useWarsawTime } from "@/lib/ui";
 
 /** "Polska 14:32" for the footer; blank until mounted so the server HTML never shows a wrong time. */
 export function LocalTime() {
@@ -22,11 +22,11 @@ export function Counter({ value }: { value: string }) {
   );
 }
 
-/** Lenis smooth scrolling on fine pointers; off for touch and reduced motion. */
+/** Lenis smooth scrolling on fine pointers; off for touch and reduced motion. A Mac trackpad glides by itself, so there it only follows closely. */
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(pointer: coarse)").matches) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: true });
+    const lenis = new Lenis({ autoRaf: true, lerp: isMac() ? 0.2 : 0.09, anchors: true });
     setSmoothScroller(lenis);
     return () => {
       lenis.destroy();

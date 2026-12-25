@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDiscord } from "@/components/discord/DiscordProvider";
 import { cx } from "@/lib/cx";
 import { subscribeTheme } from "@/lib/ui";
@@ -9,8 +9,10 @@ import type { GlassScene, WordBox } from "@/scene/GlassScene";
 import type { Marker, Place } from "@/scene/stops";
 import type { WordKey } from "@/scene/words";
 import { applyMoves } from "./ScrollMoves";
-import { measure, onFocusChange, publish } from "./track";
+import { HOLD, measure, onFocusChange, publish } from "./track";
 
+/** A Mac drops the graphics context when it sleeps or changes the graphics card: the scene comes back this many times. */
+const LIVES = 4;
 const isDay = () => (document.documentElement.dataset.theme === "light" ? 1 : 0);
 
 /**
@@ -21,12 +23,12 @@ export function Stage({ form }: { form?: FormKey }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<GlassScene | null>(null);
-  const { presence } = useDiscord();
-  const listening = Boolean(presence?.listening_to_spotify);
+  const [life, setLife] = useState(0);
+  const listening = useDiscord().songs.length > 0;
 
   useEffect(() => {
     scene.current?.setListening(listening);
-  }, [listening]);
+  }, [listening, life]);
 
   useEffect(() => {
     const html = document.documentElement, el = canvas.current, holder = box.current;
@@ -41,7 +43,7 @@ export function Stage({ form }: { form?: FormKey }) {
           return { form: f as FormKey, place: place as Place };
         });
     const phone = window.matchMedia("(max-width: 959px)");
-    let alive = true, raf = 0, visible = true, shown = 0, fade = 0;
+    let alive = true, raf = 0, visible = true, held = false, shown = 0, fade = 0, again = 0;
     const off: (() => void)[] = [];
 
     const update = () => {
@@ -79,11 +81,17 @@ export function Stage({ form }: { form?: FormKey }) {
     listen("resize", queue);
     update();
 
+    const restart = () => {
+      if (alive) setLife((n) => n + 1);
+    };
     const fail = () => {
       html.dataset.scene = "off";
+      holder.classList.remove("is-ready");
       scene.current?.dispose();
       scene.current = null;
     };
+    phone.addEventListener("change", restart);
+    off.push(() => phone.removeEventListener("change", restart));
 
     import("@/scene/GlassScene")
       .then(({ GlassScene }) => {
@@ -105,15 +113,28 @@ export function Stage({ form }: { form?: FormKey }) {
         const lost = (e: Event) => {
           e.preventDefault();
           fail();
+          if (life >= LIVES) return;
+          const back = () => {
+            html.dataset.scene = "on";
+            restart();
+          };
+          again = window.setTimeout(() => (document.hidden ? document.addEventListener("visibilitychange", back, { once: true }) : back()), 1200);
+          off.push(() => document.removeEventListener("visibilitychange", back));
         };
         el.addEventListener("webglcontextlost", lost);
         off.push(() => el.removeEventListener("webglcontextlost", lost));
         const replay = () => s.replayIntro();
         window.addEventListener("glass:intro", replay);
         off.push(() => window.removeEventListener("glass:intro", replay));
-        const run = () => (visible && !document.hidden ? s.start() : s.stop());
+        const run = () => (visible && !held && !document.hidden ? s.start() : s.stop());
         document.addEventListener("visibilitychange", run);
         off.push(() => document.removeEventListener("visibilitychange", run));
+        const hold = (e: Event) => {
+          held = (e as CustomEvent<boolean>).detail;
+          run();
+        };
+        window.addEventListener(HOLD, hold);
+        off.push(() => window.removeEventListener(HOLD, hold));
         const io = new IntersectionObserver(([entry]) => {
           visible = entry.isIntersecting;
           run();
@@ -135,15 +156,16 @@ export function Stage({ form }: { form?: FormKey }) {
       alive = false;
       cancelAnimationFrame(raf);
       window.clearTimeout(fade);
+      window.clearTimeout(again);
       off.forEach((fn) => fn());
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [form]);
+  }, [form, life]);
 
   return (
     <div ref={box} className={cx("stage", form && "stage--single")} aria-hidden="true">
-      <canvas ref={canvas} />
+      <canvas key={life} ref={canvas} />
     </div>
   );
 }

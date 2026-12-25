@@ -21,7 +21,7 @@
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
 
-W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives, Oxytone i Riffle. MoreRP nie miało logo, więc ma litery RP.
+W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives, Oxytone i Riffle.
 
 <table>
 <tr>
@@ -42,8 +42,8 @@ W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się
 
 ### Na żywo
 
-- Status z Discorda i to, czego słucham
-- Aktywność z GitHuba
+- Status z Discorda i to, czego słucham, na Spotify albo w Apple Music
+- Aktywność z GitHuba z ostatnich 4 tygodni
 
 ### Wygoda
 

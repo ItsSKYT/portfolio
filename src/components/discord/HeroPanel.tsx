@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- remote Spotify/Discord CDN images on a static export */
 
-import { activityImageUrl, formatTime, noLongDash, visibleActivities } from "@/lib/discord";
+import { activityImageUrl, formatTime, noLongDash, visibleActivities, type Song } from "@/lib/discord";
 import { useUi } from "@/lib/locale";
 import { dayNote, useWarsawTime } from "@/lib/ui";
 import { StatusBadge } from "../skyt/Primitives";
@@ -10,7 +10,7 @@ import { useDiscord, useNow } from "./DiscordProvider";
 
 /**
  * The hero's right column: what is true right now. Local time in Poland, Discord status,
- * the song or game in progress, the project being built and availability.
+ * the song (Spotify or Apple Music) or game in progress, the project being built and availability.
  */
 export function HeroPanel({
   project,
@@ -23,12 +23,12 @@ export function HeroPanel({
 }) {
   const t = useUi();
   const time = useWarsawTime();
-  const { presence, loading } = useDiscord();
-  const spotify = presence?.listening_to_spotify ? presence.spotify : null;
-  const now = useNow(Boolean(spotify));
-  const game = presence ? visibleActivities(presence.activities, presence.listening_to_spotify).find((a) => a.type === 0) : null;
-  const total = spotify ? spotify.timestamps.end - spotify.timestamps.start : 0;
-  const elapsed = spotify && now ? Math.min(total, Math.max(0, now - spotify.timestamps.start)) : 0;
+  const { presence, songs, loading } = useDiscord();
+  const song = songs.reduce<Song | null>((a, b) => (a && a.start >= b.start ? a : b), null);
+  const now = useNow(Boolean(song));
+  const game = presence ? visibleActivities(presence.activities).find((a) => a.type === 0) : null;
+  const total = song ? song.end - song.start : 0;
+  const elapsed = song && now ? Math.min(total, Math.max(0, now - song.start)) : 0;
   const gameArt = game ? activityImageUrl(game) : null;
 
   return (
@@ -64,16 +64,18 @@ export function HeroPanel({
         )}
       </a>
 
-      {spotify ? (
-        <a key={spotify.track_id} className="hp__row hp__media dc-enter" href={`https://open.spotify.com/track/${spotify.track_id}`} target="_blank" rel="noopener noreferrer">
-          <span className="hp__art">{spotify.album_art_url && <img src={spotify.album_art_url} alt="" />}</span>
+      {song ? (
+        <a key={song.id} className="hp__row hp__media dc-enter" href={song.href ?? discordHref} target="_blank" rel="noopener noreferrer">
+          <span className="hp__art">{song.art && <img src={song.art} alt="" />}</span>
           <span className="hp__media-text">
-            <span className="hp__label">{t.listening}</span>
-            <span className="hp__title">{noLongDash(spotify.song)}</span>
-            <span className="hp__sub">{noLongDash(spotify.artist)}</span>
-            <span className="hp__bar" aria-label={`${formatTime(elapsed)} ${t.of} ${formatTime(total)}`}>
-              <span style={{ transform: `scaleX(${total ? elapsed / total : 0})` }} />
-            </span>
+            <span className="hp__label">{`${t.listening}, ${noLongDash(song.app)}`}</span>
+            <span className="hp__title">{noLongDash(song.title)}</span>
+            <span className="hp__sub">{noLongDash(song.artist)}</span>
+            {song.start > 0 && total > 0 && (
+              <span className="hp__bar" role="img" aria-label={`${formatTime(elapsed)} ${t.of} ${formatTime(total)}`}>
+                <span style={{ transform: `scaleX(${elapsed / total})` }} />
+              </span>
+            )}
           </span>
         </a>
       ) : game ? (

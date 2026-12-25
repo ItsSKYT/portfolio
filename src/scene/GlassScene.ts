@@ -26,12 +26,18 @@ const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, xdrives: 0.92, oxytone: 0.92, riffle: 0.92, rp: 0.95 };
+const SIZE: Partial<Record<FormKey, number>> = { fan: 0.86, trio: 1.05, field: 0.92, helix: 0.9, xdrives: 0.92, oxytone: 0.92, riffle: 0.92 };
 const SMALL_SIZE: Partial<Record<FormKey, number>> = { trio: 0.62, fan: 0.8 };
 const DISTANCE = 13;
 const FOV = 26;
 const PAPER = [[7, 8, 12], [244, 241, 234]], INK = [[238, 240, 246], [17, 19, 26]];
 const Y = new THREE.Vector3(0, 1, 0);
+
+/** Two quick pushes and a rest, like a heart. */
+const heartbeat = (t: number) => {
+  const p = (t * 0.9) % 1;
+  return 1 + 0.055 * Math.exp(-(((p - 0.12) / 0.06) ** 2)) + 0.035 * Math.exp(-(((p - 0.34) / 0.07) ** 2));
+};
 
 const icosphere = (detail: number) => {
   const g = new THREE.IcosahedronGeometry(1, detail);
@@ -105,7 +111,9 @@ export class GlassScene {
   private intro = 0;
   private raf = 0;
   private last = 0;
-  private slow = 0;
+  private gaps: number[] = [];
+  private before = 0;
+  private steady = false;
   private quality = 1;
   private disposed = false;
   private colours = new Map<FormKey, THREE.Color[]>();
@@ -290,7 +298,7 @@ export class GlassScene {
       const gap = (now - this.last) / 1000;
       this.last = now;
       this.frame(Math.min(gap, 0.05));
-      this.watch(gap);
+      if (!this.steady) this.watch(gap);
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -300,15 +308,26 @@ export class GlassScene {
     this.raf = 0;
   }
 
-  /** Lowers the resolution when the frame rate stays under about 45. */
+  /**
+   * Lowers the resolution when frames take long. Where that does not help, the browser itself holds the rate
+   * (Safari does at 30 in the low power mode of a Mac), so the picture gets its sharpness back and stays.
+   */
   private watch(gap: number) {
-    if (gap > 0.25) return;
-    this.slow = mix(this.slow, gap > 0.022 ? 1 : 0, 0.03);
-    if (this.slow > 0.7 && this.quality > 0.45) {
-      this.quality *= 0.8;
-      this.slow = 0;
-      this.resize();
+    if (gap > 1) return;
+    this.gaps.push(gap);
+    if (this.gaps.length < 45 && this.gaps.reduce((a, b) => a + b, 0) < 2.5) return;
+    const usual = this.gaps.sort((a, b) => a - b)[this.gaps.length >> 1];
+    this.gaps = [];
+    if (this.before && usual > this.before * 0.93 && usual < 0.045) {
+      this.quality = Math.min(1, this.quality / 0.8);
+      this.steady = true;
+      return this.resize();
     }
+    this.before = 0;
+    if (usual < 0.022 || this.quality < 0.4) return;
+    this.before = usual;
+    this.quality *= usual > 0.05 ? 0.64 : 0.8;
+    this.resize();
   }
 
   private point(x: number, y: number) {
@@ -319,6 +338,7 @@ export class GlassScene {
   private spot(place: Place, form: FormKey): Spot {
     const { w, h } = this;
     const k = SIZE[form] ?? 1, t = this.time, roams = Boolean(POSE[form].body);
+    if (form === "heart" || form === "bud") return { x: 0, y: h * (w < h ? 0.1 : 0.13), size: Math.min(w * (w < h ? 0.42 : 0.36), h * 0.27) * (form === "bud" ? 0.9 : 1), dim: 0, side: 0 };
     if (this.opt.single && isLogo(form)) return { x: 0, y: h * 0.17, size: Math.min(w * 0.42, h * 0.27) * k, dim: 0, side: 0 };
     if (this.opt.single) return { x: 0, y: form === "broken" ? h * 0.02 : h * 0.1, size: Math.min(w * 0.42, h * (form === "broken" ? 0.36 : 0.34)) * k, dim: 0, side: 0 };
     if (this.opt.small) {
@@ -394,7 +414,8 @@ export class GlassScene {
     const body = (same ? bodyA : bodyA * (1 - smooth(0.05, 0.62, t)) + bodyB * smooth(0.4, 0.98, t)) * smooth(0.25, 1, arrive) * (1 + 0.04 * this.beat);
     const finger = this.point(this.look.x, this.look.y), middle = new THREE.Vector3(cx, cy, 0);
 
-    const logoA = isLogo(A.form) ? A.form : null, logoB = isLogo(B.form) ? B.form : null, firm = mix(logoA ? 0.4 : 1, logoB ? 0.4 : 1, e);
+    const logoA = isLogo(A.form) ? A.form : null, logoB = isLogo(B.form) ? B.form : null, firm = mix(logoA && logoA !== "heart" ? 0.4 : 1, logoB && logoB !== "heart" ? 0.4 : 1, e);
+    const swell = calm ? 1 : 1 + (heartbeat(this.time) - 1) * ((logoA === "heart" ? 1 - e : 0) + (logoB === "heart" ? e : 0));
     if (logoA) this.emblem(logoA);
     if (logoB && t > 0) this.emblem(logoB);
     for (const m of this.emblems.values()) for (const [l, [night, day]] of m.colours.entries()) m.look[l].set(mix(night.r, day.r, this.day), mix(night.g, day.g, this.day), mix(night.b, day.b, this.day), m.look[l].w);
@@ -451,7 +472,7 @@ export class GlassScene {
         const grown = m.grown[k] = mix(m.grown[k], whole * smooth(0.55, 1, arrive), damp);
         solid += grown;
         const loose = held.push.length() > size * 0.004 || grown < 0.995 || arrive < 1 || (!same && ts > 0.002);
-        m.at[k].set(held.at.x + held.push.x, held.at.y + held.push.y, held.at.z + held.push.z, size * grown * (loose ? 1 : -1));
+        m.at[k].set(cx + (held.at.x + held.push.x - cx) * swell, cy + (held.at.y + held.push.y - cy) * swell, (held.at.z + held.push.z) * swell, size * swell * grown * (loose ? 1 : -1));
         m.turn[k].set(held.turn.x, held.turn.y, held.turn.z, held.turn.w);
       }
       const drop = 1 - smooth(0.25, 0.8, solid);

@@ -45,9 +45,16 @@
 .sec--wide .sec__text { max-width: 1180px; justify-self: center; }
 .sec--project { min-height: 100svh; }
 /* The text stands still while its section passes, so there is room for it to arrive and leave with the scroll. */
-@media (min-width: 960px) and (min-height: 700px) {
+@media (min-width: 960px) and (min-height: 600px) {
   .sec--pin { align-items: start; min-height: 176svh; padding-block: 0; scroll-margin-top: -21svh; }
   .sec--pin .sec__text { position: sticky; top: 0; align-content: center; min-height: 100svh; padding-block: 84px 24px; }
+}
+/* A small laptop with the browser's bars open. */
+@media (min-width: 960px) and (max-height: 760px) {
+  .sec--pin .sec__text { gap: 16px; padding-block: 72px 16px; }
+  .sec--pin .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; margin-top: 6px; }
+  .sec--pin .stats li > span { font-size: 14px; line-height: 19px; }
+  .sec--pin .flist button { padding: 11px 0; }
 }
 @media print {
   [data-move], [data-move] * { transform: none !important; opacity: 1 !important; }

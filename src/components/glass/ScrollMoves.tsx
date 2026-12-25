@@ -6,7 +6,7 @@ import { along, css, look, ownRange, share, spanRange, SPREAD, type Kind, type R
 type Item = { el: HTMLElement; kind: Kind; units: HTMLElement[]; range: Range; seen: string; held: boolean; value?: { text: Text; to: number; tail: string } };
 
 const UNITS: Partial<Record<Kind, string>> = { words: ".sk-split__unit", ink: ".ink > span" };
-const PINNED = "(min-width: 960px) and (min-height: 700px)";
+const PINNED = "(min-width: 960px) and (min-height: 600px)";
 let items: Item[] = [];
 let vw = 1, vh = 1;
 

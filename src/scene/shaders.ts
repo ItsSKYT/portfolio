@@ -18,7 +18,7 @@ float box(vec3 d, vec3 at, vec2 size, float soft) {
   float z = dot(d, w);
   if (z <= 0.) return 0.;
   vec2 p = abs(vec2(dot(d, u), dot(d, v)) / z) - size;
-  return smoothstep(soft, 0., max(p.x, p.y));
+  return 1. - smoothstep(0., soft, max(p.x, p.y));
 }
 vec3 studio(vec3 d) {
   float wave = .22 * sin(d.x * 4. + uTime * .2) + .12 * sin(d.x * 9. - uTime * .3 + d.z * 3.);
@@ -26,7 +26,7 @@ vec3 studio(vec3 d) {
     + .9 * box(d, vec3(.95, .15, .35), vec2(.07, .9), .05)
     + .5 * box(d, vec3(-1., -.1, .1), vec2(.12, .7), .1);
   vec3 film = oil(d);
-  float ground = smoothstep(.1, -.35, d.y + wave * .6);
+  float ground = 1. - smoothstep(-.35, .1, d.y + wave * .6);
   float bands = pow(.5 + .5 * sin((d.y + wave * .8) * 5.6 + 1.1 + d.x * .8), 3.);
   vec3 night = mix(vec3(.02, .021, .028), mix(vec3(.74, .78, .88), film, .52), bands * .8) + film * .1 + vec3(1., .98, .95) * lights * 1.1;
   vec3 day = mix(vec3(.93, .94, .97), film, .16 + .55 * ground * bands) - vec3(.55) * smoothstep(.55, .95, .5 + .5 * sin(d.y * 5. + wave * 7. + 1.)) * (1. - .5 * ground) + lights * .3;
@@ -140,7 +140,7 @@ vec3 matter(vec3 N, vec3 V, vec4 tint, float size, float film, vec3 P) {
 }
 vec3 settle(vec3 c) {
   vec2 uv = gl_FragCoord.xy / uScreen;
-  float zone = abs(uSide) < .01 ? uDim : max(uDim, smoothstep(.5, .36, uSide > 0. ? uv.x : 1. - uv.x) * abs(uSide) * .9);
+  float zone = abs(uSide) < .01 ? uDim : max(uDim, (1. - smoothstep(.36, .5, uSide > 0. ? uv.x : 1. - uv.x)) * abs(uSide) * .9);
   return mix(c, paper(uv), clamp(zone, 0., 1.));
 }`;
 
@@ -200,7 +200,7 @@ float field(vec3 p) {
   float ripple = sin(q.x * 2.1 + t) * sin(q.y * 2.4 - t * .8) + .5 * sin(q.z * 3.2 + q.x * 1.6 + t * 1.2) + .3 * sin(q.y * 4.4 + q.z * 2. - t);
   float f = length(p) - uRadius * (1. + ripple * .11 * uLiquid + .16 * pow(max(dot(normalize(p), uPull), 0.), 3.));
   for (int i = 0; i < DROPS; i++) {
-    float near = smoothstep(uRadius * 1.62, uRadius * 1.2, length(uDrops[i].xyz));
+    float near = 1. - smoothstep(uRadius * 1.2, uRadius * 1.62 + 1e-4, length(uDrops[i].xyz));
     if (near > 0.) f = smin(f, length(p - uDrops[i].xyz) - uDrops[i].w * near + (1. - near) * uRadius * .4, uRadius * .55 + .001);
   }
   return f;

@@ -35,7 +35,7 @@ export function SplitText({ text, by = "char", intro = false }: { text: string; 
 export function Ink({ text, className }: { text: string; className?: string }) {
   return (
     <p className={cx("ink", className)} data-move="ink">
-      {text.split(/(?<=\s)/).map((word, i) => (
+      {(text.match(/\S+\s*/g) ?? []).map((word, i) => (
         <span key={i}>{word}</span>
       ))}
     </p>

@@ -15,6 +15,9 @@ export function onPosition(fn: (at: number) => void) {
   return () => void listeners.delete(fn);
 }
 
+/** Event with true while something covers the page, so that only one scene draws at a time. */
+export const HOLD = "glass:hold";
+
 const FOCUS = "glass:focus";
 export const focusOn = (i: number) => void window.dispatchEvent(new CustomEvent<number>(FOCUS, { detail: i }));
 export function onFocusChange(fn: (i: number) => void) {

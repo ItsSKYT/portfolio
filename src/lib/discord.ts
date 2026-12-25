@@ -11,6 +11,7 @@ export type LanyardActivity = {
   state?: string | null;
   details?: string | null;
   application_id?: string;
+  timestamps?: { start?: number; end?: number } | null;
   emoji?: { id?: string; name: string; animated?: boolean } | null;
   assets?: { large_image?: string; large_text?: string; small_image?: string; small_text?: string } | null;
 };
@@ -106,14 +107,45 @@ export const displayName = (p: LanyardPresence) => p.discord_user.display_name |
 
 export const customStatus = (activities: LanyardActivity[]) => activities.find((a) => a.type === 4) ?? null;
 
-/** Games and other activities, without the custom status and without Spotify when it is shown separately. */
-export const visibleActivities = (activities: LanyardActivity[], listeningToSpotify: boolean) =>
-  activities.filter((a) => a.type !== 4 && !(listeningToSpotify && a.type === 2 && a.name === "Spotify"));
+/** A track in progress. `from` picks the logo and the link, `app` is the program named in the label. */
+export type Song = { id: string; from: "spotify" | "apple" | "other"; app: string; title: string; artist: string; art: string | null; href: string | null; start: number; end: number };
+
+const isSong = (a: LanyardActivity) => a.type === 2 && Boolean(a.details);
+const APPLE = /apple\s?music|itunes|riffle|cider/i;
+
+/**
+ * Everything playing right now. Spotify comes ready from Lanyard; Apple Music and players like Oxytone or Riffle
+ * reach Discord as "listening" activities, told apart by their name and by where the cover comes from.
+ */
+export function songsOf(p: LanyardPresence | null): Song[] {
+  if (!p) return [];
+  const songs: Song[] = [];
+  if (p.listening_to_spotify && p.spotify) {
+    const s = p.spotify;
+    songs.push({ id: s.track_id, from: "spotify", app: "Spotify", title: s.song, artist: s.artist, art: s.album_art_url, href: s.track_id ? `https://open.spotify.com/track/${s.track_id}` : null, start: s.timestamps.start, end: s.timestamps.end });
+  }
+  for (const a of p.activities) {
+    if (!isSong(a) || (songs[0]?.app === "Spotify" && a.name === "Spotify")) continue;
+    const title = a.details!.trim(), artist = a.state?.trim() ?? "", cover = `${a.assets?.large_image ?? ""} ${a.assets?.small_image ?? ""}`;
+    const from = APPLE.test(a.name) || /mzstatic\.com/.test(cover) ? "apple" : /spotify|oxytone/i.test(a.name) || /scdn\.co|spotifycdn/.test(cover) ? "spotify" : "other";
+    if (songs.some((s) => s.from === from && s.title === title)) continue;
+    const find = encodeURIComponent(`${title} ${artist}`.trim());
+    songs.push({
+      id: `${a.id}:${title}`, from, app: a.name, title, artist, art: activityImageUrl(a),
+      href: from === "apple" ? `https://music.apple.com/search?term=${find}` : from === "spotify" ? `https://open.spotify.com/search/${find}` : null,
+      start: a.timestamps?.start ?? 0, end: a.timestamps?.end ?? 0,
+    });
+  }
+  return songs;
+}
+
+/** Games and other activities: no custom status and nothing that already shows as a song. */
+export const visibleActivities = (activities: LanyardActivity[]) => activities.filter((a) => a.type !== 4 && !isSong(a) && !(a.type === 2 && a.name === "Spotify"));
 
 /** The site avoids long dashes; live data gets a plain hyphen instead. */
 export const noLongDash = (text: string) => text.replace(/\s*[\u2014\u2013]\s*/g, " - ");
 
 export function formatTime(ms: number) {
-  const t = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60);
+  return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(t % 60).padStart(2, "0")}`;
 }

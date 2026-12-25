@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { LOGOS, logo, type LogoKey } from "./logos";
 
-export type FormKey = LogoKey | "drop" | "drift" | "fan" | "field" | "knot" | "helix" | "trio" | "bloom" | "orbit" | "broken";
+export type FormKey = LogoKey | "drop" | "drift" | "fan" | "field" | "knot" | "helix" | "trio" | "bloom" | "orbit" | "broken" | "bud";
 
 export const SHAPE = { ball: 0, box: 1, rod: 2 } as const;
 
@@ -66,13 +66,27 @@ const mark = (key: LogoKey): Form => (p, k, n) => {
   p.shape = SHAPE.ball; p.bend = 0; p.metal = k % 3 ? 1 : 0; p.hue = Math.min(c.look, 2);
 };
 
+const liquid: Form = (p, k, _n, t) => {
+  if (k < DROPS) return satellite(p, k, t, 0.98);
+  hide(p);
+  p.metal = k % 3 ? 0 : 1; p.hue = k % 3;
+};
+
 export const FORMS: Record<FormKey, Form> = {
   ...(Object.fromEntries(LOGOS.map((k) => [k, mark(k)])) as Record<LogoKey, Form>),
 
-  drop(p, k, _n, t) {
-    if (k < DROPS) satellite(p, k, t, 0.98);
-    else { hide(p); p.metal = k % 3 ? 0 : 1; p.hue = k % 3; }
+  /** The big heart, with the small ones on a slow ring around it. */
+  heart(p, k, n, t, focus) {
+    mark("heart")(p, k, n, t, focus);
+    const { look } = logo("heart", n).cells[k];
+    if (!look) return;
+    const a = k * GOLD + t * (0.16 + 0.1 * rand(k, 1)), r = 1.18 + 0.42 * rand(k, 2);
+    p.at.set(Math.cos(a) * r, Math.sin(a) * 0.36 * r + 0.75 * (rand(k, 3) - 0.5) + 0.07 * Math.sin(t * 0.8 + k), Math.sin(a) * r);
+    p.turn.setFromAxisAngle(Y, 0.9 * Math.sin(t * 0.5 + k * 2.1)).multiply(q.setFromAxisAngle(Z, 0.5 * (rand(k, 4) - 0.5)));
   },
+
+  drop: liquid,
+  bud: liquid,
 
   drift(p, k, n, t) {
     sphere(v, k, n);
@@ -173,7 +187,8 @@ export const POSE: Record<FormKey, { x: number; y: number; z: number; turn: numb
   xdrives: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.4 },
   oxytone: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.38 },
   riffle: { x: 0.12, y: 0, z: 0, turn: 0, sway: 0.38 },
-  rp: { x: 0.1, y: 0, z: 0, turn: 0, sway: 0.42 },
+  heart: { x: 0.08, y: 0, z: 0, turn: 0, sway: 0.42 },
+  bud: { x: 0, y: 0, z: 0, turn: 0.05, body: 0.62 },
   drop: { x: 0, y: 0, z: 0, turn: 0.05, body: 0.62 },
   drift: { x: 0.1, y: 0, z: 0, turn: 0.05 },
   fan: { x: 0.3, y: -0.85, z: 0.3, turn: 0 },

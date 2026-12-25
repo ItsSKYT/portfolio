@@ -148,16 +148,6 @@ export const projects: { title: string; lead: ProjectItem; others: ProjectItem[]
       description: "Czarno-biały i natywny, na Windows. Muzykę gra oficjalny odtwarzacz Apple. Otwarty kod.",
       stack: ["Rust", "GPUI", "WebView2"],
     },
-    {
-      index: "05",
-      year: "2024",
-      title: "MoreRP",
-      status: "archived",
-      statusLabel: "Zakończony",
-      role: "Serwer RolePlay FiveM",
-      description: "Serwer z whitelistą postawiony od zera: konfiguracja, skrypty, gracze, rozwój.",
-      stack: ["FiveM"],
-    },
   ],
 };
 
@@ -181,12 +171,6 @@ export const experience = {
       org: "@anime.surf",
       body: "Wcześniej znana jako AniWorld.pl. Projekt założony właściwie z nudów. Pierwsza wersja strony powstała w 3 dni. Dużo się przy nim nauczyłem i wciąż go rozwijam.",
       current: true,
-    },
-    {
-      period: "2024",
-      role: "Założyciel & Developer",
-      org: "@MoreRP",
-      body: "Postawiłem serwer RolePlay na FiveM: konfiguracja, skrypty, gracze, rozwój. Wszystko od zera, własnymi rękami. Serwer (z whitelistą) był dość popularny, ale przez spory w zarządzie musiał się zakończyć.",
     },
     {
       period: "Ciężko powiedzieć",

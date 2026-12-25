@@ -96,12 +96,6 @@ export const en: Content = {
         description: "Black and white, native, for Windows. Apple's official player handles the music. Open source.",
         stack: ["Rust", "GPUI", "WebView2"],
       },
-      {
-        index: "05", year: "2024", title: "MoreRP", status: "archived", statusLabel: "Closed",
-        role: "FiveM roleplay server",
-        description: "A whitelisted server built from scratch: setup, scripts, players, growth.",
-        stack: ["FiveM"],
-      },
     ],
   },
 
@@ -122,10 +116,6 @@ export const en: Content = {
       {
         period: "Since March 2025", role: "Owner & Maintainer", org: "@anime.surf", current: true,
         body: "Formerly AniWorld.pl. I started it basically out of boredom, and the first version took 3 days. It has taught me a lot and I'm still building it.",
-      },
-      {
-        period: "2024", role: "Founder & Developer", org: "@MoreRP",
-        body: "I built a FiveM roleplay server: setup, scripts, players, growth. All from scratch, by hand. The whitelisted server was quite popular, but it had to close over disagreements in the team.",
       },
       {
         period: "Hard to say", role: "Developer", org: "@Many different projects",

@@ -1,11 +1,10 @@
 import * as THREE from "three";
 
 /**
- * The logos of the projects as solids, with the outlines and colours of the original files.
- * MoreRP has no logo, so it gets the letters RP from the page's typeface.
+ * The logos of the projects as solids, with the outlines and colours of the original files, and one heart.
  */
-export type LogoKey = "surf" | "xdrives" | "oxytone" | "riffle" | "rp";
-export const LOGOS: LogoKey[] = ["surf", "xdrives", "oxytone", "riffle", "rp"];
+export type LogoKey = "surf" | "xdrives" | "oxytone" | "riffle" | "heart";
+export const LOGOS: LogoKey[] = ["surf", "xdrives", "oxytone", "riffle", "heart"];
 export const isLogo = (form: string): form is LogoKey => (LOGOS as string[]).includes(form);
 
 /** `metal` is polished metal, `deep` is how much colour the glass holds. */
@@ -13,7 +12,8 @@ type Look = { night: string; day?: string; metal: number; deep: number };
 type Part = { d: string; look: number; z: number; thick: number; round: number; share: number; fine?: number };
 type Mark = { middle: [number, number]; radius: number; looks: Look[]; parts: Part[] };
 
-const f = (n: number) => +n.toFixed(3);
+const jitter = (i: number) => { const x = Math.sin(i * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
+const f = (n: number) => +n.toFixed(4);
 const at = (cx: number, cy: number, r: number, a: number) => `${f(cx + Math.cos(a) * r)},${f(cy + Math.sin(a) * r)}`;
 const poly = (points: string[]) => `M${points.join("L")}Z`;
 const turn = (from: number, to: number, steps: number, point: (a: number) => string) => Array.from({ length: steps + 1 }, (_, i) => point(from + ((to - from) * i) / steps));
@@ -40,6 +40,11 @@ const whiteKey = (i: number) => {
   return poly([...arc(a, b, 34), ...(to < b ? arc(b, to, 58) : []), ...arc(to, from, 94), ...(from > a ? arc(from, a, 58) : [])]);
 };
 const blackKey = (i: number) => poly([...arc(i * KEY - 6.5, i * KEY + 6.5, 62), ...arc(i * KEY + 6.5, i * KEY - 6.5, 94)]);
+
+/** Small hearts of one piece each, which circle the big one. */
+const SMALL_HEARTS = 20;
+const heart = (r: number) =>
+  poly(turn(0, Math.PI * 2 * (119 / 120), 119, (t) => `${f((r * 16 * Math.sin(t) ** 3) / 17)},${f((-r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2)) / 17)}`));
 
 const MARKS: Record<LogoKey, Mark> = {
   surf: {
@@ -102,16 +107,17 @@ const MARKS: Record<LogoKey, Mark> = {
       ...BLACK.map((i) => ({ d: blackKey(i), look: 2, z: 0.13, thick: 0.085, round: 0.06, share: 2, fine: 0.014 })),
     ],
   },
-  rp: {
-    middle: [1408, -700],
-    radius: 1330,
+  heart: {
+    middle: [0, 0],
+    radius: 1,
     looks: [
-      { night: "#8b93ad", day: "#5f6580", metal: 0, deep: 0.25 },
-      { night: "#dfe4f2", day: "#2b2f40", metal: 1, deep: 1 },
+      { night: "#f52460", day: "#e01f55", metal: 0.4, deep: 0.85 },
+      { night: "#ffd3de", day: "#ff9db6", metal: 1, deep: 1 },
+      { night: "#ff5c86", day: "#f0245c", metal: 0, deep: 0.7 },
     ],
     parts: [
-      { d: "M159 0V-1400H740Q900 -1400 1020 -1349Q1139 -1298 1204 -1202Q1270 -1105 1270 -968Q1270 -866 1232 -788Q1195 -711 1131 -658Q1067 -605 988 -578L1349 0H914L627 -498H527V0ZM527 -790H699Q792 -790 846 -826Q899 -861 899 -944Q899 -1028 847 -1064Q796 -1100 704 -1100H527Z", look: 1, z: 0, thick: 0.2, round: 0.12, share: 1 },
-      { d: "M1528 0V-1400H2108Q2266 -1400 2390 -1344Q2514 -1288 2585 -1182Q2656 -1076 2656 -926Q2656 -776 2590 -670Q2524 -565 2400 -509Q2275 -454 2099 -454H1896V0ZM1896 -759H2086Q2181 -759 2234 -796Q2288 -832 2288 -921Q2288 -1011 2232 -1048Q2177 -1086 2088 -1086H1896Z", look: 0, z: 0, thick: 0.2, round: 0.12, share: 1 },
+      { d: heart(1), look: 0, z: 0, thick: 0.44, round: 0.62, share: 64 - SMALL_HEARTS, fine: 0.024 },
+      ...Array.from({ length: SMALL_HEARTS }, (_, i) => ({ d: heart(0.07 + 0.075 * jitter(i + 3)), look: 1 + (i % 2), z: 0, thick: 0.07, round: 0.07, share: 1, fine: 0.01 })),
     ],
   },
 };
@@ -226,7 +232,6 @@ function half(shape: Vertex[], side: (v: Vertex) => number, cut?: Vertex[]) {
 export type Cell = { x: number; y: number; z: number; size: number; look: number };
 export type Logo = { cells: Cell[]; geometry: THREE.BufferGeometry; looks: Look[] };
 const built = new Map<string, Logo>();
-const jitter = (i: number) => { const x = Math.sin(i * 91.7 + 4.1) * 43758.5453; return x - Math.floor(x); };
 
 /** Cuts a mark into `count` pieces that fit together without a gap. Each vertex knows how full the solid is there, so the rounding is worked out per pixel. */
 export function logo(key: LogoKey, count: number): Logo {
@@ -256,6 +261,10 @@ export function logo(key: LogoKey, count: number): Logo {
     const inner = nodes.filter((v) => v[2] > Math.min(most * 0.35, 0.08)), first = cells.length, sites: Vertex[] = [];
     const far = inner.map(() => 1e9);
     let pick = Math.floor(jitter(pi + 1) * inner.length);
+    if (counts[pi] === 1) {
+      const mean = [0, 1].map((k) => inner.reduce((sum, v) => sum + v[k], 0) / inner.length), off = inner.map((v) => Math.hypot(v[0] - mean[0], v[1] - mean[1]));
+      pick = off.indexOf(Math.min(...off));
+    }
     for (let k = 0; k < counts[pi]; k++) {
       const s = inner[pick];
       sites.push(s);

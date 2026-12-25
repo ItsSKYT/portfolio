@@ -2,7 +2,7 @@
  * How the content moves with the scroll. Everything is a function of the scroll position alone,
  * so it runs backwards on the way up and cannot get stuck, however fast the page moves.
  */
-export type Kind = "words" | "ink" | "rise" | "left" | "right" | "pop" | "card" | "grow" | "count" | "slide-left" | "slide-right" | "zoom" | "near" | "lift" | "away-left" | "away-right" | "away-down" | "away-near";
+export type Kind = "words" | "ink" | "rise" | "left" | "right" | "pop" | "card" | "grow" | "count" | "slide-left" | "slide-right" | "zoom" | "lift" | "away-left" | "away-right" | "away-down" | "away-near";
 
 /** What one element looks like at a moment: offsets in px, or in % of itself for `py`. */
 export type Look = { x?: number; y?: number; py?: number; scale?: number; turn?: number; tilt?: number; opacity?: number };
@@ -35,7 +35,6 @@ export function look(kind: Kind, p: number, q: number, w: number, h: number): Lo
     case "slide-left": return { x: (1 - soft) * w - g * w * 0.9, opacity: 1 - g };
     case "slide-right": return { x: -(1 - soft) * w + g * w * 0.9, opacity: 1 - g };
     case "zoom": return { scale: 1 + (1 - soft) * 1.4 - g * 0.55, opacity: clamp(p * 1.4) * (1 - q) };
-    case "near": return { scale: 0.2 + 0.8 * soft + g * 0.9, opacity: clamp(p * 1.4) * (1 - q) };
     case "lift": return { y: (1 - s) * h * 0.55 - g * h * 0.45, scale: 1 - 0.3 * (1 - e), opacity: 1 - g };
     case "away-left": return { x: -g * w * 0.5, opacity: 1 - q };
     case "away-right": return { x: g * w * 0.5, opacity: 1 - q };

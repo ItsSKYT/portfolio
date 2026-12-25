@@ -1,10 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- remote Discord/Spotify CDN images on a static export */
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { cx, vars } from "@/lib/cx";
 import { useUi } from "@/lib/locale";
 import { useReducedMotion } from "@/lib/motion";
+import { isSafari } from "@/lib/ui";
 import {
   activityImageUrl,
   activityLabel,
@@ -21,6 +22,7 @@ import {
   visibleActivities,
   type DiscordStatus,
   type LanyardActivity,
+  type Song,
 } from "@/lib/discord";
 import { Arrow } from "../skyt/Arrow";
 import { useDiscord, useNow } from "./DiscordProvider";
@@ -67,11 +69,11 @@ function Bio({ content }: { content: string }) {
   );
 }
 
-/** Discord nameplates animate as .webm; falls back to the still frame under reduced motion or on error. */
+/** Discord nameplates animate as .webm with transparency, which Safari shows as a black box: it gets the still frame, like reduced motion and errors. */
 function Nameplate({ asset }: { asset: string }) {
   const reduced = useReducedMotion();
   const [failed, setFailed] = useState(false);
-  if (reduced || failed) {
+  if (reduced || failed || isSafari()) {
     return <div className="dc-nameplate" style={{ backgroundImage: `url(${nameplateStillUrl(asset)})` }} aria-hidden="true" />;
   }
   return (
@@ -101,6 +103,53 @@ function SpotifyGlyph() {
     <svg viewBox="0 0 24 24" width={12} height={12} fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
     </svg>
+  );
+}
+
+function NoteGlyph({ size = 12 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M21 1.2 8 3.9v12.3a4.6 4.6 0 0 0-2-.4c-2.4 0-4.2 1.5-4.2 3.5S3.5 22.8 5.8 22.8s4.4-1.6 4.4-4V8.7l8.6-1.8v6.7a4.6 4.6 0 0 0-2-.4c-2.4 0-4.2 1.5-4.2 3.5s1.7 3.5 4 3.5 4.4-1.6 4.4-4z" />
+    </svg>
+  );
+}
+
+const SERVICES = ["Spotify", "Apple Music"];
+
+/** What is playing, on Spotify, Apple Music or in any player that tells Discord. */
+function SongRow({ song, now }: { song: Song; now: number }) {
+  const t = useUi();
+  const label = `${SERVICES.includes(song.app) ? t.listeningOn : t.listeningIn} ${noLongDash(song.app)}`;
+  const total = song.end - song.start, elapsed = now ? Math.min(total, Math.max(0, now - song.start)) : 0;
+  const body = (
+    <>
+      <div className="dc-art dc-art--lg">{song.art ? <img src={song.art} alt="" /> : <NoteGlyph size={22} />}</div>
+      <div className="dc-item__text">
+        <p className="dc-label dc-song__label">
+          {song.from === "spotify" ? <SpotifyGlyph /> : <NoteGlyph />}
+          {label}
+        </p>
+        <p className="dc-item__title dc-song__title">{noLongDash(song.title)}</p>
+        {song.artist && <p className="dc-muted dc-trunc">{noLongDash(song.artist)}</p>}
+        {song.start > 0 && total > 0 && (
+          <div className="dc-progress">
+            <span>{formatTime(elapsed)}</span>
+            <span className="dc-progress__bar">
+              <span style={{ transform: `scaleX(${elapsed / total})` }} />
+            </span>
+            <span>{formatTime(total)}</span>
+          </div>
+        )}
+      </div>
+    </>
+  );
+  const className = `dc-item dc-song dc-song--${song.from} dc-enter`;
+  return song.href ? (
+    <a className={className} href={song.href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${song.title}, ${song.artist}`}>
+      {body}
+    </a>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }
 
@@ -149,14 +198,18 @@ function Fallback({ name }: { name: string }) {
   );
 }
 
-function Activity({ activity }: { activity: LanyardActivity }) {
+function Activity({ activity, now }: { activity: LanyardActivity; now: number }) {
   const t = useUi();
+  const start = activity.timestamps?.start;
   const img = activityImageUrl(activity);
   return (
     <div className="dc-item">
       <div className="dc-art">{img ? <img src={img} alt="" loading="lazy" /> : <Icon name="game" size={20} />}</div>
       <div className="dc-item__text">
-        <p className="dc-label">{activityLabel(activity.type, t.discord.activity)}</p>
+        <p className="dc-label dc-item__when">
+          <span>{activityLabel(activity.type, t.discord.activity)}</span>
+          {start && now > start ? <span>{formatTime(now - start)}</span> : null}
+        </p>
         <p className="dc-item__title">{noLongDash(activity.name)}</p>
         {activity.details && <p className="dc-muted dc-trunc">{noLongDash(activity.details)}</p>}
         {activity.state && <p className="dc-faint dc-trunc">{noLongDash(activity.state)}</p>}
@@ -169,22 +222,12 @@ function Row({ children }: { children: ReactNode }) {
   return <div className="dc-row">{children}</div>;
 }
 
-/** Live Discord card: presence, profile, custom status, devices, Spotify with progress, games. */
+/** Live Discord card: presence, profile, custom status, devices, songs with progress, games. */
 export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string; profileUrl: string }) {
   const t = useUi();
-  const { presence, profile, loading, refetch } = useDiscord();
-  const spotify = presence?.listening_to_spotify ? presence.spotify : null;
-  const now = useNow(Boolean(spotify));
-
-  // When a track ends, pull the next one (at most every 2 s).
-  const lastEndFetch = useRef(0);
-  useEffect(() => {
-    if (!spotify || !now || now < spotify.timestamps.end) return;
-    if (now - lastEndFetch.current > 2000) {
-      lastEndFetch.current = now;
-      refetch();
-    }
-  }, [now, spotify, refetch]);
+  const { presence, profile, songs, loading } = useDiscord();
+  const activities = presence ? visibleActivities(presence.activities) : [];
+  const now = useNow(songs.length > 0 || activities.some((a) => a.timestamps?.start));
 
   const state = presence ? "ready" : loading ? "loading" : "error";
   let body: ReactNode;
@@ -195,15 +238,12 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
     const user = presence.discord_user;
     const name = noLongDash(displayName(presence));
     const custom = customStatus(presence.activities);
-    const activities = visibleActivities(presence.activities, presence.listening_to_spotify);
     const nameplate = profile?.nameplate?.asset ?? user.collectibles?.nameplate?.asset;
     const devices = [
       presence.active_on_discord_desktop && { icon: "desktop" as const, label: t.discord.desktop },
       presence.active_on_discord_mobile && { icon: "mobile" as const, label: t.discord.mobile },
       presence.active_on_discord_web && { icon: "web" as const, label: t.discord.web },
     ].filter((d): d is { icon: "desktop" | "mobile" | "web"; label: string } => Boolean(d));
-    const total = spotify ? spotify.timestamps.end - spotify.timestamps.start : 0;
-    const elapsed = spotify && now ? Math.min(total, Math.max(0, now - spotify.timestamps.start)) : 0;
 
     body = (
       <div>
@@ -272,39 +312,15 @@ export function DiscordCard({ fallbackName, profileUrl }: { fallbackName: string
             </p>
           )}
 
-          {spotify && (
-            <a
-              key={spotify.track_id}
-              className="dc-item dc-spotify dc-enter"
-              href={`https://open.spotify.com/track/${spotify.track_id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t.listeningSpotify}: ${spotify.song}, ${spotify.artist}`}
-            >
-              <div className="dc-art dc-art--lg">{spotify.album_art_url && <img src={spotify.album_art_url} alt="" />}</div>
-              <div className="dc-item__text">
-                <p className="dc-label dc-spotify__label">
-                  <SpotifyGlyph />
-                  {t.listeningSpotify}
-                </p>
-                <p className="dc-item__title dc-spotify__song">{noLongDash(spotify.song)}</p>
-                <p className="dc-muted dc-trunc">{noLongDash(spotify.artist)}</p>
-                <div className="dc-progress">
-                  <span>{formatTime(elapsed)}</span>
-                  <span className="dc-progress__bar">
-                    <span style={{ transform: `scaleX(${total ? elapsed / total : 0})` }} />
-                  </span>
-                  <span>{formatTime(total)}</span>
-                </div>
-              </div>
-            </a>
-          )}
-
-          {activities.map((a) => (
-            <Activity key={a.id} activity={a} />
+          {songs.map((song) => (
+            <SongRow key={song.id} song={song} now={now} />
           ))}
 
-          {!spotify && activities.length === 0 && !custom?.state && <p className="dc-label dc-faint dc-empty">{t.discord.none}</p>}
+          {activities.map((a) => (
+            <Activity key={a.id} activity={a} now={now} />
+          ))}
+
+          {songs.length === 0 && activities.length === 0 && !custom?.state && <p className="dc-label dc-faint dc-empty">{t.discord.none}</p>}
         </Row>
       </div>
     );

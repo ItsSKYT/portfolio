@@ -122,7 +122,11 @@ function noop() {
   return () => {};
 }
 
+export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+/** Safari and no other browser, which all have "Safari" in their names too. */
+export const isSafari = () => /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+
 /** True on Apple platforms, for showing ⌘ instead of Ctrl. False during SSR. */
 export function useIsMac() {
-  return useSyncExternalStore(noop, () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), () => false);
+  return useSyncExternalStore(noop, isMac, () => false);
 }
