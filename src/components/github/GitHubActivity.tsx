@@ -59,7 +59,7 @@ export function GitHubActivity({ user, initial }: { user: string; initial: GitHu
 
   return (
     <div className={cx("gh", !data && !asked && "is-loading")} aria-busy={!data && !asked}>
-      <div className="gh__head" data-move="left">
+      <div className="gh__head">
         <div>
           <p className="gh__eyebrow">GitHub</p>
           <a className="gh__user sk-link" href={profileUrl} target="_blank" rel="noopener noreferrer">
@@ -79,7 +79,7 @@ export function GitHubActivity({ user, initial }: { user: string; initial: GitHu
       </div>
 
       {data && (
-        <div className="gh__pulse" data-move="right">
+        <div className="gh__pulse">
           {data.last && (
             <p className="gh__last">
               <span>{t.last}</span>
@@ -106,7 +106,7 @@ export function GitHubActivity({ user, initial }: { user: string; initial: GitHu
       )}
 
       {data && data.languages.length > 0 && (
-        <div className="gh__langs" data-move="left">
+        <div className="gh__langs">
           <div className="gh__bar" role="img" aria-label={data.languages.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}>
             {data.languages.map((l, i) => (
               <span key={l.name} className={`gh__seg gh__seg--${i % 4}`} style={vars({ "--w": l.share, "--i": i })} />
@@ -126,7 +126,7 @@ export function GitHubActivity({ user, initial }: { user: string; initial: GitHu
       {data ? (
         <ul className="gh__repos">
           {data.recent.map((r) => (
-            <li key={r.name} data-move="card">
+            <li key={r.name}>
               <a className="gh__repo" href={r.url} target="_blank" rel="noopener noreferrer">
                 <span className="gh__repo-top">
                   <span className="gh__repo-name">{r.name}</span>
@@ -147,7 +147,7 @@ export function GitHubActivity({ user, initial }: { user: string; initial: GitHu
       ) : asked ? (
         <p className="gh__fail">
           {t.down}{" "}
-          <a className="sk-link sk-link--sky" href={profileUrl} target="_blank" rel="noopener noreferrer">
+          <a className="sk-link" href={profileUrl} target="_blank" rel="noopener noreferrer">
             {t.profile}
           </a>
           .

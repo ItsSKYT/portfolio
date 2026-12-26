@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://skyt.dev"><img src=".github/readme/baner.webp" alt="Napis SKYT za kroplą szkła i ciekłego chromu" width="100%"></a>
+  <a href="https://skyt.dev"><img src=".github/readme/baner.webp" alt="Niebo z chmurami, dwa balony, samolocik i napis: Cześć, jestem SKYT" width="100%"></a>
 </p>
 
 <p align="center">
@@ -21,12 +21,12 @@
 
 Moje portfolio: kim jestem, co robię i jak się ze mną skontaktować. Działa pod adresem **[skyt.dev](https://skyt.dev)**.
 
-W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się na kawałki, które składają się w kolejne formy. Przy projektach jest nią ich własne logo: anime.surf, xDrives, Oxytone i Riffle. Na osi czasu szkło układa się w miesiące, a w „Poza kodem” wyłania się z niego owczarek niemiecki.
+Cała strona dzieje się pod niebem. Każdy projekt jest na nim czymś innym: anime.surf to deska surfingowa, xDrives to dysk podpięty kablem do chmury, a Oxytone i Riffle to balony. Układ jest inspirowany stylem [America.gov](https://america.gov): dużo bieli, szeryfowe nagłówki, wielkie zaokrąglone karty i pasek, w którym można o coś zapytać.
 
 <table>
 <tr>
-<td width="50%"><img src=".github/readme/noc.webp" alt="Motyw Noc: logo anime.surf ze szkła i chromu"></td>
-<td width="50%"><img src=".github/readme/dzien.webp" alt="Motyw Dzień: logo Oxytone ze szkła i chromu"></td>
+<td width="50%"><img src=".github/readme/noc.webp" alt="Motyw Noc: gwiazdy, fioletowe chmury i balony"></td>
+<td width="50%"><img src=".github/readme/dzien.webp" alt="Motyw Dzień: jasne niebo, chmury i balony"></td>
 </tr>
 <tr>
 <td align="center"><b>Noc</b></td>
@@ -45,30 +45,30 @@ W tle krąży kropla ze szkła i ciekłego chromu. Przy przewijaniu rozpada się
 - Status z Discorda i to, czego słucham, na Spotify albo w Apple Music
 - Aktywność z GitHuba z ostatnich 4 tygodni
 
-### Wygoda
+### Zapytaj o cokolwiek
 
-- Dwa motywy: Noc i Dzień
-- Paleta poleceń pod `Ctrl` + `K`
-- Bez JavaScriptu albo WebGL zamiast sceny są zdjęcia form
+- Pasek w niebie odpowiada na pytania o mnie i o projekty, po polsku i angielsku
+- Bez AI i bez serwera: dopasowuje pytanie do treści strony, w przeglądarce
+- Rozumie dopytania, np. „a na Macu?”
+- `Ctrl` + `K` albo `/` otwiera rozmowę
 
 </td>
 <td width="50%" valign="top">
 
 ### Ruch
 
-- Scena w [Three.js](https://threejs.org), wszystko liczą shadery, bez modeli i tekstur do pobrania
-- Treść wskakuje i znika razem ze scrollem, w obie strony tak samo
-- Ogromne litery za szkłem, które wygina je i rozszczepia na tęczę
-- Loga pękają na kawałki, topią się w krople i składają w następne
-- Owczarek patrzy za kursorem, a po kliknięciu przekrzywia głowę
-- Bryły uciekają przed myszą, a kliknięcie puszcza przez nie falę
-- Na telefonach mniej kawałków, a przy spadku płynności niższa rozdzielczość
-- Przy `prefers-reduced-motion` treść stoi na miejscu, a formy tylko się przenikają
+- Treść wskakuje razem ze scrollem, w obie strony tak samo
+- Słowa wielkiego zdania wyłaniają się z rozmycia, a między nimi są małe rzeczy do klikania
+- Na osi czasu niebo robi się coraz późniejsze
+- Owczarek patrzy za kursorem, a na telefonie za scrollem
+- Przy `prefers-reduced-motion` wszystko stoi na miejscu
+- Bez bibliotek do animacji i bez WebGL, więc strona jest lekka na telefonie
 
-### System projektowy
+### Obrazy i system projektowy
 
+- Chmury, balony, dysk, deska, samolocik i owczarek to własne rendery w `public/niebo`
 - Kolory, czcionki, odstępy i animacje w jednym pliku
-- Obrazek podglądu linku robi się sam przy budowaniu
+- Trzy ustawienia motywu: jak w systemie, Dzień i Noc
 
 </td>
 </tr>
@@ -101,20 +101,19 @@ bun run dev
 | Teksty po angielsku | [`src/content/en.ts`](src/content/en.ts) |
 | Podstrony projektów i „Jak to powstało” | [`src/content/projects.ts`](src/content/projects.ts) |
 | Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `bun run tokens` |
+| Pytania i odpowiedzi paska | [`src/content/ask.ts`](src/content/ask.ts) |
+| Jak pasek dopasowuje pytania | [`src/lib/ask.ts`](src/lib/ask.ts) |
 | Wygląd komponentów | [`src/styles`](src/styles) |
 | Układ stron | [`src/components/pages`](src/components/pages) |
-| Ruch treści przy przewijaniu | [`src/components/glass/moves.ts`](src/components/glass/moves.ts) |
-| Kształty i ruch form | [`src/scene/forms.ts`](src/scene/forms.ts) |
-| Loga projektów i miesiące | [`src/scene/logos.ts`](src/scene/logos.ts) |
-| Owczarek | [`src/scene/dog.ts`](src/scene/dog.ts) |
-| Kolory form | [`src/scene/stops.ts`](src/scene/stops.ts) |
-| Szkło, chrom i światło | [`src/scene/shaders.ts`](src/scene/shaders.ts) |
-| Silnik sceny | [`src/scene/GlassScene.ts`](src/scene/GlassScene.ts) |
-| Ogromne napisy (font [Geologica](https://fonts.google.com/specimen/Geologica)) | [`src/scene/words.ts`](src/scene/words.ts) |
-| Przyciski, etykiety, paletę poleceń | [`src/components/skyt`](src/components/skyt) |
+| Niebo, zdanie, oś czasu, owczarek, menu | [`src/components/niebo`](src/components/niebo) |
+| Ruch treści przy przewijaniu | [`src/components/niebo/Scroll.tsx`](src/components/niebo/Scroll.tsx) |
+| Obrazy | [`public/niebo`](public/niebo), rozmiary w [`src/content/pics.ts`](src/content/pics.ts) |
+| Przyciski, etykiety, serduszko | [`src/components/skyt`](src/components/skyt) |
 | Kartę Discorda | [`src/components/discord`](src/components/discord) |
 | Aktywność z GitHuba | [`src/components/github`](src/components/github) |
 | Stronę, błąd 404, obrazek podglądu | [`src/app`](src/app) |
+
+Czcionki: [STIX Two Text](https://fonts.google.com/specimen/STIX+Two+Text) i [Host Grotesk](https://fonts.google.com/specimen/Host+Grotesk), obie na licencji SIL OFL.
 
 > [!NOTE]
 > `src/styles/tokens.css` generuje się z `tokens.json`. Nie edytuj go ręcznie.

@@ -3,8 +3,8 @@ import { cx } from "@/lib/cx";
 import { Arrow } from "./Arrow";
 
 type Own = {
-  /** primary = filled with ink; ghost = outline over the glass. */
-  variant?: "primary" | "ghost";
+  /** primary = deep indigo, quiet = pale, gold = the one that matters most. */
+  variant?: "primary" | "quiet" | "gold";
   size?: "sm" | "md" | "lg";
   icon?: "arrow" | null;
   className?: string;
@@ -14,7 +14,7 @@ type LinkProps = Own & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof Own> 
 type NativeProps = Own & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof Own> & { href?: undefined };
 
 /** Renders <a> when href is set. */
-export function Button({ variant = "primary", size = "md", icon = "arrow", className, children, ...rest }: LinkProps | NativeProps) {
+export function Button({ variant = "primary", size = "md", icon = null, className, children, ...rest }: LinkProps | NativeProps) {
   const classes = cx("sk-btn", `sk-btn--${variant}`, `sk-btn--${size}`, className);
   const content = (
     <>

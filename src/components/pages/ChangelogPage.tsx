@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ScrollMoves } from "@/components/glass/ScrollMoves";
-import { Stage } from "@/components/glass/Stage";
-import { Still } from "@/components/glass/Still";
-import { SplitText, TextLink } from "@/components/skyt";
+import { SkyPic } from "@/components/niebo/Pic";
+import { ProjectPic } from "@/components/niebo/ProjectPic";
+import { Arrive } from "@/components/niebo/Words";
+import { TextLink } from "@/components/skyt";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
@@ -14,7 +14,7 @@ import { getReleases } from "@/lib/releases";
 export function changelogMetadata(locale: Locale): Metadata {
   const { title, lead } = ui[locale].changelog;
   const path = changelogPath(locale);
-  const images = [{ url: "/opengraph-image?v=3", width: 1200, height: 630, alt: title }];
+  const images = [{ url: "/opengraph-image?v=4", width: 1200, height: 630, alt: title }];
   return {
     title,
     description: lead,
@@ -50,43 +50,50 @@ export async function ChangelogPage({ locale }: { locale: Locale }) {
   return (
     <>
       <Header locale={locale} otherHref={changelogPath(other)} />
-      <ScrollMoves />
-      <main id="main" className="page cl">
-        <div className="cl__scene">
-          <Stage form="drift" />
-          <Still form="drift" />
-        </div>
-        <section className="wrap cl__head" aria-labelledby="cl-title">
-          <TextLink className="pj__back" href={`${base}#${id("projects")}`}>
-            ← {t.project.back}
-          </TextLink>
-          <h1 id="cl-title" className="display-xl">
-            <SplitText text={c.title} intro />
-          </h1>
-          <p className="body-l">{c.lead}</p>
+      <main id="main" className="cl">
+        <section className="sky cl__sky" aria-labelledby="cl-title" data-scene="">
+          <span className="stars" aria-hidden="true" />
+          <div aria-hidden="true">
+            <SkyPic name="puffb" className="cl__c1" drift={0.2} />
+            <SkyPic name="bank" className="cl__c2" drift={0.08} />
+          </div>
+          <div className="cl__head">
+            <TextLink tone="dotted" className="pj__back" href={`${base}#${id("projects")}`}>
+              {t.project.back}
+            </TextLink>
+            <h1 id="cl-title" className="display-xl">
+              <Arrive text={c.title} />
+            </h1>
+            <p className="lead">{c.lead}</p>
+          </div>
         </section>
 
         <div className="wrap">
           {releases.length === 0 && <p className="body-l">{c.empty}</p>}
           <ol className="cl__list">
             {releases.map((r) => (
-              <li key={r.slug + r.version} className={`cl__note cl__note--${r.slug}`}>
-                <time dateTime={r.date} data-move="left">
-                  {new Date(r.date).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" })}
-                </time>
-                <div>
-                  <h2 data-move="rise">
+              <li key={r.slug + r.version} className="cl__note">
+                <div className="cl__what" data-in="left">
+                  <span className="cl__pic" aria-hidden="true">
+                    <ProjectPic slug={r.slug} />
+                  </span>
+                  <time dateTime={r.date}>
+                    {new Date(r.date).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" })}
+                  </time>
+                </div>
+                <div data-in="up">
+                  <h2 className="heading">
                     <a href={projectPath(locale, r.slug)}>{r.title}</a> <span>{r.version}</span>
                   </h2>
                   {r.points.length > 0 && (
-                    <ul className="pj__notes">
+                    <ul className="dots">
                       {r.points.map((x) => (
-                        <li key={x} data-move="right">{x}</li>
+                        <li key={x}>{x}</li>
                       ))}
                     </ul>
                   )}
                   <TextLink href={r.url} target="_blank" rel="noopener noreferrer">
-                    {c.onGithub} ↗
+                    {c.onGithub}
                   </TextLink>
                 </div>
               </li>

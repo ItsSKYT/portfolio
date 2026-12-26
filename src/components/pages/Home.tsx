@@ -1,290 +1,253 @@
-import { FocusList } from "@/components/glass/FocusList";
-import { ScrollMoves } from "@/components/glass/ScrollMoves";
-import type { Kind } from "@/components/glass/moves";
-import { Rail, type RailItem } from "@/components/glass/Rail";
-import { Stage } from "@/components/glass/Stage";
-import { Still } from "@/components/glass/Still";
-import { TimeBar } from "@/components/glass/TimeBar";
-import { Word } from "@/components/glass/Word";
+/* eslint-disable @next/next/no-img-element -- static files, no image optimizer (static export) */
 import { DiscordCard } from "@/components/discord/DiscordCard";
 import { DiscordProvider } from "@/components/discord/DiscordProvider";
 import { HeroPanel } from "@/components/discord/HeroPanel";
 import { GitHubActivity } from "@/components/github/GitHubActivity";
-import { Button, CopyEmail, Counter, Ink, SplitText, StatusBadge, Tag, WordCycle } from "@/components/skyt";
+import { AskBar } from "@/components/niebo/Ask";
+import { Dog } from "@/components/niebo/Dog";
+import { Pic, SkyPic } from "@/components/niebo/Pic";
+import { ProjectPic } from "@/components/niebo/ProjectPic";
+import { Statement } from "@/components/niebo/Statement";
+import { Steps, type Step } from "@/components/niebo/Steps";
+import { Arrive, Ink, Turns } from "@/components/niebo/Words";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
+import { Button, CopyEmail, TextLink } from "@/components/skyt";
 import { content } from "@/content";
-import { getProject, projectPages } from "@/content/projects";
-import type { ProjectItem, SectionKey } from "@/content/site";
-import { downloadsText, homePath, projectPath, ui, type Locale } from "@/content/ui";
-import { cx } from "@/lib/cx";
+import { getProject } from "@/content/projects";
+import { homePath, projectPath, ui, type Locale } from "@/content/ui";
 import { GITHUB_REFRESH_S, readGitHub } from "@/lib/github";
-import { getRelease } from "@/lib/releases";
-import type { FormKey } from "@/scene/forms";
-import type { WordKey } from "@/scene/words";
 
-const PROJECTS: { form: FormKey; word: WordKey; move: Kind }[] = [
-  { form: "surf", word: "anime", move: "slide-left" },
-  { form: "xdrives", word: "drives", move: "zoom" },
-  { form: "oxytone", word: "oxytone", move: "lift" },
-  { form: "riffle", word: "riffle", move: "slide-right" },
-];
-const slugOf = (p: ProjectItem) => p.slug ?? p.title.toLowerCase();
-
-/** Version and download count of every project with public releases, keyed by slug. */
-async function releaseLines(locale: Locale) {
-  const entries = await Promise.all(
-    projectPages.map(async (p) => {
-      const r = p.repo ? await getRelease(p.repo) : null;
-      return [p.slug, r ? `v${r.version} · ${downloadsText(locale, r.downloads)}` : undefined] as const;
-    }),
-  );
-  return Object.fromEntries(entries);
-}
-
-function Tags({ items, label, move }: { items: string[]; label: string; move?: boolean }) {
-  return (
-    <ul className="tags" aria-label={label} data-move={move ? "pop" : undefined} data-each={move ? "" : undefined}>
-      {items.map((x) => (
-        <li key={x}>
-          <Tag>{x}</Tag>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const DRIVES = ["SFTP", "WebDAV", "FTP", "S3", "SMB", "Google Drive", "OneDrive", "Dropbox"];
+const out = { target: "_blank", rel: "noopener noreferrer" };
 
 export async function Home({ locale }: { locale: Locale }) {
   const t = ui[locale];
-  const other: Locale = locale === "pl" ? "en" : "pl";
   const { site, sections, hero, about, services, projects, skills, experience, now, personal, contact, home } = content[locale];
-  const section = (key: SectionKey) => sections.find((s) => s.key === key)!;
-  const animeSurf = getProject("anime-surf")?.visit ?? site.url;
-  const [lines, github] = await Promise.all([releaseLines(locale), readGitHub(site.github, { next: { revalidate: GITHUB_REFRESH_S }, signal: AbortSignal.timeout(8000) })]);
-  const list = [projects.lead, ...projects.others];
-  const mail = `mailto:${site.email}`;
-
-  /* `mark` is the index of the first [data-at] element of the section, in page order. */
-  const at = (key: SectionKey, mark: number): RailItem => ({ id: section(key).id, label: section(key).label, mark });
-  const after = 3 + list.length * 2;
-  const dates = experience.years.flatMap((y) => y.stops);
-  const rail: RailItem[] = [
-    { id: "top", label: site.name, mark: 0 },
-    at("about", 1),
-    at("services", 2),
-    ...list.map((p, i) => ({ id: slugOf(p), label: p.title, mark: 3 + i * 2 })),
-    { id: "github", label: "GitHub", mark: after },
-    at("skills", after + 1),
-    at("experience", after + 2),
-    at("now", after + 2 + dates.length),
-    at("personal", after + 3 + dates.length),
-    at("contact", after + 4 + dates.length),
-  ];
+  const other: Locale = locale === "pl" ? "en" : "pl";
+  const id = (key: string) => sections.find((s) => s.key === key)!.id;
+  const github = await readGitHub(site.github, { next: { revalidate: GITHUB_REFRESH_S } });
+  const [xdrives, ...fresh] = projects.others;
+  const anime = projects.lead;
+  const steps: Step[] = experience.years.flatMap((y) => y.stops).flatMap((s) => s.entries.map((e) => ({ ...e, date: s.date, href: projectPath(locale, e.slug) })));
+  const surf = getProject("anime-surf")!;
 
   return (
-    <DiscordProvider userId={site.discordId}>
+    <>
       <Header locale={locale} otherHref={homePath(other)} home />
-      <ScrollMoves />
-      <Stage />
-      <Rail items={rail} label={t.glass.sections} />
 
-      <main id="main" className="home">
-        <section className="hero" data-at="drop:centre" data-span="hero" aria-labelledby="hero">
-          <h1 id="hero" className="hero__name">
-            <Word word="skyt" move="away-near" />
-            <span className="sk-sr">: </span>
-            <span className="hero__role" data-move="away-down">{site.role}</span>
-          </h1>
-          <Still form="drop" />
-          <div className="hero__foot">
-            <div className="hero__say" data-move="away-left">
-              <p className="hero__line">
-                <span>{hero.lead}</span> <WordCycle words={hero.words} srText={hero.srLead} />
-              </p>
-              <p className="hero__tag">{hero.tagline}</p>
+      <main id="main">
+        <section className="hero" aria-labelledby="hello">
+          <div className="sky hero__sky" data-scene="">
+            <span className="stars" aria-hidden="true" />
+            <div className="hero__clouds" aria-hidden="true">
+              <SkyPic name="puffa" className="hero__c1" drift={0.22} />
+              <SkyPic name="puffc" className="hero__c2" drift={0.3} />
+              <SkyPic name="bank" className="hero__c3" drift={0.12} />
+              <Pic name="balloon-oxytone" className="hero__b1" drift={-0.1} />
+              <Pic name="balloon-riffle" className="hero__b2" drift={-0.05} />
+              <SkyPic name="puffb" className="hero__c4" drift={0.05} />
             </div>
-            <div className="hero__go" data-move="away-right">
-              <Button size="lg" href={`#${section("projects").id}`}>
-                {home.seeProjects}
-              </Button>
-              <Button size="lg" variant="ghost" icon={null} href={`#${section("contact").id}`}>
+            <div className="hero__text">
+              <h1 id="hello" className="display-xl">
+                <Arrive text={hero.hello} />
+              </h1>
+              <p className="lead hero__lead">
+                <Turns lines={hero.words.map((w) => `${hero.lead} ${w}`)} label={`${hero.lead} ${hero.srLead}`} />
+              </p>
+              <AskBar />
+            </div>
+          </div>
+          <div className="offer" data-scene="">
+            <Pic name="plane-b" className="offer__plane" drift={-0.22} />
+            <div className="offer__text">
+              <h2 className="display-l">{contact.lead.split(". ")[0]}.</h2>
+              <p className="lead">{contact.lead.split(". ").slice(1).join(". ")}</p>
+              <Button variant="gold" size="lg" href={`#${id("contact")}`}>
                 {home.writeToMe}
               </Button>
             </div>
           </div>
-          <div className="hero__now" data-move="away-down">
-            <HeroPanel project={{ name: projects.lead.title, href: animeSurf }} availability={site.availability} discordHref={site.links.discord} />
-          </div>
         </section>
 
-        <section className="sec sec--pin" id={section("about").id} data-at="drift:right" data-span="pin" aria-labelledby="h-about">
-          <Still form="drift" />
-          <div className="sec__text">
-            <h2 id="h-about" className="display-l">
-              <SplitText text={about.title} by="word" />
-            </h2>
-            {about.paragraphs.map((p) => (
-              <Ink key={p} className="body-l" text={p} />
-            ))}
-            <ul className="stats">
+        <section id={id("about")} className="wrap about" aria-label={sections[0].label}>
+          <Statement text={about.statement} things={about.things} />
+          <div className="about__more">
+            <p className="lead" data-in="up">
+              {about.text}
+            </p>
+            <dl className="stats">
               {about.stats.map((s) => (
-                <li key={s.label} data-move="count">
-                  <b>
-                    <Counter value={s.value} />
-                  </b>
-                  <span>{s.label}</span>
-                </li>
+                <div key={s.label} data-in="pop">
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           </div>
         </section>
 
-        <section className="sec sec--right sec--pin" id={section("services").id} data-at="fan:left" data-span="pin" aria-labelledby="h-services">
-          <Still form="fan" />
-          <div className="sec__text">
-            <h2 id="h-services" className="display-l">
-              <SplitText text={services.title} by="word" />
-            </h2>
-            <Ink className="body-l" text={services.kicker} />
-            <FocusList
-              rows={services.items.map((s) => ({
-                title: s.title,
-                body: (
-                  <>
-                    <p>{s.text}</p>
-                    <Tags items={s.tags} label={t.tools} />
-                  </>
-                ),
-              }))}
-            />
-          </div>
-        </section>
+        <section id={id("projects")} className="wrap projects" aria-labelledby="projects-title">
+          <h2 id="projects-title" className="display-l center" data-in="up">
+            {projects.title}
+          </h2>
 
-        <section id={section("projects").id} aria-labelledby="h-projects">
-          {list.map((p, i) => {
-            const facts = p.facts ?? [];
-            const line = p.slug && lines[p.slug];
-            const visit = p.slug && getProject(p.slug)?.visit;
-            const { form, word, move } = PROJECTS[i];
-            return (
-              <article key={p.title} id={slugOf(p)} aria-labelledby={`h-${slugOf(p)}`}>
-                <div className="moment" data-at={`${form}:centre`} data-span="moment">
-                  {i === 0 && (
-                    <h2 id="h-projects" className="display-l moment__over">
-                      <SplitText text={projects.title} by="word" />
-                    </h2>
-                  )}
-                  <h3 id={`h-${slugOf(p)}`} className="moment__word">
-                    <Word word={word} move={move} />
+          <div className="cards">
+            {fresh.map((p) => (
+              <article key={p.slug} className={`soft card card--${p.slug}`} data-in="grow" data-scene="">
+                <div className="card__text">
+                  <p className="badge">{t.fresh}</p>
+                  <h3 className="heading">
+                    {p.title}.
+                    <span>{p.role}.</span>
                   </h3>
-                  <Still form={form} />
-                  <p className="moment__role" data-move="pop" data-each="">
-                    <span>{p.role}</span>
-                    <StatusBadge status={p.status}>{p.statusLabel}</StatusBadge>
-                    <span>{p.year}</span>
+                  <p className="body-l">{p.description}</p>
+                  <p className="card__go">
+                    <Button href={projectPath(locale, p.slug!)}>{t.more}</Button>
+                    <TextLink tone="dotted" href={`https://github.com/${getProject(p.slug!)!.repo}`} {...out}>
+                      GitHub
+                    </TextLink>
                   </p>
                 </div>
-                <div data-span="pin" className={cx("sec sec--project sec--pin", i % 2 === 1 && "sec--right")} data-at={`${form}:${i % 2 === 1 ? "left" : "right"}`}>
-                  <div className="sec__text">
-                    <Ink className="lead" text={p.description} />
-                    {facts.length > 0 && (
-                      <dl className="facts" data-move="pop" data-each="">
-                        {facts.map((f) => (
-                          <div key={f.label}>
-                            <dt>{f.label}</dt>
-                            <dd>{f.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    <Tags items={p.stack} label={t.tech} move />
-                    {line && <p className="proj__line" data-move={i % 2 ? "right" : "left"}>{line}</p>}
-                    {p.slug && (
-                      <div className="proj__go" data-move="pop" data-each="">
-                        <Button href={projectPath(locale, p.slug)}>{t.glass.more}</Button>
-                        {visit && (
-                          <Button variant="ghost" href={visit} target="_blank" rel="noopener noreferrer">
-                            {`${t.project.visit} ${p.title}`}
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <a className="card__pic" href={projectPath(locale, p.slug!)} tabIndex={-1} aria-hidden="true">
+                  <ProjectPic slug={p.slug!} drift={-0.06} />
+                </a>
               </article>
-            );
-          })}
-          <div className="sec sec--wide" id="github" data-at="field:behind">
-            <div className="sec__text">
-              <GitHubActivity user={site.github} initial={github} />
-            </div>
+            ))}
           </div>
-        </section>
 
-        <section className="sec sec--wide" id={section("skills").id} data-at="knot:behind" aria-labelledby="h-skills">
-          <Still form="knot" />
-          <div className="sec__text">
-            <h2 id="h-skills" className="display-l">
-              <SplitText text={skills.title} by="word" />
-            </h2>
-            <ul className="skills">
-              {skills.groups.map((g, i) => (
-                <li key={g.name} data-move={i % 2 ? "right" : "left"}>
-                  <h3>{g.name}</h3>
-                  <p>{g.items.join(", ")}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="eras" id={section("experience").id} aria-labelledby="h-experience">
-          {experience.years.map(({ year, stops }, y) => (
-            <div key={year} className="eras__year" data-span="pin">
-              <div className="eras__word" aria-hidden="true">
-                <Word word={year} move="lift" />
-              </div>
-              {stops.map((d, i) => (
-                <div key={d.date} className="sec sec--pin era" data-at={`${d.form}:right`} data-span="pin">
-                  <Still form={d.form} />
-                  <div className="sec__text">
-                    {y + i === 0 && (
-                      <>
-                        <h2 id="h-experience" className="display-l">
-                          <SplitText text={experience.title} by="word" />
-                        </h2>
-                        <Ink className="body-l" text={experience.lead} />
-                      </>
-                    )}
-                    <h3 className="era__date" data-move="left">{d.date}</h3>
-                    {d.entries.map((e) => (
-                      <article key={e.slug} className="era__entry" data-move="rise">
-                        <h4 className="title">
-                          <a href={projectPath(locale, e.slug)}>{e.title}</a> <span>{e.role}</span>
-                        </h4>
-                        <p>{e.text}</p>
-                      </article>
-                    ))}
+          <article className="row">
+            <a className="tile tile--surf sky" href={projectPath(locale, anime.slug!)} tabIndex={-1} aria-hidden="true" data-in="left" data-scene="">
+              <span className="tile__shot">
+                <img src={surf.image![locale].src} width={1440} height={900} alt="" loading="lazy" decoding="async" />
+              </span>
+              <ProjectPic slug="anime-surf" drift={-0.05} />
+              <SkyPic name="dock" className="tile__dock" />
+            </a>
+            <div className="row__text" data-in="right">
+              <h3 className="heading">{anime.title}</h3>
+              <p className="row__role">{anime.role}</p>
+              <p className="body-l">{anime.description}</p>
+              <dl className="facts">
+                {anime.facts!.map((f) => (
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
                   </div>
+                ))}
+              </dl>
+              <TextLink href={projectPath(locale, anime.slug!)}>
+                {t.more}
+                <span className="sk-sr">: {anime.title}</span>
+              </TextLink>
+            </div>
+          </article>
+
+          <article className="row row--turn">
+            <a className="tile tile--drives" href={projectPath(locale, xdrives.slug!)} tabIndex={-1} aria-hidden="true" data-in="right" data-scene="">
+              <span className="stars" />
+              <Pic name="drive-night" className="thing thing--xdrives" drift={-0.05} />
+              {DRIVES.map((d, i) => (
+                <span key={d} className={`chip chip--${i}`}>
+                  <b>{"SWFAMGOD"[i]}:</b> {d}
+                </span>
+              ))}
+            </a>
+            <div className="row__text" data-in="left">
+              <h3 className="heading">{xdrives.title}</h3>
+              <p className="row__role">{xdrives.role}</p>
+              <p className="body-l">{xdrives.description}</p>
+              <TextLink href={projectPath(locale, xdrives.slug!)}>
+                {t.more}
+                <span className="sk-sr">: {xdrives.title}</span>
+              </TextLink>
+            </div>
+          </article>
+        </section>
+
+        <section id={id("services")} className="wrap services" aria-labelledby="services-title">
+          <header className="center">
+            <h2 id="services-title" className="display-l" data-in="up">
+              {services.title}
+            </h2>
+            <p className="lead" data-in="up">
+              {services.kicker}
+            </p>
+          </header>
+          <div className="folds">
+            {services.items.map((s, i) => (
+              <details key={s.title} name="services" open={i === 0} data-in="up">
+                <summary>
+                  <h3>{s.title}</h3>
+                  <svg viewBox="0 0 20 20" width={20} height={20} aria-hidden="true" focusable="false">
+                    <path d="M4 10h12M10 4v12" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" />
+                  </svg>
+                </summary>
+                <div className="folds__in">
+                  <p className="body-l">{s.text}</p>
+                  <ul className="tags">
+                    {s.tags.map((x) => (
+                      <li key={x} className="sk-tag">
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section id={id("skills")} className="wrap" aria-labelledby="skills-title">
+          <div className="row row--skills">
+            <div className="tile tile--tools" aria-hidden="true" data-in="left">
+              {[skills.groups[0].items, [...skills.groups[2].items, ...skills.groups[4].items], [...skills.groups[1].items, ...skills.groups[3].items]].map((belt, i) => (
+                <div key={i} className={`belt belt--${i}`}>
+                  {[...belt, ...belt].map((x, k) => (
+                    <span key={k} className="coin">
+                      {x}
+                    </span>
+                  ))}
                 </div>
               ))}
             </div>
-          ))}
-          <TimeBar first={after + 2} dates={dates.map((d) => d.date)} at={[0, 17 / 21, 1]} />
+            <div className="row__text" data-in="right">
+              <h2 id="skills-title" className="heading">
+                {skills.title}
+              </h2>
+              <dl className="tools">
+                {skills.groups.map((g) => (
+                  <div key={g.name}>
+                    <dt>{g.name}</dt>
+                    <dd>{g.items.join(", ")}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
         </section>
 
-        <section className="trio" id={section("now").id} data-at="trio:centre" aria-labelledby="h-now">
-          <div className="trio__head">
-            <h2 id="h-now" className="display-l">
-              <SplitText text={now.title} by="word" />
+        <section id={id("experience")} className="wrap" aria-labelledby="steps-title">
+          <header className="center">
+            <h2 id="steps-title" className="display-l" data-in="up">
+              {experience.title}
             </h2>
-            <Ink className="body-l" text={now.kicker} />
-          </div>
-          <Still form="trio" />
-          <ul className="trio__list">
+            <p className="lead" data-in="up">
+              {experience.lead}
+            </p>
+          </header>
+          <Steps steps={steps} more={t.more} />
+        </section>
+
+        <section id={id("now")} className="wrap now" aria-labelledby="now-title">
+          <h2 id="now-title" className="sk-sr">
+            {now.title}
+          </h2>
+          <Ink className="statement statement--small" text={now.kicker} />
+          <ul className="now__list">
             {now.items.map((n, i) => (
-              <li key={n.label} data-move={(["left", "rise", "right"] as const)[i % 3]}>
-                <span>{n.label}</span>
+              <li key={n.title} className="soft" data-in={(["left", "up", "right"] as const)[i % 3]}>
+                <p className="now__label">{n.label}</p>
                 <h3 className="title">{n.title}</h3>
                 <p>{n.text}</p>
               </li>
@@ -292,52 +255,70 @@ export async function Home({ locale }: { locale: Locale }) {
           </ul>
         </section>
 
-        <section className="sec" id={section("personal").id} data-at="dog:right" aria-labelledby="h-personal">
-          <Still form="dog" />
-          <div className="sec__text">
-            <h2 id="h-personal" className="display-l">
-              <SplitText text={personal.title} by="word" />
+        <section id={id("personal")} className="wrap free" aria-labelledby="free-title">
+          <header className="center">
+            <h2 id="free-title" className="display-l" data-in="up">
+              {personal.title}
             </h2>
-            <Ink className="body-l" text={personal.lead} />
-            <Ink className="body-l" text={personal.text} />
-            <Tags items={personal.interests} label={section("personal").label} move />
-            <div data-move="card">
-              <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
+            <p className="lead" data-in="up">
+              {personal.lead}
+            </p>
+            <p className="free__say" data-in="up">
+              {personal.text}
+            </p>
+          </header>
+          <DiscordProvider userId={site.discordId}>
+            <div className="desk">
+              <div className="desk__mid">
+                <Dog label={personal.interests[2]} />
+                <div className="lift" data-in="up">
+                  <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
+                </div>
+              </div>
+              <div className="desk__left">
+                <div className="lift desk__now" data-in="left">
+                  <HeroPanel project={{ name: anime.title, href: surf.visit! }} availability={site.availability} discordHref={site.links.discord} />
+                </div>
+              </div>
+              <div className="lift desk__right" data-in="right">
+                <GitHubActivity user={site.github} initial={github} />
+              </div>
             </div>
-          </div>
+          </DiscordProvider>
         </section>
 
-        <section className="end" id={section("contact").id} data-at="orbit:centre" aria-labelledby="h-contact">
-          <h2 id="h-contact" className="end__word">
-            <a href={mail}>
-              <Word word={locale === "pl" ? "write-pl" : "write-en"} move="lift" />
-            </a>
-          </h2>
-          <Still form="orbit" />
-          <div className="end__foot">
-            <Ink className="body-l" text={contact.lead} />
-            <div className="end__ways">
-              <div data-move="right">
+        <section id={id("contact")} className="contact" aria-labelledby="contact-title">
+          <div className="contact__sky" data-scene="">
+            <div aria-hidden="true">
+              <Pic name="puffa-dusk" className="contact__c1" drift={0.1} />
+              <Pic name="puffb-dusk" className="contact__c2" drift={0.05} />
+              <Pic name="plane-c" className="contact__plane" drift={-0.12} />
+              <Pic name="bank-dusk" className="contact__c3" drift={0.03} />
+            </div>
+            <div className="contact__text">
+              <h2 id="contact-title" className="display-xl" data-in="up">
+                {contact.title}
+              </h2>
+              <p className="lead" data-in="up">
+                {contact.lead}
+              </p>
+              <div data-in="up">
                 <CopyEmail email={site.email} />
               </div>
-              <ul data-move="pop" data-each="">
-                {[
-                  { label: "Discord", href: site.links.discord },
-                  { label: "GitHub", href: site.links.github },
-                  { label: "Spotify", href: site.links.spotify },
-                ].map((l) => (
-                  <li key={l.label}>
-                    <Button variant="ghost" href={l.href} target="_blank" rel="noopener noreferrer">
-                      {l.label}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+              <p className="contact__go" data-in="up">
+                <Button size="lg" href={`mailto:${site.email}`}>
+                  {home.writeToMe}
+                </Button>
+                <Button size="lg" variant="quiet" href={site.links.discord} {...out}>
+                  Discord
+                </Button>
+              </p>
             </div>
           </div>
         </section>
       </main>
+
       <Footer locale={locale} />
-    </DiscordProvider>
+    </>
   );
 }

@@ -1,0 +1,28 @@
+// Generated together with public/niebo: width and height of every picture.
+export const PICS = {
+  "bank-day": [1700, 504],
+  "bank-night": [1700, 504],
+  "bank-dusk": [1700, 504],
+  "puffa-day": [746, 424],
+  "puffa-night": [746, 424],
+  "puffa-dusk": [746, 424],
+  "puffb-day": [900, 338],
+  "puffb-night": [900, 338],
+  "puffb-dusk": [900, 338],
+  "puffc-day": [480, 240],
+  "puffc-night": [480, 240],
+  "puffc-dusk": [480, 240],
+  "dock-day": [900, 277],
+  "dock-night": [900, 277],
+  "heart-rose": [678, 643],
+  "balloon-oxytone": [640, 973],
+  "balloon-riffle": [640, 975],
+  "board": [453, 1208],
+  "plane-b": [657, 289],
+  "plane-c": [669, 542],
+  "plane-a": [760, 210],
+  "drive-day": [720, 1112],
+  "drive-night": [720, 1112],
+  "dog": [3220, 575],
+} as const;
+export type PicName = keyof typeof PICS;

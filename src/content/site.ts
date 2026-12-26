@@ -47,8 +47,8 @@ export type ProjectItem = {
 /** Numerowane sekcje w kolejności wyświetlania: numery w nagłówkach i nawigacji liczą się stąd. */
 export const sections = [
   { key: "about", id: "o-mnie", label: "O mnie" },
-  { key: "services", id: "co-robie", label: "Co robię" },
   { key: "projects", id: "projekty", label: "Projekty" },
+  { key: "services", id: "co-robie", label: "Co robię" },
   { key: "skills", id: "umiejetnosci", label: "Umiejętności" },
   { key: "experience", id: "os-czasu", label: "Oś czasu" },
   { key: "now", id: "obecnie", label: "Obecnie" },
@@ -57,23 +57,20 @@ export const sections = [
 ] satisfies Section[];
 
 export const hero = {
+  hello: "Cześć, jestem SKYT",
   lead: "Tworzę",
   words: ["strony.", "aplikacje.", "API.", "backendy."],
   srLead: "strony i aplikacje.",
   tagline: "Wciąż się uczę, ale myślę, że wychodzi mi to nienajgorzej. Frontend, backend, baza danych, wdrożenie na serwer.",
 };
 
-export const marquee = [
-  "React", "Next.js", "TypeScript", "Rust", "Node.js", "Express", "Prisma",
-  "PostgreSQL", "MariaDB", "Tailwind CSS", "Framer Motion", "Caddy", "Cloudflare",
-];
-
 export const about = {
-  title: "Od interfejsu po produkcję.",
-  paragraphs: [
-    "Cześć! Jestem SKYT, a tak naprawdę Sebastian. Jestem jeszcze juniorem, czyli ciągle się uczę, ale lubię robić rzeczy: od interfejsu, przez API i bazę, aż po trzymanie tego na produkcji.",
+  /** Wielkie zdanie. W klamrach są małe rzeczy między słowami: oko, przełącznik motywu, baza i puls serwera. */
+  statement:
+    "SKYT {eye} to tak naprawdę Sebastian. Jestem jeszcze juniorem, czyli ciągle się uczę, ale lubię robić rzeczy: od interfejsu, {switch} przez API i bazę, {base} aż po trzymanie tego {pulse} na produkcji.",
+  things: { eye: "Oko, które patrzy za Tobą", switch: "Przełącz motyw", base: "Baza danych", pulse: "Puls serwera" },
+  text:
     "Najczęściej siedzę w React / Next.js i Node.js, a aplikacje na komputer piszę w Rust. Do tego bazy danych, proxy, serwer, wdrożenie. Wszystko, czego potrzebujesz do działania aplikacji.",
-  ],
   stats: [
     { value: "4", label: "działające własne projekty" },
     { value: "10+", label: "zrealizowanych projektów" },
@@ -162,7 +159,7 @@ export const skills = {
   ],
 };
 
-export type TimelineStop = { form: "march" | "august" | "december"; date: string; entries: { title: string; slug: string; role: string; text: string }[] };
+export type TimelineStop = { date: string; entries: { title: string; slug: string; role: string; text: string }[] };
 
 export const experience: { title: string; lead: string; years: { year: "2025" | "2026"; stops: TimelineStop[] }[] } = {
   title: "Krok po kroku.",
@@ -172,7 +169,6 @@ export const experience: { title: string; lead: string; years: { year: "2025" | 
       year: "2025",
       stops: [
         {
-          form: "march",
           date: "Marzec 2025",
           entries: [
             {
@@ -189,7 +185,6 @@ export const experience: { title: string; lead: string; years: { year: "2025" | 
       year: "2026",
       stops: [
         {
-          form: "august",
           date: "Sierpień 2026",
           entries: [
             {
@@ -201,7 +196,6 @@ export const experience: { title: string; lead: string; years: { year: "2025" | 
           ],
         },
         {
-          form: "december",
           date: "Grudzień 2026",
           entries: [
             {
@@ -263,5 +257,5 @@ export const home = {
   write: "Napisz",
 };
 
-export const pl = { site, sections: sections as Section[], hero, marquee, about, services, projects, skills, experience, now, personal, contact, home, easterEgg };
+export const pl = { site, sections: sections as Section[], hero, about, services, projects, skills, experience, now, personal, contact, home, easterEgg };
 export type Content = typeof pl;

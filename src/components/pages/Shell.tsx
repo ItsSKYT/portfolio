@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { SmoothScroll } from "@/components/skyt";
 import { content } from "@/content";
 import { homePath, type Locale } from "@/content/ui";
-import { face } from "@/app/fonts";
+import { sans, serif } from "@/app/fonts";
 import { LocaleProvider } from "@/lib/locale";
 import { bootScript } from "@/lib/boot";
-import "lenis/dist/lenis.css";
+import { cx } from "@/lib/cx";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/ui.css";
+import "@/styles/ask.css";
 import "@/styles/discord.css";
-import "@/styles/glass.css";
+import "@/styles/home.css";
 import "@/styles/pages.css";
 
 export function siteMetadata(locale: Locale): Metadata {
   const { site } = content[locale];
   const title = `${site.name} | ${site.role}`;
   // Set by hand: opengraph-image.tsx sits above both root layouts, so Next does not attach it.
-  const images = [{ url: "/opengraph-image?v=3", width: 1200, height: 630, alt: title }];
+  const images = [{ url: "/opengraph-image?v=4", width: 1200, height: 630, alt: title }];
   return {
     metadataBase: new URL(site.url),
     title: { default: title, template: `%s | ${site.name}` },
@@ -34,26 +34,21 @@ export function siteMetadata(locale: Locale): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#07080c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d13" },
+  ],
 };
-
-const noScriptCss = `.sk-cycle__word:first-child{opacity:1!important;transform:none!important}`;
 
 /** <html> and everything every page shares. Each language has its own root layout so that <html lang> is right. */
 export function Shell({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <html lang={locale} data-theme="dark" className={face.variable} suppressHydrationWarning>
+    <html lang={locale} data-theme="light" className={cx(serif.variable, sans.variable)} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        <noscript>
-          <style>{noScriptCss}</style>
-        </noscript>
       </head>
       <body id="top">
-        <LocaleProvider locale={locale}>
-          <SmoothScroll />
-          {children}
-        </LocaleProvider>
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

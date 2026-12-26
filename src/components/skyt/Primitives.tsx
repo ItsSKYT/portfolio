@@ -1,14 +1,14 @@
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
-/** Inline link whose underline draws in from the left on hover and leaves to the right. */
-export function TextLink({ tone, className, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { tone?: "sky" | "signal" }) {
+/** Inline link with a thin line under it. `dotted` for the quiet one next to a button. */
+export function TextLink({ tone, className, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { tone?: "dotted" }) {
   return <a {...rest} className={cx("sk-link", tone && `sk-link--${tone}`, className)} />;
 }
 
-/** Mono pill naming a technology or a short fact. */
-export function Tag({ tone = "neutral", className, ...rest }: HTMLAttributes<HTMLSpanElement> & { tone?: "neutral" | "signal" | "sky" }) {
-  return <span {...rest} className={cx("sk-tag", `sk-tag--${tone}`, className)} />;
+/** Small pill naming a technology or a short fact. */
+export function Tag({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
+  return <span {...rest} className={cx("sk-tag", className)} />;
 }
 
 const STATUS_WORDS = { live: "Na żywo", building: "W budowie", archived: "Archiwum" } as const;

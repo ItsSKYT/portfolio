@@ -36,53 +36,43 @@ export async function copyText(text: string, label = text): Promise<boolean> {
   return ok;
 }
 
-/* ---------- Theme: Night by default, Day when the visitor picks it ---------- */
+/* ---------- Theme: the system's own unless the visitor picks one ---------- */
 
-export type Theme = "dark" | "light";
+export type Pick = "system" | "light" | "dark";
+const SYSTEM_DARK = "(prefers-color-scheme: dark)";
 
-export function subscribeTheme(onChange: () => void) {
+function subscribePick(onChange: () => void) {
   const mo = new MutationObserver(onChange);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-pick"] });
   return () => mo.disconnect();
 }
-const readTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+const readPick = () => (document.documentElement.dataset.pick as Pick | undefined) ?? "system";
+export const usePick = (): Pick => useSyncExternalStore(subscribePick, readPick, () => "system");
 
-export function useTheme(): Theme {
-  return useSyncExternalStore(subscribeTheme, readTheme, () => "dark");
-}
+const paint = (pick: Pick) => {
+  const root = document.documentElement;
+  root.dataset.pick = pick;
+  root.dataset.theme = pick === "system" ? (window.matchMedia(SYSTEM_DARK).matches ? "dark" : "light") : pick;
+};
 
-export function toggleTheme() {
-  const next: Theme = readTheme() === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
+export function pickTheme(pick: Pick) {
+  paint(pick);
   try {
-    localStorage.setItem("theme", next);
+    if (pick === "system") localStorage.removeItem("theme");
+    else localStorage.setItem("theme", pick);
   } catch {
     // Storage blocked: the choice lasts for this visit only.
   }
-  return next;
 }
 
-/* ---------- Scrolling: through Lenis when it runs, natively otherwise ---------- */
+export const toggleTheme = () => pickTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
-type SmoothScroller = { scrollTo: (target: number | HTMLElement, options?: { offset?: number }) => void };
-
-let scroller: SmoothScroller | null = null;
-
-/** SmoothScroll registers its Lenis instance here (window.lenis is Lenis's own metadata). */
-export function setSmoothScroller(s: SmoothScroller | null) {
-  scroller = s;
-}
-
-export function scrollToId(id: string) {
-  const el = id === "top" ? document.body : document.getElementById(id);
-  if (!el) return;
-  if (scroller) {
-    scroller.scrollTo(id === "top" ? 0 : el, { offset: 0 });
-    return;
-  }
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (id === "top") window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-  else el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+/** Keeps up with the system while the visitor has not picked a theme. */
+export function followSystem() {
+  const mq = window.matchMedia(SYSTEM_DARK);
+  const onChange = () => readPick() === "system" && paint("system");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
 }
 
 /* ---------- Local time in Poland ---------- */
@@ -118,15 +108,5 @@ export function dayNote(hour: number, t: Ui["day"]) {
 
 /* ---------- Platform ---------- */
 
-function noop() {
-  return () => {};
-}
-
-export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 /** Safari and no other browser, which all have "Safari" in their names too. */
 export const isSafari = () => /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-
-/** True on Apple platforms, for showing ⌘ instead of Ctrl. False during SSR. */
-export function useIsMac() {
-  return useSyncExternalStore(noop, isMac, () => false);
-}

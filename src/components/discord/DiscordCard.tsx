@@ -55,7 +55,7 @@ function Bio({ content }: { content: string }) {
             if (md || /^https?:\/\//.test(part)) {
               const href = md ? md[2] : part;
               return (
-                <a key={i} className="sk-link sk-link--sky" href={href} target="_blank" rel="noopener noreferrer">
+                <a key={i} className="sk-link" href={href} target="_blank" rel="noopener noreferrer">
                   {md ? md[1] : part.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               );

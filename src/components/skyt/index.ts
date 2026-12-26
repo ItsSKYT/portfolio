@@ -1,10 +1,6 @@
 export { Arrow } from "./Arrow";
 export { Button } from "./Button";
 export { TextLink, Tag, StatusBadge } from "./Primitives";
-export { Ink, SplitText, WordCycle } from "./Motion";
-export { ThemeToggle } from "./ThemeToggle";
-export { Counter, SmoothScroll, CopyEmail, LocalTime } from "./Effects";
-export { CommandPalette, PaletteButton, Toaster } from "./CommandPalette";
+export { CopyEmail, LocalTime, Toaster } from "./Effects";
 export { EasterEgg } from "./EasterEgg";
-export { LangLink } from "./LangLink";
 export { LogoMark } from "./LogoMark";

@@ -15,8 +15,8 @@ export const en: Content = {
 
   sections: [
     { key: "about", id: "about", label: "About" },
-    { key: "services", id: "services", label: "What I do" },
     { key: "projects", id: "projects", label: "Projects" },
+    { key: "services", id: "services", label: "What I do" },
     { key: "skills", id: "skills", label: "Skills" },
     { key: "experience", id: "timeline", label: "Timeline" },
     { key: "now", id: "now", label: "Now" },
@@ -25,23 +25,19 @@ export const en: Content = {
   ],
 
   hero: {
+    hello: "Hi, I'm SKYT",
     lead: "I build",
     words: ["websites.", "apps.", "APIs.", "backends."],
     srLead: "websites and apps.",
     tagline: "Still learning, but I think I'm doing all right. Frontend, backend, database, deployment.",
   },
 
-  marquee: [
-    "React", "Next.js", "TypeScript", "Rust", "Node.js", "Express", "Prisma",
-    "PostgreSQL", "MariaDB", "Tailwind CSS", "Framer Motion", "Caddy", "Cloudflare",
-  ],
-
   about: {
-    title: "From interface to production.",
-    paragraphs: [
-      "Hi! I'm SKYT, or Sebastian in real life. I'm still a junior, so I'm always learning, but I like making things: from the interface, through the API and database, to keeping it all running in production.",
+    statement:
+      "SKYT {eye} is Sebastian in real life. I'm still a junior, so I'm always learning, but I like making things: from the interface, {switch} through the API and database, {base} to keeping it all {pulse} running in production.",
+    things: { eye: "An eye that follows you", switch: "Switch theme", base: "Database", pulse: "The server's pulse" },
+    text:
       "Mostly I work in React / Next.js and Node.js, and I write desktop apps in Rust. On top of that: databases, proxies, servers, deployment. Everything an app needs to run.",
-    ],
     stats: [
       { value: "4", label: "working projects of my own" },
       { value: "10+", label: "completed projects" },
@@ -118,7 +114,6 @@ export const en: Content = {
         year: "2025",
         stops: [
           {
-            form: "march",
             date: "March 2025",
             entries: [
               {
@@ -133,7 +128,6 @@ export const en: Content = {
         year: "2026",
         stops: [
           {
-            form: "august",
             date: "August 2026",
             entries: [
               {
@@ -143,7 +137,6 @@ export const en: Content = {
             ],
           },
           {
-            form: "december",
             date: "December 2026",
             entries: [
               {
