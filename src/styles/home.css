@@ -287,6 +287,14 @@
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(14px, 1.6vw, 24px); margin-top: clamp(14px, 1.6vw, 24px); }
 .desk__left { display: grid; gap: clamp(14px, 1.6vw, 24px); }
 .desk .lift { overflow: hidden; }
+/* Side by side both columns end on one line: the shorter one spreads its rows, whatever Discord shows now. */
+@media (min-width: 960px) {
+  .desk { align-items: stretch; }
+  .desk__left { grid-template-rows: auto 1fr; }
+  .desk__now, .desk__right { display: grid; }
+  .desk .hp, .desk .gh { display: flex; flex-direction: column; }
+  .desk .hp__row, .desk .gh__repos { flex: 1 0 auto; }
+}
 .dog { position: relative; display: block; grid-area: 1 / 2; align-self: end; justify-self: center; width: min(78%, 410px); margin: 0 0 -34px; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dog:focus-visible { border-radius: 40px; }
 .dog__view { display: block; overflow: hidden; transform-origin: 50% 88%; }
