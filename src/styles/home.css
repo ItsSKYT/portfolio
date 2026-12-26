@@ -181,7 +181,7 @@
 .dog { position: relative; display: block; width: min(82%, 330px); margin: 0 auto -16%; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dog:focus-visible { border-radius: 40px; }
 .dog__view { display: block; overflow: hidden; transform-origin: 50% 88%; }
-.dog__sheet { display: block; width: 700%; max-width: none; height: 100%; }
+.dog__sheet { display: block; width: 700%; max-width: none; height: 100%; transform: translate3d(calc(-300% / 7), 0, 0); }
 .dog__view.is-left { animation: tilt-l 1500ms var(--ease-out-expo); }
 .dog__view.is-right { animation: tilt-r 1500ms var(--ease-out-expo); }
 @keyframes tilt-l { 22%, 62% { transform: rotate(-9deg) translateY(-2%); } }
