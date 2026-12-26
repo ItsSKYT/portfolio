@@ -14,7 +14,8 @@
 .offer-card, .now__list li { position: relative; }
 
 /* ---------- Leaving the sky ---------- */
-.hero__sky, .pj__hero { transform-origin: 50% 0; scale: calc(1 - var(--leave, 0) * 0.07); border-radius: calc(var(--radius-xl) * (1 + var(--leave, 0) * 0.5)); }
+.hero__sky, .pj__hero { transform-origin: 50% 0; scale: calc(1 - var(--leave, 0) * 0.07); }
+@media (min-width: 720px) { .hero__sky, .pj__hero { border-radius: calc(var(--radius-xl) * (1 + var(--leave, 0) * 0.5)); } }
 .hero__text, .pj__intro { transform: translate3d(0, calc(var(--leave, 0) * 90px), 0); opacity: calc(1 - var(--leave, 0) * 1.5); }
 
 /* ---------- How far up ---------- */
@@ -169,11 +170,11 @@
 
 /* ---------- Numbers ---------- */
 .numbers { display: grid; gap: clamp(20px, 2.6vw, 40px); margin-top: var(--gap); padding-bottom: 34px; overflow: hidden; }
-.numbers__line { display: flex; align-items: baseline; gap: clamp(36px, 5vw, 84px); width: max-content; padding-left: 4vw; }
+.numbers__line { display: flex; align-items: baseline; gap: clamp(24px, 3vw, 52px); width: max-content; padding-left: 4vw; }
 .numbers__line--back { margin-left: -46vw; }
 .numbers li { display: flex; align-items: baseline; gap: 18px; white-space: nowrap; }
 .numbers b { font: 400 clamp(66px, 10vw, 164px)/1 var(--font-display); letter-spacing: -0.055em; }
-.numbers span { flex: none; width: max-content; max-width: 9.5em; color: var(--ink-muted); font: 400 clamp(17px, 1.5vw, 22px)/1.3 var(--font-body); letter-spacing: -0.015em; white-space: normal; }
+.numbers span { flex: none; width: 9.5em; color: var(--ink-muted); font: 400 clamp(17px, 1.5vw, 22px)/1.3 var(--font-body); letter-spacing: -0.015em; white-space: normal; }
 .numbers__line--back b { color: var(--signal-ink); }
 
 /* ---------- Along the way ---------- */
