@@ -90,7 +90,7 @@ const ICONS = {
   game: "M6 7.5h8a3.5 3.5 0 0 1 3.4 4.3l-.6 2.6a1.6 1.6 0 0 1-2.8.6L12.5 13h-5L6 15a1.6 1.6 0 0 1-2.8-.6l-.6-2.6A3.5 3.5 0 0 1 6 7.5ZM6.5 10v2M5.5 11h2M13 10.5h.01M14.5 11.5h.01",
 };
 
-function Icon({ name, size = 14 }: { name: keyof typeof ICONS; size?: number }) {
+export function Icon({ name, size = 14 }: { name: keyof typeof ICONS; size?: number }) {
   return (
     <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true" focusable="false">
       <path d={ICONS[name]} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
@@ -106,7 +106,7 @@ function SpotifyGlyph() {
   );
 }
 
-function NoteGlyph({ size = 12 }: { size?: number }) {
+export function NoteGlyph({ size = 12 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false">
       <path d="M21 1.2 8 3.9v12.3a4.6 4.6 0 0 0-2-.4c-2.4 0-4.2 1.5-4.2 3.5S3.5 22.8 5.8 22.8s4.4-1.6 4.4-4V8.7l8.6-1.8v6.7a4.6 4.6 0 0 0-2-.4c-2.4 0-4.2 1.5-4.2 3.5s1.7 3.5 4 3.5 4.4-1.6 4.4-4z" />

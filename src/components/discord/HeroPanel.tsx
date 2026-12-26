@@ -5,7 +5,7 @@ import { activityImageUrl, formatTime, noLongDash, visibleActivities, type Song 
 import { useUi } from "@/lib/locale";
 import { dayNote, useWarsawTime } from "@/lib/ui";
 import { StatusBadge } from "../skyt/Primitives";
-import { StatusMark } from "./DiscordCard";
+import { Icon, NoteGlyph, StatusMark } from "./DiscordCard";
 import { useDiscord, useNow } from "./DiscordProvider";
 
 /**
@@ -66,7 +66,7 @@ export function HeroPanel({
 
       {song ? (
         <a key={song.id} className="hp__row hp__media dc-enter" href={song.href ?? discordHref} target="_blank" rel="noopener noreferrer">
-          <span className="hp__art">{song.art && <img src={song.art} alt="" />}</span>
+          <span className="hp__art">{song.art ? <img src={song.art} alt="" /> : <NoteGlyph size={16} />}</span>
           <span className="hp__media-text">
             <span className="hp__label">{`${t.listening}, ${noLongDash(song.app)}`}</span>
             <span className="hp__title">{noLongDash(song.title)}</span>
@@ -80,7 +80,7 @@ export function HeroPanel({
         </a>
       ) : game ? (
         <div className="hp__row hp__media dc-enter">
-          <span className="hp__art">{gameArt && <img src={gameArt} alt="" />}</span>
+          <span className="hp__art">{gameArt ? <img src={gameArt} alt="" /> : <Icon name="game" size={18} />}</span>
           <span className="hp__media-text">
             <span className="hp__label">{t.playing}</span>
             <span className="hp__title">{noLongDash(game.name)}</span>
