@@ -150,6 +150,8 @@ export const projects: { title: string; lead: ProjectItem; others: ProjectItem[]
 
 export const skills = {
   title: "Narzędzia na co dzień.",
+  lead: "Wybierz ikonkę, a pokażę, gdzie tego używam.",
+  words: { all: "Wszystko", filter: "Dziedzina", list: "Technologie", made: "Użyte w", offer: "Robię w tym", near: "Z tej samej dziedziny" },
   groups: [
     { name: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Redux", "Shadcn/UI"] },
     { name: "Backend", items: ["Node.js", "Express", "Axios", "GraphQL", "tRPC", "Python", "C++"] },

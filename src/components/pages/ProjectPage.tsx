@@ -5,8 +5,9 @@ import { CopyCommand } from "@/components/project/CopyCommand";
 import { AskAbout } from "@/components/niebo/AskAbout";
 import { SkyPic } from "@/components/niebo/Pic";
 import { ProjectPic } from "@/components/niebo/ProjectPic";
+import { TechTags } from "@/components/niebo/Tech";
 import { Arrive, Ink } from "@/components/niebo/Words";
-import { Button, Tag, TextLink } from "@/components/skyt";
+import { Button, TextLink } from "@/components/skyt";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
@@ -228,13 +229,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
           )}
           <div data-in="right">
             <h2 className="heading">{p.stack}</h2>
-            <ul className="tags">
-              {project.stack.map((x) => (
-                <li key={x}>
-                  <Tag>{x}</Tag>
-                </li>
-              ))}
-            </ul>
+            <TechTags names={project.stack} />
             {item && <p className="pj__status">{`${p.status}: ${item.statusLabel.toLowerCase()}, ${item.year}`}</p>}
             <AskAbout questions={questions} />
           </div>

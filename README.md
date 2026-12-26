@@ -60,6 +60,7 @@ Cała strona dzieje się pod niebem. Każdy projekt jest na nim czymś innym: an
 - Treść wskakuje razem ze scrollem, w obie strony tak samo
 - Słowa wielkiego zdania wyłaniają się z rozmycia, a między nimi są małe rzeczy do klikania
 - Na osi czasu niebo robi się coraz późniejsze
+- Ikonki technologii unoszą się na niebie, rosną przy kursorze i pokazują, gdzie dana rzecz jest użyta
 - Owczarek patrzy za kursorem, a na telefonie za scrollem
 - Przy `prefers-reduced-motion` wszystko stoi na miejscu
 - Bez bibliotek do animacji i bez WebGL, więc strona jest lekka na telefonie
@@ -67,6 +68,7 @@ Cała strona dzieje się pod niebem. Każdy projekt jest na nim czymś innym: an
 ### Obrazy i system projektowy
 
 - Chmury, balony, dysk, deska, samolocik i owczarek to własne rendery w `public/niebo`
+- Znaki technologii pochodzą z [Simple Icons](https://simpleicons.org) (CC0), a kafelki są w `public/tech`
 - Kolory, czcionki, odstępy i animacje w jednym pliku
 - Trzy ustawienia motywu: jak w systemie, Dzień i Noc
 
@@ -106,6 +108,7 @@ bun run dev
 | Wygląd komponentów | [`src/styles`](src/styles) |
 | Układ stron | [`src/components/pages`](src/components/pages) |
 | Niebo, zdanie, oś czasu, owczarek, menu | [`src/components/niebo`](src/components/niebo) |
+| Ikonki technologii | [`public/tech`](public/tech), nazwy w [`src/content/tech.ts`](src/content/tech.ts) |
 | Ruch treści przy przewijaniu | [`src/components/niebo/Scroll.tsx`](src/components/niebo/Scroll.tsx) |
 | Obrazy | [`public/niebo`](public/niebo), rozmiary w [`src/content/pics.ts`](src/content/pics.ts) |
 | Przyciski, etykiety, serduszko | [`src/components/skyt`](src/components/skyt) |

@@ -7,6 +7,8 @@ import { AskBar } from "@/components/niebo/Ask";
 import { Dog } from "@/components/niebo/Dog";
 import { Pic, SkyPic } from "@/components/niebo/Pic";
 import { ProjectPic } from "@/components/niebo/ProjectPic";
+import { TechTags } from "@/components/niebo/Tech";
+import { Toolbox, type Use } from "@/components/niebo/Toolbox";
 import { Statement } from "@/components/niebo/Statement";
 import { Steps, type Step } from "@/components/niebo/Steps";
 import { Arrive, Ink, Turns } from "@/components/niebo/Words";
@@ -31,6 +33,13 @@ export async function Home({ locale }: { locale: Locale }) {
   const anime = projects.lead;
   const steps: Step[] = experience.years.flatMap((y) => y.stops).flatMap((s) => s.entries.map((e) => ({ ...e, date: s.date, href: projectPath(locale, e.slug) })));
   const surf = getProject("anime-surf")!;
+  const uses: Record<string, Use> = {};
+  for (const tool of skills.groups.flatMap((g) => g.items)) {
+    const made = [projects.lead, ...projects.others].filter((p) => p.stack.includes(tool) || getProject(p.slug!)!.stack.includes(tool));
+    const offers = services.items.filter((s) => s.tags.includes(tool));
+    if (made.length) uses[tool] = { label: skills.words.made, links: made.map((p) => ({ label: p.title, href: projectPath(locale, p.slug!) })) };
+    else if (offers.length) uses[tool] = { label: skills.words.offer, links: offers.map((s) => ({ label: s.title, href: `#${id("services")}` })) };
+  }
 
   return (
     <>
@@ -185,45 +194,29 @@ export async function Home({ locale }: { locale: Locale }) {
                 </summary>
                 <div className="folds__in">
                   <p className="body-l">{s.text}</p>
-                  <ul className="tags">
-                    {s.tags.map((x) => (
-                      <li key={x} className="sk-tag">
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
+                  <TechTags names={s.tags} />
                 </div>
               </details>
             ))}
           </div>
         </section>
 
-        <section id={id("skills")} className="wrap" aria-labelledby="skills-title">
-          <div className="row row--skills">
-            <div className="tile tile--tools" aria-hidden="true" data-in="left">
-              {[skills.groups[0].items, [...skills.groups[2].items, ...skills.groups[4].items], [...skills.groups[1].items, ...skills.groups[3].items]].map((belt, i) => (
-                <div key={i} className={`belt belt--${i}`}>
-                  {[...belt, ...belt].map((x, k) => (
-                    <span key={k} className="coin">
-                      {x}
-                    </span>
-                  ))}
-                </div>
-              ))}
+        <section id={id("skills")} className="wrap skills" aria-labelledby="skills-title">
+          <header className="center">
+            <h2 id="skills-title" className="display-l" data-in="up">
+              {skills.title}
+            </h2>
+            <p className="lead" data-in="up">
+              {skills.lead}
+            </p>
+          </header>
+          <div className="sky skills__sky" data-scene="">
+            <span className="stars" aria-hidden="true" />
+            <div aria-hidden="true">
+              <SkyPic name="bank" className="skills__c1" drift={-0.04} />
+              <SkyPic name="puffb" className="skills__c2" drift={-0.09} />
             </div>
-            <div className="row__text" data-in="right">
-              <h2 id="skills-title" className="heading">
-                {skills.title}
-              </h2>
-              <dl className="tools">
-                {skills.groups.map((g) => (
-                  <div key={g.name}>
-                    <dt>{g.name}</dt>
-                    <dd>{g.items.join(", ")}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <Toolbox groups={skills.groups} uses={uses} words={skills.words} first="Next.js" />
           </div>
         </section>
 

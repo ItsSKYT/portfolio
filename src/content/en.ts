@@ -97,6 +97,8 @@ export const en: Content = {
 
   skills: {
     title: "Everyday tools.",
+    lead: "Pick an icon and I'll show you where I use it.",
+    words: { all: "Everything", filter: "Field", list: "Technologies", made: "Used in", offer: "I use it for", near: "From the same field" },
     groups: [
       { name: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Redux", "Shadcn/UI"] },
       { name: "Backend", items: ["Node.js", "Express", "Axios", "GraphQL", "tRPC", "Python", "C++"] },
