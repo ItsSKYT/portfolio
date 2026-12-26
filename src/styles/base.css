@@ -7,7 +7,8 @@ body {
   margin: 0; min-height: 100svh; overflow-x: hidden; background: var(--bg); color: var(--ink);
   font: 400 16px/1.56 var(--font-body); letter-spacing: -0.005em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
-@supports (overflow: clip) { body { overflow-x: clip; } }
+/* Both: the value of the outermost one goes to the window, and phones then widen the page to fit what sticks out. */
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
 
 h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
