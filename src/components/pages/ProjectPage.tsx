@@ -2,15 +2,18 @@
 import type { Metadata } from "next";
 import { DownloadButton } from "@/components/project/DownloadButton";
 import { CopyCommand } from "@/components/project/CopyCommand";
+import { Demo, isDemo } from "@/components/demo/Demo";
 import { AskAbout } from "@/components/niebo/AskAbout";
 import { SkyPic } from "@/components/niebo/Pic";
 import { ProjectPic } from "@/components/niebo/ProjectPic";
+import { Rise } from "@/components/niebo/Rise";
 import { TechTags } from "@/components/niebo/Tech";
 import { Arrive, Ink } from "@/components/niebo/Words";
 import { Button, TextLink } from "@/components/skyt";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { content } from "@/content";
+import { play } from "@/content/play";
 import { projectPages, type Project } from "@/content/projects";
 import { changelogPath, homePath, projectPath, ui, type Locale } from "@/content/ui";
 import { getRelease } from "@/lib/releases";
@@ -35,6 +38,7 @@ const megabytes = (locale: Locale, bytes: number) => `${(bytes / 1_048_576).toLo
 export async function ProjectPage({ locale, project }: { locale: Locale; project: Project }) {
   const t = ui[locale];
   const p = t.project;
+  const y = play[locale];
   const { sections, projects } = content[locale];
   const other: Locale = locale === "pl" ? "en" : "pl";
   const base = homePath(locale);
@@ -71,7 +75,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
       <Header locale={locale} otherHref={projectPath(other, project.slug)} />
 
       <main id="main" className={`pj pj--${project.slug}`}>
-        <section className="sky pj__hero" aria-labelledby="pj-title" data-scene="">
+        <section className="sky pj__hero" aria-labelledby="pj-title" data-scene="" data-leave="">
           <span className="stars" aria-hidden="true" />
           <div aria-hidden="true">
             <SkyPic name="puffa" className="pj__c1" drift={0.18} />
@@ -119,8 +123,8 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
 
         {facts.length > 0 && (
           <dl className="wrap pj__facts">
-            {facts.map((f) => (
-              <div key={f.label} data-in="pop">
+            {facts.map((f, i) => (
+              <div key={f.label} data-in="pop" data-late={i % 4}>
                 <dt>{f.label}</dt>
                 <dd>{f.value}</dd>
               </div>
@@ -130,19 +134,20 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
 
         {image && (
           <div className="wrap">
-            <div className="soft pj__shot" data-in="grow">
+            <div className="soft pj__shot" data-in="stand">
               <img src={image.src} width={image.width} height={image.height} alt={copy.imageAlt ?? p.shot} />
             </div>
           </div>
         )}
 
         <section className="wrap pj__part" aria-labelledby="pj-features">
-          <h2 id="pj-features" className="display-l center" data-in="up">
-            {p.features}
-          </h2>
+          <Rise id="pj-features" className="display-l center" text={p.features} />
           <ul className="pj__features">
             {copy.features.map((f, i) => (
-              <li key={f.title} className="soft" data-in={(["left", "up", "right"] as const)[i % 3]}>
+              <li key={f.title} className="soft" data-in="up" data-late={i % 3} data-tilt="6">
+                <span className="pj__no" aria-hidden="true">
+                  {i + 1}
+                </span>
                 <h3 className="heading">{f.title}</h3>
                 <p className="body-l">{f.text}</p>
               </li>
@@ -150,11 +155,25 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
           </ul>
         </section>
 
+        {isDemo(project.slug) && (
+          <section className="wrap pj__part" aria-labelledby="pj-try">
+            <header className="center">
+              <Rise id="pj-try" className="display-l" text={y[project.slug].title} />
+              <p className="lead" data-in="up">
+                {y[project.slug].text}
+              </p>
+            </header>
+            <div className={`try try--solo try--${project.slug}`} data-in="grow">
+              <div className="try__panel">
+                <Demo slug={project.slug} t={y} />
+              </div>
+            </div>
+          </section>
+        )}
+
         {copy.story && (
           <section id="pj-story" className="wrap pj__part pj__story" aria-labelledby="pj-story-title">
-            <h2 id="pj-story-title" className="display-l center" data-in="up">
-              {p.story}
-            </h2>
+            <Rise id="pj-story-title" className="display-l center" text={p.story} />
             <ol>
               {(["problem", "solution", "twist"] as const).map((key) => (
                 <li key={key}>
@@ -173,12 +192,10 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
 
         {files.length > 0 && release && (
           <section className="wrap pj__part" id={`${id("projects")}-files`} aria-labelledby="pj-install">
-            <h2 id="pj-install" className="display-l center" data-in="up">
-              {p.install}
-            </h2>
+            <Rise id="pj-install" className="display-l center" text={p.install} />
             <ul className="pj__files">
-              {files.map((f) => (
-                <li key={f.name} data-in="up">
+              {files.map((f, i) => (
+                <li key={f.name} data-in="up" data-late={i * 0.5}>
                   <a href={f.url}>
                     <span className="pj__file-os">{f.label}</span>
                     <span className="pj__file-name">{f.name}</span>
@@ -239,7 +256,7 @@ export async function ProjectPage({ locale, project }: { locale: Locale; project
           <a className="soft pj__next" href={projectPath(locale, next.slug)} data-in="grow" data-scene="">
             <span>
               <span>{p.next}</span>
-              <b className="display-l">{next.title}</b>
+              <Rise as="span" className="display-l pj__name" text={next.title} />
             </span>
             <ProjectPic slug={next.slug} drift={-0.05} />
           </a>

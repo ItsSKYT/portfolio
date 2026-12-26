@@ -1,3 +1,4 @@
+import { Rise } from "@/components/niebo/Rise";
 import { EasterEgg, LocalTime, LogoMark } from "@/components/skyt";
 import { content } from "@/content";
 import { changelogPath, ui, type Locale } from "@/content/ui";
@@ -9,9 +10,9 @@ export function Footer({ locale }: { locale: Locale }) {
   const out = { target: "_blank", rel: "noopener noreferrer" };
   return (
     <footer className="foot">
-      <p className="foot__word" aria-hidden="true">
-        {WORDMARK}
-      </p>
+      <div aria-hidden="true">
+        <Rise as="p" className="foot__word" text={WORDMARK} letters />
+      </div>
       <div className="foot__cols">
         <p className="foot__me">
           <LogoMark />

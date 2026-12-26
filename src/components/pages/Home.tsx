@@ -4,11 +4,18 @@ import { DiscordProvider } from "@/components/discord/DiscordProvider";
 import { HeroPanel } from "@/components/discord/HeroPanel";
 import { GitHubActivity } from "@/components/github/GitHubActivity";
 import { AskBar } from "@/components/niebo/Ask";
+import { Tryout } from "@/components/demo/Tryout";
+import type { DemoSlug } from "@/components/demo/Demo";
 import { Depth } from "@/components/niebo/Depth";
 import { Dog } from "@/components/niebo/Dog";
+import { Flight } from "@/components/niebo/Flight";
+import { Numbers } from "@/components/niebo/Numbers";
 import { Offers } from "@/components/niebo/Offers";
 import { Pic, SkyPic } from "@/components/niebo/Pic";
 import { ProjectPic } from "@/components/niebo/ProjectPic";
+import { Releases } from "@/components/niebo/Releases";
+import { Rise } from "@/components/niebo/Rise";
+import { Stories, type Story } from "@/components/niebo/Stories";
 import { TechIcon } from "@/components/niebo/Tech";
 import { Toolbox, type Use } from "@/components/niebo/Toolbox";
 import { Statement } from "@/components/niebo/Statement";
@@ -18,7 +25,8 @@ import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { Button, CopyEmail, TextLink } from "@/components/skyt";
 import { content } from "@/content";
-import { getProject } from "@/content/projects";
+import { play } from "@/content/play";
+import { getProject, projectPages } from "@/content/projects";
 import { homePath, projectPath, ui, type Locale } from "@/content/ui";
 import { GITHUB_REFRESH_S, readGitHub } from "@/lib/github";
 
@@ -27,14 +35,20 @@ const out = { target: "_blank", rel: "noopener noreferrer" };
 
 export async function Home({ locale }: { locale: Locale }) {
   const t = ui[locale];
+  const y = play[locale];
   const { site, sections, hero, about, services, projects, skills, experience, now, personal, contact, home } = content[locale];
   const other: Locale = locale === "pl" ? "en" : "pl";
   const id = (key: string) => sections.find((s) => s.key === key)!.id;
   const github = await readGitHub(site.github, { next: { revalidate: GITHUB_REFRESH_S } });
   const [xdrives, ...fresh] = projects.others;
   const anime = projects.lead;
-  const steps: Step[] = experience.years.flatMap((y) => y.stops).flatMap((s) => s.entries.map((e) => ({ ...e, date: s.date, href: projectPath(locale, e.slug) })));
+  const steps: Step[] = experience.years.flatMap((x) => x.stops).flatMap((s) => s.entries.map((e) => ({ ...e, date: s.date, href: projectPath(locale, e.slug) })));
   const surf = getProject("anime-surf")!;
+  const tries = projectPages.map((p) => ({ slug: p.slug as DemoSlug, title: p.title }));
+  const stories: Story[] = [...projectPages.slice(1), projectPages[0]].map((p) => {
+    const twist = p.copy[locale].story?.twist;
+    return { slug: p.slug, name: p.title, ...(twist ?? y.way.surf), href: `${projectPath(locale, p.slug)}${twist ? "#pj-story" : ""}` };
+  });
   const uses: Record<string, Use> = {};
   for (const tool of skills.groups.flatMap((g) => g.items)) {
     const made = [projects.lead, ...projects.others].filter((p) => p.stack.includes(tool) || getProject(p.slug!)!.stack.includes(tool));
@@ -49,7 +63,7 @@ export async function Home({ locale }: { locale: Locale }) {
 
       <main id="main">
         <section className="hero" aria-labelledby="hello">
-          <div className="sky hero__sky" data-scene="">
+          <div className="sky hero__sky" data-scene="" data-leave="">
             <span className="stars" aria-hidden="true" />
             <Depth className="hero__clouds">
               <div className="depth__far">
@@ -76,10 +90,10 @@ export async function Home({ locale }: { locale: Locale }) {
             </div>
           </div>
           <div className="offer" data-scene="">
-            <Pic name="plane-b" className="offer__plane" drift={-0.22} />
+            <Flight className="offer__flight" box={[1000, 620]} d="M-40 70C120 10 250 60 262 170S120 300 96 196 330 40 560 96s330 250 210 330-300-30-210-130 330-90 520 40" />
             <div className="offer__text">
-              <h2 className="display-l">{contact.lead.split(". ")[0]}.</h2>
-              <p className="lead">{contact.lead.split(". ").slice(1).join(". ")}</p>
+              <Rise className="display-l" text={`${contact.lead.split(". ")[0]}.`} />
+              <p className="lead" data-in="up" data-late="1">{contact.lead.split(". ").slice(1).join(". ")}</p>
               <Button variant="gold" size="lg" href={`#${id("contact")}`}>
                 {home.writeToMe}
               </Button>
@@ -94,10 +108,10 @@ export async function Home({ locale }: { locale: Locale }) {
               {about.text}
             </p>
             <dl className="stats">
-              {about.stats.map((s) => (
-                <div key={s.label} data-in="pop">
+              {about.stats.map((s, i) => (
+                <div key={s.label} data-in="pop" data-late={i}>
                   <dt>{s.label}</dt>
-                  <dd>{s.value}</dd>
+                  <dd data-num="">{s.value}</dd>
                 </div>
               ))}
             </dl>
@@ -105,13 +119,11 @@ export async function Home({ locale }: { locale: Locale }) {
         </section>
 
         <section id={id("projects")} className="wrap projects" aria-labelledby="projects-title">
-          <h2 id="projects-title" className="display-l center" data-in="up">
-            {projects.title}
-          </h2>
+          <Rise id="projects-title" className="display-l center" text={projects.title} />
 
           <div className="cards">
             {fresh.map((p) => (
-              <article key={p.slug} className={`soft card card--${p.slug}`} data-in="grow" data-scene="">
+              <article key={p.slug} className={`soft card card--${p.slug}`} data-in="stand" data-scene="" data-tilt="3">
                 <div className="card__text">
                   <p className="badge">{t.fresh}</p>
                   <h3 className="heading">
@@ -134,7 +146,7 @@ export async function Home({ locale }: { locale: Locale }) {
           </div>
 
           <article className="row">
-            <a className="tile tile--surf sky" href={projectPath(locale, anime.slug!)} tabIndex={-1} aria-hidden="true" data-in="left" data-scene="">
+            <a className="tile tile--surf sky" href={projectPath(locale, anime.slug!)} tabIndex={-1} aria-hidden="true" data-in="left" data-scene="" data-tilt="5">
               <span className="tile__shot">
                 <img src={surf.image![locale].src} width={1440} height={900} alt="" loading="lazy" decoding="async" />
               </span>
@@ -146,8 +158,8 @@ export async function Home({ locale }: { locale: Locale }) {
               <p className="row__role">{anime.role}</p>
               <p className="body-l">{anime.description}</p>
               <dl className="facts">
-                {anime.facts!.map((f) => (
-                  <div key={f.label}>
+                {anime.facts!.map((f, i) => (
+                  <div key={f.label} data-in="up" data-late={i}>
                     <dt>{f.label}</dt>
                     <dd>{f.value}</dd>
                   </div>
@@ -161,7 +173,7 @@ export async function Home({ locale }: { locale: Locale }) {
           </article>
 
           <article className="row row--turn">
-            <a className="tile tile--drives" href={projectPath(locale, xdrives.slug!)} tabIndex={-1} aria-hidden="true" data-in="right" data-scene="">
+            <a className="tile tile--drives" href={projectPath(locale, xdrives.slug!)} tabIndex={-1} aria-hidden="true" data-in="right" data-scene="" data-tilt="5">
               <span className="stars" />
               <Pic name="drive-night" className="thing thing--xdrives" drift={-0.05} />
               {DRIVES.map((d, i) => (
@@ -182,11 +194,33 @@ export async function Home({ locale }: { locale: Locale }) {
           </article>
         </section>
 
+        <section id="try" className="wrap tryout" aria-labelledby="try-title">
+          <header className="center">
+            <Rise id="try-title" className="display-l" text={y.title} />
+            <p className="lead" data-in="up">
+              {y.lead}
+            </p>
+          </header>
+          <div data-in="grow">
+            <Tryout t={y} items={tries} />
+          </div>
+        </section>
+
+        <Numbers lines={y.numbers} />
+
+        <section className="stories" aria-labelledby="way-title">
+          <header className="center wrap">
+            <Rise id="way-title" className="display-l" text={y.way.title} />
+            <p className="lead" data-in="up">
+              {y.way.lead}
+            </p>
+          </header>
+          <Stories items={stories} more={y.way.more} label={y.way.hint} />
+        </section>
+
         <section id={id("services")} className="wrap services" aria-labelledby="services-title">
           <header className="center">
-            <h2 id="services-title" className="display-l" data-in="up">
-              {services.title}
-            </h2>
+            <Rise id="services-title" className="display-l" text={services.title} />
             <p className="lead" data-in="up">
               {services.kicker}
             </p>
@@ -196,9 +230,7 @@ export async function Home({ locale }: { locale: Locale }) {
 
         <section id={id("skills")} className="wrap skills" aria-labelledby="skills-title">
           <header className="center">
-            <h2 id="skills-title" className="display-l" data-in="up">
-              {skills.title}
-            </h2>
+            <Rise id="skills-title" className="display-l" text={skills.title} />
             <p className="lead" data-in="up">
               {skills.lead}
             </p>
@@ -215,9 +247,7 @@ export async function Home({ locale }: { locale: Locale }) {
 
         <section id={id("experience")} className="wrap" aria-labelledby="steps-title">
           <header className="center">
-            <h2 id="steps-title" className="display-l" data-in="up">
-              {experience.title}
-            </h2>
+            <Rise id="steps-title" className="display-l" text={experience.title} />
             <p className="lead" data-in="up">
               {experience.lead}
             </p>
@@ -227,16 +257,14 @@ export async function Home({ locale }: { locale: Locale }) {
 
         <section id={id("now")} className="wrap now" aria-labelledby="now-title">
           <header className="center">
-            <h2 id="now-title" className="display-l" data-in="up">
-              {now.title}
-            </h2>
+            <Rise id="now-title" className="display-l" text={now.title} />
             <p className="lead" data-in="up">
               {now.lead}
             </p>
           </header>
           <ul className="now__list" data-scene="">
             {now.items.map((n, i) => (
-              <li key={n.title} className="soft" data-in={(["left", "up", "right"] as const)[i % 3]}>
+              <li key={n.title} className="soft" data-in={(["left", "up", "right"] as const)[i % 3]} data-tilt="5">
                 <div className={`now__pic now__pic--${i}`} aria-hidden="true">
                   {i === 0 && (
                     <>
@@ -255,6 +283,7 @@ export async function Home({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
+          {await Releases({ locale, title: y.fresh.title, all: y.fresh.all })}
         </section>
 
         <section id={id("personal")} className="wrap free" aria-labelledby="free-title">
@@ -267,11 +296,11 @@ export async function Home({ locale }: { locale: Locale }) {
               </div>
             </Depth>
             <div className="walk__text">
-              <h2 id="free-title" className="display-l">
-                {personal.title}
-              </h2>
-              <p className="lead">{personal.lead}</p>
-              <p className="walk__say">{personal.text}</p>
+              <Rise id="free-title" className="display-l" text={personal.title} />
+              <p className="lead" data-in="up">
+                {personal.lead}
+              </p>
+              <p className="walk__say" data-in="up" data-late="1">{personal.text}</p>
             </div>
             <Dog label={personal.interests[2]} />
             <Depth>
@@ -303,13 +332,11 @@ export async function Home({ locale }: { locale: Locale }) {
             <div aria-hidden="true">
               <Pic name="puffa-dusk" className="contact__c1" drift={0.1} />
               <Pic name="puffb-dusk" className="contact__c2" drift={0.05} />
-              <Pic name="plane-c" className="contact__plane" drift={-0.12} />
               <Pic name="bank-dusk" className="contact__c3" drift={0.03} />
             </div>
+            <Flight className="contact__flight" pic="plane-c" from={0.9} to={0.3} box={[1000, 560]} d="M-60 330C60 380 170 330 190 230S110 90 60 170 180 350 330 190 620 10 760 60s200 120 330 40" />
             <div className="contact__text">
-              <h2 id="contact-title" className="display-xl" data-in="up">
-                {contact.title}
-              </h2>
+              <Rise id="contact-title" className="display-xl" text={contact.title} letters />
               <p className="lead" data-in="up">
                 {contact.lead}
               </p>

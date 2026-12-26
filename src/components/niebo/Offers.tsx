@@ -97,7 +97,7 @@ export function Offers({ items, locale }: { items: Offer[]; locale: Locale }) {
   return (
     <ul className="offers">
       {items.map((s, i) => (
-        <li key={s.title} className={cx("soft offer-card", i < 2 && "offer-card--wide")} data-in={i < 2 ? (["left", "right"] as const)[i] : "up"}>
+        <li key={s.title} className={cx("soft offer-card", i < 2 && "offer-card--wide")} data-in={i < 2 ? (["left", "right"] as const)[i] : "up"} data-late={i < 2 ? 0 : i - 2} data-tilt="4">
           <div className={`offer-card__scene scene--${i}`} aria-hidden="true">
             {SCENES[i](locale)}
           </div>

@@ -60,9 +60,11 @@ Cała strona dzieje się pod niebem. Każdy projekt jest na nim czymś innym: an
 - Treść wskakuje razem ze scrollem, w obie strony tak samo
 - Słowa wielkiego zdania wyłaniają się z rozmycia, a między nimi są małe rzeczy do klikania
 - Na osi czasu niebo robi się coraz późniejsze
+- „Sprawdź sam” to cztery działające makiety: wspólne oglądanie, zapis bez sieci, korektor z dźwiękiem i usypianie silnika
 - Ikonki technologii unoszą się na niebie, rosną przy kursorze i pokazują, gdzie dana rzecz jest użyta
 - Usługi mają małe ruchome obrazki, a warstwy nieba przesuwają się za kursorem
-- Owczarek patrzy za kursorem, a na telefonie za scrollem
+- Owczarek patrzy za kursorem, a na telefonie za scrollem, i czasem mrugnie
+- Samolocik leci po wykropkowanej trasie, a opowieści przesuwają się w bok
 - Przy `prefers-reduced-motion` wszystko stoi na miejscu
 - Bez bibliotek do animacji i bez WebGL, więc strona jest lekka na telefonie
 
@@ -104,6 +106,7 @@ bun run dev
 | Teksty po angielsku | [`src/content/en.ts`](src/content/en.ts) |
 | Podstrony projektów i „Jak to powstało” | [`src/content/projects.ts`](src/content/projects.ts) |
 | Kolory, czcionki, odstępy | [`design/tokens.json`](design/tokens.json), potem `bun run tokens` |
+| Makiety, liczby i „Rzeczy, które wyszły po drodze” | [`src/content/play.ts`](src/content/play.ts), działanie w [`src/components/demo`](src/components/demo) |
 | Pytania i odpowiedzi paska | [`src/content/ask.ts`](src/content/ask.ts) |
 | Jak pasek dopasowuje pytania | [`src/lib/ask.ts`](src/lib/ask.ts) |
 | Wygląd komponentów | [`src/styles`](src/styles) |

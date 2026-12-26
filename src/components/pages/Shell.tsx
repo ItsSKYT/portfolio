@@ -13,6 +13,7 @@ import "@/styles/ask.css";
 import "@/styles/discord.css";
 import "@/styles/home.css";
 import "@/styles/pages.css";
+import "@/styles/motion.css";
 
 export function siteMetadata(locale: Locale): Metadata {
   const { site } = content[locale];

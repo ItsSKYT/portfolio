@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cx, vars } from "@/lib/cx";
 import { SkyPic } from "./Pic";
 import { ProjectPic } from "./ProjectPic";
+import { Rise } from "./Rise";
 
 export type Step = { slug: string; date: string; title: string; role: string; text: string; href: string };
 
@@ -29,11 +30,17 @@ export function Steps({ steps, more }: { steps: Step[]; more: string }) {
               <SkyPic name="puffc" />
               <ProjectPic slug={s.slug} />
             </div>
-            <div className="step__text" data-in="up">
-              <p className="step__date">{s.date}</p>
-              <h3 className="heading">{s.title}</h3>
-              <p className="step__role">{s.role}</p>
-              <p className="body-l">{s.text}</p>
+            <div className="step__text">
+              <p className="step__date" data-in="left">
+                {s.date}
+              </p>
+              <Rise as="h3" className="display-m" text={s.title} />
+              <p className="step__role" data-in="up" data-late="1">
+                {s.role}
+              </p>
+              <p className="body-l" data-in="up" data-late="2">
+                {s.text}
+              </p>
               <a className="sk-link" href={s.href}>
                 {more}
                 <span className="sk-sr">: {s.title}</span>

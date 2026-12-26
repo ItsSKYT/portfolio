@@ -1,6 +1,8 @@
 import { AskDialog, AskDock } from "@/components/niebo/Ask";
 import { Menu } from "@/components/niebo/Menu";
 import { Scroll } from "@/components/niebo/Scroll";
+import { Pic } from "@/components/niebo/Pic";
+import { Tilt } from "@/components/niebo/Tilt";
 import { LogoMark, Toaster } from "@/components/skyt";
 import { content } from "@/content";
 import { projectPages } from "@/content/projects";
@@ -26,6 +28,10 @@ export function Header({ locale, otherHref, home, lost }: { locale: Locale; othe
         {t.skip}
       </a>
       <Scroll />
+      <Tilt />
+      <span className="climb" aria-hidden="true">
+        <Pic name="balloon-riffle" />
+      </span>
       <Toaster />
       <AskDialog />
       <header className="top">
