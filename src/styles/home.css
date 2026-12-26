@@ -280,14 +280,14 @@
 [data-theme="dark"] .walk__say { color: #c9cff0; }
 .walk__c1 { right: -8%; top: 6%; width: 46%; animation: drift 25s ease-in-out infinite alternate; }
 .walk__c2 { left: -5%; bottom: -22%; width: 110%; }
-.walk__c3 { right: -12%; bottom: -17%; width: 66%; animation: drift 29s ease-in-out infinite alternate; }
-.walk__c4 { left: -22%; bottom: -19%; width: 60%; animation: drift 34s ease-in-out infinite alternate-reverse; }
+.walk__c3 { right: -12%; bottom: -25%; width: 66%; animation: drift 29s ease-in-out infinite alternate; }
+.walk__c4 { left: -22%; bottom: -24%; width: 60%; animation: drift 34s ease-in-out infinite alternate-reverse; }
 .walk > .depth { z-index: -1; }
 .walk > .depth:last-child { z-index: 1; }
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(14px, 1.6vw, 24px); margin-top: clamp(14px, 1.6vw, 24px); }
 .desk__left { display: grid; gap: clamp(14px, 1.6vw, 24px); }
 .desk .lift { overflow: hidden; }
-.dog { position: relative; display: block; grid-area: 1 / 2; align-self: end; justify-self: center; width: min(92%, 520px); margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dog { position: relative; display: block; grid-area: 1 / 2; align-self: end; justify-self: center; width: min(84%, 456px); margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dog:focus-visible { border-radius: 40px; }
 .dog__view { display: block; overflow: hidden; transform-origin: 50% 88%; }
 .dog__sheet { display: block; width: 700%; max-width: none; height: 100%; transform: translate3d(calc(-300% / 7), 0, 0); }
@@ -371,9 +371,9 @@
   .walk__say { margin-inline: auto; }
   .walk__c1 { right: -34%; top: 38%; width: 96%; }
   .walk__c2 { left: -70%; bottom: -6%; width: 240%; }
-  .walk__c3 { right: -40%; bottom: -6%; width: 130%; }
-  .walk__c4 { left: -58%; bottom: -7%; width: 126%; }
-  .walk .dog { width: 100%; margin: 10px auto 0; }
+  .walk__c3 { right: -40%; bottom: -10%; width: 130%; }
+  .walk__c4 { left: -58%; bottom: -11%; width: 126%; }
+  .walk .dog { width: 88%; margin: 14px auto 0; }
   .skills__sky { margin-inline: -6px; padding: 24px 12px 14px; }
   .skills__c1 { left: -70%; bottom: -3%; width: 240%; }
   .skills__c2 { display: none; }

@@ -23,6 +23,6 @@ export const PICS = {
   "plane-a": [760, 210],
   "drive-day": [720, 1112],
   "drive-night": [720, 1112],
-  "dog": [4200, 672],
+  "dog": [4200, 840],
 } as const;
 export type PicName = keyof typeof PICS;
