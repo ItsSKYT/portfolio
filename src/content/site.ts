@@ -221,7 +221,7 @@ export const experience: { title: string; lead: string; years: { year: "2025" | 
 
 export const now = {
   title: "Wciąż się uczę.",
-  kicker: "Jestem jeszcze juniorem, czyli ciągle się uczę. Ale lubię robić rzeczy i myślę, że wychodzi mi to nienajgorzej.",
+  lead: "Ale lubię robić rzeczy i myślę, że wychodzi mi to nienajgorzej.",
   items: [
     { label: "Rozwijam", title: "anime.surf", text: "Projekt cały czas się rozwija i regularnie dodaję nowe funkcje." },
     { label: "Na co dzień", title: "React / Next.js i Node.js", text: "Tu siedzę najczęściej, ale to nie jedyne, co potrafię." },

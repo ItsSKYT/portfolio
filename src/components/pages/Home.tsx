@@ -4,14 +4,16 @@ import { DiscordProvider } from "@/components/discord/DiscordProvider";
 import { HeroPanel } from "@/components/discord/HeroPanel";
 import { GitHubActivity } from "@/components/github/GitHubActivity";
 import { AskBar } from "@/components/niebo/Ask";
+import { Depth } from "@/components/niebo/Depth";
 import { Dog } from "@/components/niebo/Dog";
+import { Offers } from "@/components/niebo/Offers";
 import { Pic, SkyPic } from "@/components/niebo/Pic";
 import { ProjectPic } from "@/components/niebo/ProjectPic";
-import { TechTags } from "@/components/niebo/Tech";
+import { TechIcon } from "@/components/niebo/Tech";
 import { Toolbox, type Use } from "@/components/niebo/Toolbox";
 import { Statement } from "@/components/niebo/Statement";
 import { Steps, type Step } from "@/components/niebo/Steps";
-import { Arrive, Ink, Turns } from "@/components/niebo/Words";
+import { Arrive, Turns } from "@/components/niebo/Words";
 import { Footer } from "@/components/pages/Footer";
 import { Header } from "@/components/pages/Header";
 import { Button, CopyEmail, TextLink } from "@/components/skyt";
@@ -49,14 +51,20 @@ export async function Home({ locale }: { locale: Locale }) {
         <section className="hero" aria-labelledby="hello">
           <div className="sky hero__sky" data-scene="">
             <span className="stars" aria-hidden="true" />
-            <div className="hero__clouds" aria-hidden="true">
-              <SkyPic name="puffa" className="hero__c1" drift={0.22} />
-              <SkyPic name="puffc" className="hero__c2" drift={0.3} />
-              <SkyPic name="bank" className="hero__c3" drift={0.12} />
-              <Pic name="balloon-oxytone" className="hero__b1" drift={-0.1} />
-              <Pic name="balloon-riffle" className="hero__b2" drift={-0.05} />
-              <SkyPic name="puffb" className="hero__c4" drift={0.05} />
-            </div>
+            <Depth className="hero__clouds">
+              <div className="depth__far">
+                <SkyPic name="puffa" className="hero__c1" drift={0.22} />
+                <SkyPic name="puffc" className="hero__c2" drift={0.3} />
+                <SkyPic name="bank" className="hero__c3" drift={0.12} />
+              </div>
+              <div className="depth__near">
+                <Pic name="balloon-oxytone" className="hero__b1" drift={-0.1} />
+                <Pic name="balloon-riffle" className="hero__b2" drift={-0.05} />
+              </div>
+              <div className="depth__front">
+                <SkyPic name="puffb" className="hero__c4" drift={0.05} />
+              </div>
+            </Depth>
             <div className="hero__text">
               <h1 id="hello" className="display-xl">
                 <Arrive text={hero.hello} />
@@ -183,22 +191,7 @@ export async function Home({ locale }: { locale: Locale }) {
               {services.kicker}
             </p>
           </header>
-          <div className="folds">
-            {services.items.map((s, i) => (
-              <details key={s.title} name="services" open={i === 0} data-in="up">
-                <summary>
-                  <h3>{s.title}</h3>
-                  <svg viewBox="0 0 20 20" width={20} height={20} aria-hidden="true" focusable="false">
-                    <path d="M4 10h12M10 4v12" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" />
-                  </svg>
-                </summary>
-                <div className="folds__in">
-                  <p className="body-l">{s.text}</p>
-                  <TechTags names={s.tags} />
-                </div>
-              </details>
-            ))}
-          </div>
+          <Offers items={services.items} locale={locale} />
         </section>
 
         <section id={id("skills")} className="wrap skills" aria-labelledby="skills-title">
@@ -233,13 +226,29 @@ export async function Home({ locale }: { locale: Locale }) {
         </section>
 
         <section id={id("now")} className="wrap now" aria-labelledby="now-title">
-          <h2 id="now-title" className="sk-sr">
-            {now.title}
-          </h2>
-          <Ink className="statement statement--small" text={now.kicker} />
-          <ul className="now__list">
+          <header className="center">
+            <h2 id="now-title" className="display-l" data-in="up">
+              {now.title}
+            </h2>
+            <p className="lead" data-in="up">
+              {now.lead}
+            </p>
+          </header>
+          <ul className="now__list" data-scene="">
             {now.items.map((n, i) => (
               <li key={n.title} className="soft" data-in={(["left", "up", "right"] as const)[i % 3]}>
+                <div className={`now__pic now__pic--${i}`} aria-hidden="true">
+                  {i === 0 && (
+                    <>
+                      <span className="now__board">
+                        <ProjectPic slug="anime-surf" />
+                      </span>
+                      <SkyPic name="dock" className="now__wave" />
+                    </>
+                  )}
+                  {i === 1 && ["React", "Next.js", "Node.js"].map((x) => <TechIcon key={x} name={x} />)}
+                  {i === 2 && <Pic name="plane-c" />}
+                </div>
                 <p className="now__label">{n.label}</p>
                 <h3 className="title">{n.title}</h3>
                 <p>{n.text}</p>
@@ -249,26 +258,35 @@ export async function Home({ locale }: { locale: Locale }) {
         </section>
 
         <section id={id("personal")} className="wrap free" aria-labelledby="free-title">
-          <header className="center">
-            <h2 id="free-title" className="display-l" data-in="up">
-              {personal.title}
-            </h2>
-            <p className="lead" data-in="up">
-              {personal.lead}
-            </p>
-            <p className="free__say" data-in="up">
-              {personal.text}
-            </p>
-          </header>
+          <div className="sky walk" data-scene="" data-in="grow">
+            <span className="stars" aria-hidden="true" />
+            <Depth>
+              <div className="depth__far">
+                <SkyPic name="puffa" className="walk__c1" drift={0.05} />
+                <SkyPic name="bank" className="walk__c2" drift={0.03} />
+              </div>
+            </Depth>
+            <div className="walk__text">
+              <h2 id="free-title" className="display-l">
+                {personal.title}
+              </h2>
+              <p className="lead">{personal.lead}</p>
+              <p className="walk__say">{personal.text}</p>
+            </div>
+            <Dog label={personal.interests[2]} />
+            <Depth>
+              <div className="depth__front">
+                <SkyPic name="puffb" className="walk__c3" />
+                <SkyPic name="puffb" className="walk__c4" />
+              </div>
+            </Depth>
+          </div>
           <DiscordProvider userId={site.discordId}>
             <div className="desk">
-              <div className="desk__mid">
-                <Dog label={personal.interests[2]} />
-                <div className="lift" data-in="up">
+              <div className="desk__left">
+                <div className="lift" data-in="left">
                   <DiscordCard fallbackName={site.name} profileUrl={site.links.discord} />
                 </div>
-              </div>
-              <div className="desk__left">
                 <div className="lift desk__now" data-in="left">
                   <HeroPanel project={{ name: anime.title, href: surf.visit! }} availability={site.availability} discordHref={site.links.discord} />
                 </div>

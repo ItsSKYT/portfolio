@@ -158,7 +158,7 @@ export const en: Content = {
 
   now: {
     title: "Still learning.",
-    kicker: "I'm still a junior, so I'm always learning. But I like making things, and I think I'm doing all right.",
+    lead: "But I like making things, and I think I'm doing all right.",
     items: [
       { label: "Building", title: "anime.surf", text: "It keeps growing, and I add new features regularly." },
       { label: "Day to day", title: "React / Next.js and Node.js", text: "Where I spend most of my time, though not all I can do." },

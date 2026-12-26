@@ -61,6 +61,7 @@ Cała strona dzieje się pod niebem. Każdy projekt jest na nim czymś innym: an
 - Słowa wielkiego zdania wyłaniają się z rozmycia, a między nimi są małe rzeczy do klikania
 - Na osi czasu niebo robi się coraz późniejsze
 - Ikonki technologii unoszą się na niebie, rosną przy kursorze i pokazują, gdzie dana rzecz jest użyta
+- Usługi mają małe ruchome obrazki, a warstwy nieba przesuwają się za kursorem
 - Owczarek patrzy za kursorem, a na telefonie za scrollem
 - Przy `prefers-reduced-motion` wszystko stoi na miejscu
 - Bez bibliotek do animacji i bez WebGL, więc strona jest lekka na telefonie
